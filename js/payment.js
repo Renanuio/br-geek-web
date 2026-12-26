@@ -5,7 +5,7 @@
 
 const Payment = {
   PUBLIC_KEY: "TEST-3ab1ba1f-ebca-426b-92af-336bb81032e4",
-  API_BASE: "https://br-geek-web.netlify.app/.netlify/functions",
+  API_BASE: "/api",
 
   // ═══ INICIALIZAÇÃO ═══
   init() {
