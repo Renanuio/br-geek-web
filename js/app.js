@@ -1,6 +1,13 @@
 // ═══════════════════════════════════════════
 //  BR-GEEK — APP (limpo e funcionando)
 // ═══════════════════════════════════════════
+// ═══ PROTEÇÃO GLOBAL CONTRA ERROS ═══
+window.addEventListener("error", function(e) {
+  console.error("[GLOBAL ERROR]", e.message);
+  console.error("[ARQUIVO]", e.filename);
+  console.error("[LINHA]", e.lineno);
+  console.error("[STACK]", e.error?.stack);
+});
 
 const App = {
   currentPage: null,
