@@ -5,6 +5,7 @@
 const _sb = window.supabase.createClient(
   "https://jeheukhioynihfjhwxor.supabase.co",
   // ⚠️ USA SÓ A ANON KEY (nunca a service_role no frontend!)
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplaGV1a2hpb3luaWhmamh3eG9yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NzkyNjAsImV4cCI6MjA5OTM1NTI2MH0.8b-Yr5_y4hlZAQcQeFMTOQEysyIgpZnvBr-lIXLtdlc"
 );
 
 const Api = {
