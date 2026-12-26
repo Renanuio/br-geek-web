@@ -1,0 +1,590 @@
+/* ═══════════════════════════════════════════════════════════
+   BR-GEEK — AVATAR FRAMES (CSS puro, animado, sem imagens)
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Base ── */
+.frame-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.frame-container .frame-avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  position: relative;
+  z-index: 2;
+}
+.frame-container .frame-overlay {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Tamanhos */
+.frame-sm { width: 48px; height: 48px; }
+.frame-sm .frame-avatar { width: 48px; height: 48px; }
+.frame-sm .frame-overlay { inset: -3px; }
+.frame-sm::before { inset: -5px !important; }
+.frame-sm::after  { inset: -2px !important; }
+
+.frame-md { width: 72px; height: 72px; }
+.frame-md .frame-avatar { width: 72px; height: 72px; }
+.frame-md .frame-overlay { inset: -4px; }
+.frame-md::before { inset: -7px !important; }
+.frame-md::after  { inset: -3px !important; }
+
+.frame-lg { width: 110px; height: 110px; }
+.frame-lg .frame-avatar { width: 110px; height: 110px; }
+.frame-lg .frame-overlay { inset: -5px; }
+.frame-lg::before { inset: -9px !important; }
+.frame-lg::after  { inset: -3px !important; }
+
+.frame-xl { width: 170px; height: 170px; }
+.frame-xl .frame-avatar { width: 170px; height: 170px; }
+.frame-xl .frame-overlay { inset: -7px; }
+.frame-xl::before { inset: -12px !important; }
+.frame-xl::after  { inset: -4px !important; }
+
+/* ═══════════════════════════════════════
+   🔥 FIRE — Chamas Ardentes
+   ═══════════════════════════════════════ */
+.frame-fire .frame-overlay {
+  background: conic-gradient(from 0deg, #FF4500, #FF6B00, #FFD700, #FF4500, #FF6B00, #FFD700, #FF4500);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 42%, black 44%, black 52%, transparent 54%);
+  -webkit-mask: radial-gradient(circle, transparent 42%, black 44%, black 52%, transparent 54%);
+  animation: fFrameSpin 3s linear infinite;
+}
+.frame-fire::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, rgba(255,69,0,0.3) 42%, transparent 58%);
+  animation: fFramePulse 2s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-fire::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,107,0,0.5);
+  box-shadow: 0 0 15px rgba(255,69,0,0.35), inset 0 0 10px rgba(255,69,0,0.15);
+  animation: fFramePulse 1.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ═══════════════════════════════════════
+   ❄️ ICE — Gelo Eterno
+   ═══════════════════════════════════════ */
+.frame-ice .frame-overlay {
+  background: conic-gradient(from 45deg, #87CEEB, #B0E0E6, #E0F7FA, #87CEEB, #B0E0E6, #E0F7FA, #87CEEB);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 42%, black 44%, black 52%, transparent 54%);
+  -webkit-mask: radial-gradient(circle, transparent 42%, black 44%, black 52%, transparent 54%);
+  animation: fFrameShimmer 4s linear infinite;
+}
+.frame-ice::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, rgba(135,206,235,0.25) 42%, transparent 58%);
+  animation: fFramePulse 3s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-ice::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid rgba(135,206,235,0.5);
+  box-shadow: 0 0 15px rgba(135,206,235,0.3), inset 0 0 15px rgba(135,206,235,0.15);
+  animation: fFramePulse 2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ═══════════════════════════════════════
+   🌌 GALAXY — Galáxia
+   ═══════════════════════════════════════ */
+.frame-galaxy .frame-overlay {
+  background: conic-gradient(from 0deg, #6A0DAD, #9B59B6, #3498DB, #1ABC9C, #6A0DAD, #E74C8B, #9B59B6, #6A0DAD);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 40%, black 42%, black 54%, transparent 56%);
+  -webkit-mask: radial-gradient(circle, transparent 40%, black 42%, black 54%, transparent 56%);
+  animation: fFrameSpin 6s linear infinite;
+}
+.frame-galaxy::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 35%, rgba(106,13,173,0.3) 40%, rgba(52,152,219,0.15) 50%, transparent 62%);
+  animation: fFramePulse 4s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-galaxy::after {
+  content: '✦';
+  position: absolute;
+  inset: -8px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  font-size: 10px;
+  color: #fff;
+  animation: fFrameStar 3s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0.8;
+}
+
+/* ═══════════════════════════════════════
+   🌸 SAKURA — Pétalas
+   ═══════════════════════════════════════ */
+.frame-sakura .frame-overlay {
+  background: conic-gradient(from 30deg, #FFB7C5, #FF69B4, #FFB7C5, #FF1493, #FFB7C5, #FF69B4, #FFB7C5);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 42%, black 44%, black 50%, transparent 52%);
+  -webkit-mask: radial-gradient(circle, transparent 42%, black 44%, black 50%, transparent 52%);
+  animation: fFrameSpin 8s linear infinite;
+}
+.frame-sakura::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, rgba(255,183,197,0.2) 42%, transparent 56%);
+  animation: fFramePulse 4s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-sakura::after {
+  content: '🌸';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  animation: fFramePetal 3s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ═══════════════════════════════════════
+   ⚡ NEON — Glow Futurista
+   ═══════════════════════════════════════ */
+.frame-neon .frame-overlay {
+  background: conic-gradient(from 0deg, #00FF88, #00E5FF, #FF0080, #00FF88, #00E5FF, #FF0080, #00FF88);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 41%, black 43%, black 52%, transparent 54%);
+  -webkit-mask: radial-gradient(circle, transparent 41%, black 43%, black 52%, transparent 54%);
+  animation: fFrameSpin 2s linear infinite;
+}
+.frame-neon::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  box-shadow: 0 0 20px rgba(0,255,136,0.3), 0 0 40px rgba(0,229,255,0.15), 0 0 60px rgba(255,0,128,0.1);
+  animation: fFrameGlow 1.5s ease-in-out infinite alternate;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-neon::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,255,136,0.5);
+  box-shadow: 0 0 10px rgba(0,255,136,0.5), inset 0 0 10px rgba(0,255,136,0.2);
+  animation: fFrameGlow 1s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ═══════════════════════════════════════
+   👑 GOLD — Dourado
+   ═══════════════════════════════════════ */
+.frame-gold .frame-overlay {
+  background: conic-gradient(from 0deg, #FFD700, #FFA500, #FFD700, #DAA520, #FFD700, #FFA500, #FFD700);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 41%, black 43%, black 53%, transparent 55%);
+  -webkit-mask: radial-gradient(circle, transparent 41%, black 43%, black 53%, transparent 55%);
+  animation: fFrameShine 3s linear infinite;
+}
+.frame-gold::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, rgba(255,215,0,0.2) 42%, transparent 58%);
+  animation: fFramePulse 3s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-gold::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,215,0,0.6);
+  box-shadow: 0 0 12px rgba(255,215,0,0.3);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ═══════════════════════════════════════
+   🌈 AURORA — Luzes do Norte
+   ═══════════════════════════════════════ */
+.frame-aurora .frame-overlay {
+  background: conic-gradient(from 0deg, #00FF88, #00E5FF, #A78BFA, #FF8FAB, #00FF88, #00E5FF, #A78BFA, #00FF88);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 40%, black 42%, black 55%, transparent 57%);
+  -webkit-mask: radial-gradient(circle, transparent 40%, black 42%, black 55%, transparent 57%);
+  animation: fFrameSpin 5s linear infinite;
+}
+.frame-aurora::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(0,255,136,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(167,139,250,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(0,229,255,0.1) 0%, transparent 60%);
+  animation: fFramePulse 4s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-aurora::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,255,136,0.3);
+  box-shadow: 0 0 15px rgba(0,255,136,0.2), 0 0 30px rgba(167,139,250,0.15), inset 0 0 15px rgba(0,229,255,0.1);
+  animation: fFrameGlow 3s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ═══════════════════════════════════════
+   🐉 DRAGON — Energia Dracônica
+   ═══════════════════════════════════════ */
+.frame-dragon .frame-overlay {
+  background: conic-gradient(from 0deg, #FF4500, #FF0000, #FFD700, #FF4500, #FF0000, #FFD700, #FF4500);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 40%, black 42%, black 54%, transparent 56%);
+  -webkit-mask: radial-gradient(circle, transparent 40%, black 42%, black 54%, transparent 56%);
+  animation: fFrameSpin 2.5s linear infinite;
+}
+.frame-dragon::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 35%, rgba(255,69,0,0.3) 40%, rgba(255,215,0,0.15) 50%, transparent 62%);
+  animation: fFramePulse 2s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-dragon::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid rgba(255,69,0,0.5);
+  box-shadow: 0 0 20px rgba(255,69,0,0.4), 0 0 40px rgba(255,215,0,0.2);
+  animation: fFramePulse 1.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ═══════════════════════════════════════
+   🌈 RAINBOW — Arco-íris
+   ═══════════════════════════════════════ */
+.frame-rainbow .frame-overlay {
+  background: conic-gradient(from 0deg, #FF0000, #FF7F00, #FFFF00, #00FF00, #0000FF, #4B0082, #9400D3, #FF0000);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 42%, black 44%, black 52%, transparent 54%);
+  -webkit-mask: radial-gradient(circle, transparent 42%, black 44%, black 52%, transparent 54%);
+  animation: fFrameSpin 3s linear infinite;
+}
+.frame-rainbow::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(255,0,0,0.15), rgba(255,127,0,0.15), rgba(255,255,0,0.15), rgba(0,255,0,0.15), rgba(0,0,255,0.15), rgba(139,0,255,0.15), rgba(255,0,0,0.15));
+  animation: fFrameSpin 5s linear infinite reverse;
+  z-index: 1;
+  pointer-events: none;
+  filter: blur(8px);
+}
+
+/* ═══════════════════════════════════════
+   🌑 DARK — Sombra
+   ═══════════════════════════════════════ */
+.frame-dark .frame-overlay {
+  background: conic-gradient(from 0deg, #1a1a2e, #16213e, #0f3460, #1a1a2e, #16213e, #0f3460, #1a1a2e);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 41%, black 43%, black 53%, transparent 55%);
+  -webkit-mask: radial-gradient(circle, transparent 41%, black 43%, black 53%, transparent 55%);
+  animation: fFrameSpin 6s linear infinite;
+}
+.frame-dark::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, rgba(26,26,46,0.4) 42%, transparent 58%);
+  animation: fFramePulse 4s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-dark::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid rgba(100,100,180,0.3);
+  box-shadow: 0 0 15px rgba(50,50,100,0.3), inset 0 0 10px rgba(50,50,100,0.2);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ═══════════════════════════════════════
+   ⚡ LIGHTNING — Raio
+   ═══════════════════════════════════════ */
+.frame-lightning .frame-overlay {
+  background: conic-gradient(from 0deg, #FFD700, #FFF700, #FFD700, #FFA500, #FFD700, #FFF700, #FFD700);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 41%, black 43%, black 51%, transparent 53%);
+  -webkit-mask: radial-gradient(circle, transparent 41%, black 43%, black 51%, transparent 53%);
+  animation: fFrameFlicker 0.5s ease-in-out infinite;
+}
+.frame-lightning::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, rgba(255,215,0,0.3) 42%, transparent 58%);
+  animation: fFrameFlash 1.5s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-lightning::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,215,0,0.5);
+  box-shadow: 0 0 12px rgba(255,215,0,0.4), 0 0 25px rgba(255,255,0,0.2);
+  animation: fFrameFlash 0.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ═══════════════════════════════════════
+   🌸 SAKURA PINK — Suave
+   ═══════════════════════════════════════ */
+.frame-sakura-pink .frame-overlay {
+  background: conic-gradient(from 60deg, #FFB7C5, #FFC0CB, #FFB7C5, #FF69B4, #FFB7C5, #FFC0CB, #FFB7C5);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 43%, black 45%, black 50%, transparent 52%);
+  -webkit-mask: radial-gradient(circle, transparent 43%, black 45%, black 50%, transparent 52%);
+  animation: fFrameSpin 10s linear infinite;
+}
+.frame-sakura-pink::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 40%, rgba(255,183,197,0.15) 44%, transparent 56%);
+  animation: fFramePulse 5s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════
+   🌊 OCEAN — Ondas
+   ═══════════════════════════════════════ */
+.frame-ocean .frame-overlay {
+  background: conic-gradient(from 0deg, #006994, #40E0D0, #00CED1, #006994, #40E0D0, #00CED1, #006994);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 42%, black 44%, black 52%, transparent 54%);
+  -webkit-mask: radial-gradient(circle, transparent 42%, black 44%, black 52%, transparent 54%);
+  animation: fFrameShimmer 4s ease-in-out infinite;
+}
+.frame-ocean::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, rgba(0,105,148,0.2) 42%, rgba(64,224,208,0.1) 52%, transparent 60%);
+  animation: fFramePulse 3s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-ocean::after {
+  content: '🫧';
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 10px;
+  animation: fFrameBubble 3s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ═══════════════════════════════════════
+   🕳️ COSMIC — Buraco Negro
+   ═══════════════════════════════════════ */
+.frame-cosmic .frame-overlay {
+  background: conic-gradient(from 0deg, #0B0620, #6A0DAD, #1ABC9C, #0B0620, #9B59B6, #3498DB, #0B0620);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 38%, black 40%, black 56%, transparent 58%);
+  -webkit-mask: radial-gradient(circle, transparent 38%, black 40%, black 56%, transparent 58%);
+  animation: fFrameSpin 4s linear infinite;
+}
+.frame-cosmic::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 32%, rgba(106,13,173,0.25) 38%, rgba(52,152,219,0.15) 48%, transparent 62%);
+  animation: fFramePulse 3s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-cosmic::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(106,13,173,0.4);
+  box-shadow: 0 0 20px rgba(106,13,173,0.3), 0 0 40px rgba(52,152,219,0.15), inset 0 0 20px rgba(106,13,173,0.15);
+  animation: fFramePulse 2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ═══════════════════════════════════════
+   🔥 EMBER — Brasas
+   ═══════════════════════════════════════ */
+.frame-ember .frame-overlay {
+  background: conic-gradient(from 0deg, #FF6347, #FF4500, #FF6347, #FF7F50, #FF6347, #FF4500, #FF6347);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 43%, black 45%, black 50%, transparent 52%);
+  -webkit-mask: radial-gradient(circle, transparent 43%, black 45%, black 50%, transparent 52%);
+  animation: fFrameGlow 3s ease-in-out infinite;
+}
+.frame-ember::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 40%, rgba(255,99,71,0.2) 44%, transparent 58%);
+  animation: fFramePulse 4s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════
+   ❄️ SNOW — Neve
+   ═══════════════════════════════════════ */
+.frame-snow .frame-overlay {
+  background: conic-gradient(from 0deg, #E0F7FA, #B0E0E6, #E0F7FA, #ADD8E6, #E0F7FA, #B0E0E6, #E0F7FA);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 43%, black 45%, black 50%, transparent 52%);
+  -webkit-mask: radial-gradient(circle, transparent 43%, black 45%, black 50%, transparent 52%);
+  animation: fFrameShimmer 5s linear infinite;
+}
+.frame-snow::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 40%, rgba(224,247,250,0.15) 44%, transparent 58%);
+  animation: fFramePulse 3s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-snow::after {
+  content: '❄';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: #E0F7FA;
+  animation: fFrameSnowflake 4s linear infinite;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0.7;
+}
+
+/* ═══════════════════════════════════════
+   ☢️ TOXIC — Radioativo
+   ═══════════════════════════════════════ */
+.frame-toxic .frame-overlay {
+  background: conic-gradient(from 0deg, #00FF00, #32CD32, #00FF00, #7FFF00, #00FF00, #32CD32, #00FF00);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 41%, black 43%, black 52%, transparent 54%);
+  -webkit-mask: radial-gradient(circle, transparent 41%, black 43%, black 52%, transparent 54%);
+  animation: fFrameSpin 2s linear infinite;
+}
+.frame-toxic::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, rgba(0,255,0,0.2) 42%, transparent 58%);
+  animation: fFrameGlow 1.5s ease-in-out infinite alternate;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame-toxic::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,255,0,0.4);
+  box-shadow: 0 0 15px rgba(0,255,0,0.3), inset 0 0 10px rgba(0,255,0,0.15);
+  animation: fFrameGlow 1s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ═══════════════════════════════════════
+   KEYFRAMES (compartilhadas)
+   ═══════════════════════════════════════ */
+@keyframes fFrameSpin     { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes fFramePulse    { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes fFrameGlow     { 0% { opacity: 0.5; filter: brightness(1); } 100% { opacity: 1; filter: brightness(1.5); } }
+@keyframes fFrameShimmer  { 0%, 100% { opacity: 1; filter: brightness(1); } 50% { opacity: 0.85; filter: brightness(1.3); } }
+@keyframes fFrameShine    { 0% { filter: brightness(1) hue-rotate(0deg); } 50% { filter: brightness(1.3) hue-rotate(10deg); } 100% { filter: brightness(1) hue-rotate(0deg); } }
+@keyframes fFrameFlicker  { 0%, 100% { opacity: 1; filter: brightness(1); } 50% { opacity: 0.9; filter: brightness(1.4); } }
+@keyframes fFrameFlash    { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+@keyframes fFrameStar     { 0%, 100% { opacity: 0.4; transform: scale(0.8) rotate(0deg); } 50% { opacity: 1; transform: scale(1.2) rotate(180deg); } }
+@keyframes fFramePetal    { 0%, 100% { opacity: 0.7; transform: translateX(-50%) rotate(0deg); } 25% { transform: translateX(-80%) rotate(-30deg); } 75% { transform: translateX(-20%) rotate(30deg); } }
+@keyframes fFrameBubble   { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.7; } 50% { transform: translateY(-8px) scale(1.1); opacity: 1; } }
+@keyframes fFrameSnowflake{ 0% { transform: translateX(-50%) rotate(0deg); } 100% { transform: translateX(-50%) rotate(360deg); } }
+
+/* ═══════════════════════════════════════
+   RARITY BADGES
+   ═══════════════════════════════════════ */
+.rarity-common    { color: #8B95A5; background: rgba(139,149,165,0.12); border: 1px solid rgba(139,149,165,0.2); }
+.rarity-rare      { color: #3B82F6; background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.2); }
+.rarity-epic      { color: #A855F7; background: rgba(168,85,247,0.12); border: 1px solid rgba(168,85,247,0.2); }
+.rarity-legendary { color: #FFB84D; background: rgba(255,184,77,0.12); border: 1px solid rgba(255,184,77,0.2); }

@@ -1,0 +1,17 @@
+# Dependências
+node_modules/
+
+# Arquivos temporários
+.DS_Store
+Thumbs.db
+*.log
+
+# Variáveis de ambiente (NUNCA commitar!)
+.env
+.env.local
+.env.production
+
+# Build
+dist/
+build/
+.cache/

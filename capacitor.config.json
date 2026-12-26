@@ -1,0 +1,45 @@
+{
+  "appId": "com.brgeek.app",
+  "appName": "BR-GEEK",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "*.supabase.co",
+      "*.mercadopago.com",
+      "sdk.mercadopago.com",
+      "api.mercadopago.com",
+      "br-geek-web.netlify.app",
+      "*.netlify.app",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "api.dicebear.com",
+      "img.youtube.com",
+      "www.youtube.com",
+      "youtube.com",
+      "youtu.be"
+    ]
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2500,
+      "backgroundColor": "#0F1A30",
+      "showSpinner": true,
+      "spinnerColor": "#FF5C4D",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0F1A30"
+    },
+    "Keyboard": {
+      "resize": "body",
+      "style": "DARK"
+    }
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}

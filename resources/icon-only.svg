@@ -1,0 +1,5 @@
+<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="80" fill="#0F1A30"/>
+  <text x="256" y="290" text-anchor="middle" font-family="Arial" font-size="180" font-weight="900" fill="#FF5C4D">BR</text>
+  <text x="256" y="420" text-anchor="middle" font-family="Arial" font-size="100" font-weight="900" fill="#F4EDE0">GEEK</text>
+</svg>

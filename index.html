@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>BR-GEEK — O universo geek brasileiro</title>
+  <meta name="description" content="Leia mangás, HQs, webtoons e compartilhe com a comunidade geek brasileira.">
+  <meta name="theme-color" content="#14213D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BR-GEEK">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/pages/reader.css">
+  <link rel="stylesheet" href="css/pages/auth.css">
+  <link rel="stylesheet" href="css/pages/create.css">
+  <link rel="stylesheet" href="css/pages/community.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/frames.css">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- ═══ MOBILE RESPONSIVE (no HEAD, não no body!) ═══ -->
+  <style>
+    /* Auth page mobile */
+    @media (max-width: 768px) {
+      .auth-page {
+        grid-template-columns: 1fr !important;
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+      .auth-hero {
+        display: none !important;
+      }
+      .auth-form-side {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        padding: 20px 16px !important;
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+      .auth-form-container {
+        width: 100% !important;
+        max-width: 400px !important;
+        padding: 24px 20px !important;
+      }
+      .auth-input-wrap input,
+      .cc-input,
+      input[type="email"],
+      input[type="password"],
+      input[type="text"] {
+        font-size: 16px !important;
+        -webkit-text-size-adjust: 100%;
+      }
+      .auth-submit,
+      .cc-pay-btn {
+        font-size: 16px !important;
+        min-height: 52px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .auth-social {
+        flex-direction: column !important;
+        gap: 10px !important;
+      }
+      .auth-social-btn {
+        width: 100% !important;
+        min-height: 48px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .auth-steps {
+        gap: 8px !important;
+      }
+      .auth-tag-btn {
+        font-size: 13px !important;
+        padding: 10px 14px !important;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .auth-stars {
+        display: none !important;
+      }
+    }
+
+    /* Tablets */
+    @media (max-width: 1024px) and (min-width: 769px) {
+      .auth-hero {
+        padding: 40px 24px !important;
+      }
+      .auth-hero-title {
+        font-size: 28px !important;
+      }
+      .auth-form-container {
+        padding: 32px 24px !important;
+      }
+    }
+
+    /* Geral mobile */
+    @media (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+      button {
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      .reader-bottombar {
+        padding-bottom: env(safe-area-inset-bottom, 0);
+      }
+      .reader-topbar {
+        padding-top: env(safe-area-inset-top, 0);
+      }
+      /* Esconde bottom-nav duplicado */
+      .bottom-nav {
+        display: none !important;
+      }
+      /* Ajusta main content pro mobile-nav */
+      .main-content {
+        padding-bottom: 70px !important;
+      }
+    }
+
+    /* Previne zoom iOS */
+    input[type="email"],
+    input[type="password"],
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="search"],
+    textarea,
+    select {
+      font-size: max(16px, 1em);
+    }
+
+    /* Premium button mobile */
+    @media (max-width: 768px) {
+      #floating-premium-btn {
+        bottom: 80px;
+        right: 16px;
+        width: 48px;
+        height: 48px;
+      }
+    }
+
+    /* Premium pulse */
+    @keyframes premiumPulse {
+      0%, 100% { box-shadow: 0 8px 32px rgba(255,184,77,0.4); }
+      50% { box-shadow: 0 8px 48px rgba(255,184,77,0.6); }
+    }
+
+    /* Mobile nav styles */
+    #mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999;
+      background: rgba(15, 26, 48, 0.97);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 8px 0;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom, 0));
+      backdrop-filter: blur(10px);
+    }
+    #mobile-nav a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-decoration: none;
+      color: rgba(255,255,255,0.35);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+    #mobile-nav a i {
+      font-size: 22px;
+    }
+    #mobile-nav a.active {
+      color: #FF5C4D;
+    }
+    #mobile-nav a:active {
+      transform: scale(0.9);
+    }
+    /* Esconde no desktop */
+    @media (min-width: 769px) {
+      #mobile-nav {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ LOADING SCREEN ═══ -->
+  <div id="loading-screen" class="loading-screen hidden">
+    <div class="loading-logo">
+      <span class="loading-br">BR</span>
+      <span class="loading-dash">—</span>
+      <span class="loading-geek">GEEK</span>
+    </div>
+    <div class="loading-bar">
+      <div class="loading-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- ═══ APP SHELL ═══ -->
+  <div id="app" class="app loaded">
+    <!-- Sidebar (desktop) -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-logo">
+        <a href="#/home" class="logo-link">
+          <span class="logo-br">BR</span>
+          <span class="logo-dash">—</span>
+          <span class="logo-geek">GEEK</span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#/home" class="nav-item active" data-page="home">
+          <i class="ph ph-house"></i><span>Início</span>
+        </a>
+        <a href="#/feed" class="nav-item" data-page="feed">
+          <i class="ph ph-newspaper"></i><span>Feed</span>
+        </a>
+        <a href="#/search" class="nav-item" data-page="search">
+          <i class="ph ph-magnifying-glass"></i><span>Explorar</span>
+        </a>
+        <a href="#/library" class="nav-item" data-page="library">
+          <i class="ph ph-books"></i><span>Biblioteca</span>
+        </a>
+        <a href="#/create" class="nav-item" data-page="create">
+          <i class="ph ph-plus-circle"></i><span>Criar</span>
+        </a>
+        <a href="#/community" class="nav-item" data-page="community">
+          <i class="ph ph-users"></i><span>Comunidade</span>
+        </a>
+        <a href="#/frames" class="nav-item" data-page="frames">
+          <i class="ph ph-sparkle"></i><span>Molduras</span>
+        </a>
+        <a href="#/shop" class="nav-item" data-page="shop">
+          <i class="ph ph-storefront"></i><span>Loja</span>
+        </a>
+        <a href="#/profile" class="nav-item" data-page="profile">
+          <i class="ph ph-user-circle"></i><span>Perfil</span>
+        </a>
+        <a href="#/admin" class="nav-item" data-page="admin" id="nav-admin">
+          <i class="ph ph-shield-check"></i><span>Admin</span>
+        </a>
+        <a href="#/messages" class="nav-item" data-page="messages">
+          <i class="ph ph-chat-circle-dots"></i><span>Mensagens</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#/login" class="nav-item">
+          <i class="ph ph-sign-in"></i>
+          <span>Entrar</span>
+        </a>
+        <a href="#/settings" class="nav-item">
+          <i class="ph ph-gear"></i>
+          <span>Configurações</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <button class="topbar-menu-btn" id="menu-toggle">
+          <i class="ph ph-list"></i>
+        </button>
+
+        <div class="topbar-search">
+          <i class="ph ph-magnifying-glass"></i>
+          <input type="text" placeholder="Buscar mangás, animes, HQs..." id="global-search">
+          <kbd>Ctrl+K</kbd>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="topbar-btn" id="notifications-btn">
+            <i class="ph ph-bell"></i>
+            <span class="badge" id="notif-count">0</span>
+          </button>
+          <button class="topbar-btn" id="messages-btn" onclick="window.location.hash='#/messages'">
+            <i class="ph ph-chat-circle-dots"></i>
+            <span class="badge" id="msg-count">0</span>
+          </button>
+          <button class="topbar-avatar" id="profile-btn">
+            <img src="assets/images/placeholder.svg" alt="Avatar" id="user-avatar">
+          </button>
+        </div>
+      </header>
+
+      <!-- Page Container -->
+      <div id="page-container" class="page-container">
+        <div style="padding: 40px; text-align: center;">
+          <h1 style="font-size: 2em; font-weight: 900; color: #f4ede0;">
+            BR<span style="color: #ff5c4d;">—</span>GEEK
+          </h1>
+          <p style="color: rgba(244,237,224,0.5); margin-top: 12px;">
+            Carregando...
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══ MOBILE BOTTOM NAV (única) ═══ -->
+  <nav id="mobile-nav">
+    <a href="#/home" class="active" onclick="MobileNav.activate(this)">
+      <i class="ph ph-house"></i>
+      Início
+    </a>
+    <a href="#/search" onclick="MobileNav.activate(this)">
+      <i class="ph ph-magnifying-glass"></i>
+      Buscar
+    </a>
+    <a href="#/create" onclick="MobileNav.activate(this)">
+      <i class="ph ph-plus-circle"></i>
+      Criar
+    </a>
+    <a href="#/messages" onclick="MobileNav.activate(this)">
+      <i class="ph ph-chat-circle-dots"></i>
+      Chat
+    </a>
+    <a href="#/notifications" onclick="MobileNav.activate(this)">
+      <i class="ph ph-bell"></i>
+      Alertas
+    </a>
+  </nav>
+
+  <!-- ═══ FLOATING PREMIUM BUTTON ═══ -->
+  <a href="#/premium" id="floating-premium-btn" style="
+    position: fixed; bottom: 24px; right: 24px; z-index: 9998;
+    width: 56px; height: 56px; border-radius: 18px;
+    background: linear-gradient(135deg, #FFB84D, #F59E0B);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 32px rgba(255,184,77,0.4);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    animation: premiumPulse 3s ease-in-out infinite;
+  " onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+    <i class="ph ph-crown" style="font-size: 26px; color: #fff;"></i>
+  </a>
+
+  <!-- ═══ TOAST ═══ -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ═══ MODAL ═══ -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal-content" class="modal-content"></div>
+  </div>
+
+  <!-- ═══ COOKIE CONSENT (LGPD) ═══ -->
+  <div id="cookie-consent" style="
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 10000;
+    background: rgba(15, 26, 48, 0.97); border-top: 1px solid rgba(255,92,77,0.2);
+    padding: 20px; display: none; backdrop-filter: blur(10px);
+  ">
+    <div style="max-width: 900px; margin: 0 auto; display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 280px;">
+        <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: #F4EDE0; margin-bottom: 6px;">
+          🍪 Este site usa cookies
+        </div>
+        <div style="font-size: 12px; color: rgba(244,237,224,0.5); line-height: 1.6;">
+          Utilizamos cookies para melhorar sua experiência, personalizar conteúdo e analisar tráfego.
+          Ao continuar, você concorda com nossa
+          <a href="legal/cookies.html" style="color: #FF5C4D; text-decoration: underline;">Política de Cookies</a> e
+          <a href="legal/privacy.html" style="color: #FF5C4D; text-decoration: underline;">Política de Privacidade</a>.
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button onclick="CookieConsent.reject()" style="
+          padding: 10px 20px; border-radius: 10px; border: 1px solid rgba(244,237,224,0.1);
+          background: transparent; color: rgba(244,237,224,0.5);
+          font-size: 12px; cursor: pointer;
+        ">Recusar</button>
+        <button onclick="CookieConsent.accept()" style="
+          padding: 10px 24px; border-radius: 10px; border: none;
+          background: #FF5C4D; color: #F4EDE0;
+          font-size: 13px; font-weight: 700; cursor: pointer;
+        ">Aceitar todos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ COOKIE CONSENT JS ═══ -->
+  <script>
+    var CookieConsent = {
+      init: function() {
+        if (!localStorage.getItem("brgeek_cookie_consent")) {
+          var banner = document.getElementById("cookie-consent");
+          if (banner) {
+            setTimeout(function() { banner.style.display = "block"; }, 2000);
+          }
+        }
+      },
+      accept: function() {
+        localStorage.setItem("brgeek_cookie_consent", "accepted");
+        localStorage.setItem("brgeek_cookie_date", new Date().toISOString());
+        this.hide();
+      },
+      reject: function() {
+        localStorage.setItem("brgeek_cookie_consent", "rejected");
+        localStorage.setItem("brgeek_cookie_date", new Date().toISOString());
+        this.hide();
+      },
+      hide: function() {
+        var banner = document.getElementById("cookie-consent");
+        if (banner) {
+          banner.style.opacity = "0";
+          banner.style.transition = "opacity 0.3s";
+          setTimeout(function() { banner.style.display = "none"; }, 300);
+        }
+      }
+    };
+    document.addEventListener("DOMContentLoaded", function() { CookieConsent.init(); });
+  </script>
+
+  <!-- ═══ SUPABASE PRIMEIRO ═══ -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- ═══ CORE ═══ -->
+  <script src="js/vip-guard.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/animations.js"></script>
+
+  <!-- ═══ PAGES ═══ -->
+  <script src="js/pages/home.js"></script>
+  <script src="js/pages/library.js"></script>
+  <script src="js/pages/reader.js"></script>
+  <script src="js/pages/profile.js"></script>
+  <script src="js/pages/search.js"></script>
+  <script src="js/pages/login.js"></script>
+  <script src="js/uploads.js"></script>
+  <script src="js/pages/create.js"></script>
+  <script src="js/pages/community.js"></script>
+  <script src="js/pages/settings.js"></script>
+  <script src="js/pages/shop.js"></script>
+  <script src="js/pages/admin.js"></script>
+  <script src="js/pages/feed.js"></script>
+  <script src="js/pages/frames.js"></script>
+  <script src="js/pages/detail.js"></script>
+  <script src="js/pages/messages.js"></script>
+
+  <!-- ═══ FEATURES ═══ -->
+  <script src="js/social.js"></script>
+  <script src="js/communities.js"></script>
+  <script src="js/payment.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/user-profile.js"></script>
+  <script src="js/admin-panel.js"></script>
+  <script src="js/audio-recorder.js"></script>
+  <script src="js/calls.js"></script>
+  <script src="js/mobile-nav.js"></script>
+  <script src="js/file-picker.js"></script>
+  <script src="js/reading-rooms.js"></script>
+  <script src="js/pricing.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/book-animator.js"></script>
+
+  <!-- ═══ CHAPTER MANAGER (só UM arquivo!) ═══ -->
+  <script src="js/chapter-manage.js"></script>
+
+  <!-- ═══ APP POR ÚLTIMO ═══ -->
+  <script src="js/app.js"></script>
+
+  <script>
+  // ═══ VERIFICAÇÃO DE CONEXÃO ═══
+  window.addEventListener("online", function() {
+    console.log("[NET] Online!");
+    var b = document.getElementById("net-error");
+    if (b) b.remove();
+  });
+  window.addEventListener("offline", function() {
+    console.log("[NET] Offline!");
+    if (!document.getElementById("net-error")) {
+      var div = document.createElement("div");
+      div.id = "net-error";
+      div.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;background:#E74C3C;color:#fff;padding:12px;text-align:center;font-size:14px;font-weight:700;";
+      div.innerHTML = "📡 Sem conexão com a internet! Verifique sua rede.";
+      document.body.appendChild(div);
+    }
+  });
+
+  // Log de carregamento
+  console.log("[BOOT] Iniciando BR-GEEK...");
+  console.log("[BOOT] Online:", navigator.onLine);
+  console.log("[BOOT] UserAgent:", navigator.userAgent);
+  console.log("[BOOT] Protocolo:", window.location.protocol);
+  console.log("[BOOT] Host:", window.location.host);
+</script>
+
+</body>
+</html>

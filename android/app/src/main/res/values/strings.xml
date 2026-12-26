@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BR-GEEK</string>
+    <string name="title_activity_main">BR-GEEK</string>
+    <string name="package_name">com.brgeek.app</string>
+    <string name="custom_url_scheme">com.brgeek.app</string>
+</resources>

@@ -1,0 +1,40 @@
+functionsDirectory = "C:\\Users\\Pichau\\Desktop\\dev\\br-geek-web\\netlify\\functions"
+functionsDirectoryOrigin = "default"
+headersOrigin = "config"
+plugins = []
+redirects = []
+
+[build]
+publish = "C:\\Users\\Pichau\\Desktop\\dev\\br-geek-web"
+publishOrigin = "default"
+functions = "C:\\Users\\Pichau\\Desktop\\dev\\br-geek-web\\netlify\\functions"
+
+[build.environment]
+
+[build.processing]
+
+[build.processing.css]
+
+[build.processing.html]
+
+[build.processing.images]
+
+[build.processing.js]
+
+[build.services]
+
+[functions]
+
+[functions."*"]
+
+[[headers]]
+for = "/*"
+
+[headers.values]
+Content-Security-Policy = "default-src 'self' https://*.supabase.co https://sdk.mercadopago.com https://*.mercadopago.com https://fonts.googleapis.com https://fonts.gstatic.com https://api.dicebear.com https://img.youtube.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://sdk.mercadopago.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: blob:; connect-src 'self' https://*.supabase.co https://api.mercadopago.com https://*.mercadopago.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://sdk.mercadopago.com https://*.mercadopago.com"
+X-Frame-Options = "DENY"
+X-Content-Type-Options = "nosniff"
+X-XSS-Protection = "1; mode=block"
+Referrer-Policy = "strict-origin-when-cross-origin"
+Permissions-Policy = "camera=(), microphone=(self), geolocation=()"
+Strict-Transport-Security = "max-age=31536000; includeSubDomains"
