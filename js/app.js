@@ -369,6 +369,10 @@ const App = {
         return;
       }
 
+      if (hash === "#/reset-password") {
+  AuthRecovery.renderResetPasswordPage();
+}
+
       // Pagamentos / Premium
       if (page === "premium" || page === "plans" || page === "payments") {
         if (!this.isLoggedIn()) { window.location.hash = "#/login"; return; }

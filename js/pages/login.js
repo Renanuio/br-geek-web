@@ -199,7 +199,18 @@ const AuthPage = {
             <input type="checkbox" id="login-remember" checked>
             <span>Lembrar-me</span>
           </label>
-          <a class="auth-link" onclick="AuthPage.switchMode('recover')">Esqueci minha senha</a>
+          <div style="text-align: right; margin: -8px 0 20px 0;">
+  <a onclick="AuthRecovery.openForgotPassword()" style="
+    color: rgba(244,237,224,0.35);
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+  " onmouseover="this.style.color='#FFB84D'" onmouseout="this.style.color='rgba(244,237,224,0.35)'">
+    Esqueci minha senha
+  </a>
+</div>
         </div>
 
         <button class="auth-submit" onclick="AuthPage.handleLogin()">
