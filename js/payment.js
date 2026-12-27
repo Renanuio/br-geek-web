@@ -7,17 +7,34 @@ const Payment = {
   PUBLIC_KEY: "TEST-3ab1ba1f-ebca-426b-92af-336bb81032e4",
   API_BASE: "/api",
 
-  // ═══ INICIALIZAÇÃO ═══
+   // ═══ INICIALIZAÇÃO ═══
   init() {
-    if (!window.MercadoPago) {
+    return new Promise((resolve, reject) => {
+      if (window.mp) {
+        resolve(window.mp);
+        return;
+      }
+
+      if (window.MercadoPago) {
+        window.mp = new MercadoPago(this.PUBLIC_KEY, { locale: "pt-BR" });
+        resolve(window.mp);
+        return;
+      }
+
+      console.log("[PAYMENT] Carregando SDK Mercado Pago...");
       const script = document.createElement("script");
       script.src = "https://sdk.mercadopago.com/js/v2";
       script.onload = () => {
-        console.log("[PAYMENT] SDK Mercado Pago carregado");
+        console.log("[PAYMENT] SDK carregado!");
         window.mp = new MercadoPago(this.PUBLIC_KEY, { locale: "pt-BR" });
+        resolve(window.mp);
+      };
+      script.onerror = () => {
+        console.error("[PAYMENT] Erro ao carregar SDK!");
+        reject(new Error("Não foi possível carregar o Mercado Pago"));
       };
       document.head.appendChild(script);
-    }
+    });
   },
 
   // ═══════════════════════════════════════
@@ -436,15 +453,22 @@ const Payment = {
       btn.disabled = true;
     }
 
-    try {
+       try {
       console.log("[PAYMENT] Criando token via SDK...");
 
-      // Garante que o SDK tá carregado
+      // ═══ ESPERA O SDK CARREGAR ═══
       if (!window.mp) {
-        window.mp = new MercadoPago(this.PUBLIC_KEY, { locale: "pt-BR" });
+        btn && (btn.innerHTML = '<div style="width:22px;height:22px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Carregando sistema seguro...');
+        await this.init();
       }
 
-      // ═══ USA O SDK DO MERCADO PAGO (sem CORS) ═══
+      if (!window.mp) {
+        throw new Error("Mercado Pago não carregou. Verifique sua conexão.");
+      }
+
+      console.log("[PAYMENT] SDK pronto, criando token...");
+
+      // ═══ USA O SDK DO MERCADO PAGO ═══
       const cardToken = await window.mp.createCardToken({
         cardNumber: cardNumber,
         cardholderName: cardName,
@@ -455,7 +479,7 @@ const Payment = {
         identificationNumber: cardCpf,
       });
 
-      console.log("[PAYMENT] ✅ Token:", cardToken.id);
+      console.log("[PAYMENT] Token:", cardToken.id);
 
       if (btn) {
         btn.innerHTML = '<div style="width:22px;height:22px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Processando pagamento...';
