@@ -416,6 +416,140 @@ const AuthPage = {
     `;
   },
 
+    async renderResetPassword() {
+    const container = document.getElementById("app-content") || document.querySelector(".page-container") || document.body;
+
+    // Verifica se o Supabase reconheceu o token
+    let hasSession = false;
+    try {
+      const { data: { session } } = await window.supabase.auth.getSession();
+      hasSession = !!session;
+    } catch (e) {}
+
+    if (!hasSession) {
+      container.innerHTML = `
+        <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;">
+          <div style="max-width: 420px; width: 100%; text-align: center;">
+            <div style="width: 80px; height: 80px; border-radius: 24px; background: rgba(255,92,77,0.12); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+              <i class="ph ph-warning-circle" style="font-size: 40px; color: #FF5C4D;"></i>
+            </div>
+            <div style="font-size: 22px; font-weight: 900; color: #F4EDE0; margin-bottom: 8px;">Link inválido ou expirado</div>
+            <div style="font-size: 14px; color: rgba(244,237,224,0.4); margin-bottom: 28px; line-height: 1.6;">
+              Solicite um novo link de recuperação.
+            </div>
+            <button class="auth-submit" onclick="window.location.hash = '#/login';">
+              Ir para o Login
+            </button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = `
+      <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;">
+        <div style="max-width: 420px; width: 100%;">
+          <div style="width: 80px; height: 80px; border-radius: 24px; background: rgba(46,204,113,0.12); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+            <i class="ph ph-lock-key-open" style="font-size: 40px; color: #2ECC71;"></i>
+          </div>
+          <h2 class="auth-form-title" style="text-align: center;">Criar Nova Senha</h2>
+          <p class="auth-form-subtitle" style="text-align: center; margin-bottom: 28px;">
+            Escolha uma senha forte para proteger sua conta.
+          </p>
+
+          <div class="auth-input-wrap">
+            <i class="ph ph-lock"></i>
+            <input type="password" id="new-password" placeholder="Nova senha (mínimo 6 caracteres)" autocomplete="new-password">
+            <i class="ph ph-eye toggle-password" onclick="AuthPage.togglePassword('new-password', this)"></i>
+          </div>
+
+          <div class="auth-input-wrap">
+            <i class="ph ph-lock-key"></i>
+            <input type="password" id="confirm-password" placeholder="Confirmar nova senha" autocomplete="new-password">
+            <i class="ph ph-eye toggle-password" onclick="AuthPage.togglePassword('confirm-password', this)"></i>
+          </div>
+
+          <button class="auth-submit" id="reset-btn" onclick="AuthPage.submitNewPassword()">
+            Salvar Nova Senha
+          </button>
+
+          <div class="auth-footer">
+            <a onclick="window.location.hash = '#/login';">← Voltar para o login</a>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  async submitNewPassword() {
+    const newPass = document.getElementById("new-password")?.value || "";
+    const confirmPass = document.getElementById("confirm-password")?.value || "";
+    const btn = document.getElementById("reset-btn");
+
+    if (!newPass || newPass.length < 6) {
+      return this.showError("Senha precisa de pelo menos 6 caracteres");
+    }
+    if (newPass !== confirmPass) {
+      return this.showError("As senhas não conferem");
+    }
+
+    if (btn) {
+      btn.textContent = "Salvando...";
+      btn.disabled = true;
+    }
+
+    try {
+      const { data, error } = await window.supabase.auth.updateUser({
+        password: newPass
+      });
+
+      if (error) {
+        console.error("[RESET] Erro:", error);
+        if (error.message?.includes("expired") || error.message?.includes("invalid")) {
+          this.showError("Sessão expirada. Solicite um novo link.");
+          setTimeout(() => window.location.hash = "#/login", 2000);
+        } else {
+          this.showError(error.message || "Erro ao salvar senha");
+        }
+        if (btn) {
+          btn.textContent = "Salvar Nova Senha";
+          btn.disabled = false;
+        }
+        return;
+      }
+
+      console.log("[RESET] Senha alterada!");
+      App.toast("success", "Senha alterada!", "Faça login com sua nova senha");
+
+      // Tela de sucesso
+      const container = document.getElementById("app-content") || document.querySelector(".page-container") || document.body;
+      container.innerHTML = `
+        <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;">
+          <div style="max-width: 420px; width: 100%; text-align: center;">
+            <div style="width: 100px; height: 100px; border-radius: 50%; background: rgba(46,204,113,0.12); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
+              <i class="ph ph-check-circle" style="font-size: 52px; color: #2ECC71;"></i>
+            </div>
+            <div style="font-size: 26px; font-weight: 900; color: #F4EDE0; margin-bottom: 10px;">Pronto!</div>
+            <div style="font-size: 15px; color: rgba(244,237,224,0.4); margin-bottom: 36px; line-height: 1.7;">
+              Sua senha foi alterada com sucesso.
+            </div>
+            <button class="auth-submit" onclick="window.location.hash = '#/login';">
+              Fazer Login
+            </button>
+          </div>
+        </div>
+      `;
+
+    } catch (e) {
+      console.error("[RESET] Erro:", e);
+      this.showError("Algo deu errado. Tente novamente.");
+      if (btn) {
+        btn.textContent = "Salvar Nova Senha";
+        btn.disabled = false;
+      }
+    }
+  },
+
   // ═══ RECOVER ═══
   renderRecover() {
     return `
