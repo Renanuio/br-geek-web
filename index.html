@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="css/pages/community.css">
   <link rel="stylesheet" href="css/themes.css">
   <link rel="stylesheet" href="css/frames.css">
+  <link rel="stylesheet" href="css/responsive.css">
 
   <!-- Favicon -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
@@ -489,6 +490,59 @@
 
   <!-- ═══ CHAPTER MANAGER (só UM arquivo!) ═══ -->
   <script src="js/chapter-manage.js"></script>
+
+  <script>
+// ═══ SIDEBAR MOBILE ═══
+(function() {
+  // Cria overlay
+  var overlay = document.createElement("div");
+  overlay.className = "sidebar-overlay";
+  overlay.id = "sidebar-overlay";
+  overlay.onclick = function() {
+    document.getElementById("sidebar")?.classList.remove("open");
+    overlay.classList.remove("active");
+    document.body.style.overflow = "";
+  };
+  document.body.appendChild(overlay);
+
+  // Toggle sidebar
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest("#menu-toggle");
+    if (!btn) return;
+
+    e.preventDefault();
+    var sidebar = document.getElementById("sidebar");
+    if (!sidebar) return;
+
+    var isOpen = sidebar.classList.toggle("open");
+    overlay.classList.toggle("active", isOpen);
+    document.body.style.overflow = isOpen ? "hidden" : "";
+  });
+
+  // Fecha sidebar ao clicar num link
+  document.addEventListener("click", function(e) {
+    var link = e.target.closest(".sidebar-nav a, .sidebar-footer a");
+    if (!link) return;
+
+    var sidebar = document.getElementById("sidebar");
+    if (sidebar) {
+      sidebar.classList.remove("open");
+      overlay.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+  });
+
+  // Fecha sidebar ao redimensionar pra desktop
+  window.addEventListener("resize", function() {
+    if (window.innerWidth > 768) {
+      var sidebar = document.getElementById("sidebar");
+      if (sidebar) sidebar.classList.remove("open");
+      overlay.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+  });
+})();
+</script>
 
   <!-- ═══ APP POR ÚLTIMO ═══ -->
   <script src="js/app.js"></script>
