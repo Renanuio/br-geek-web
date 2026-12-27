@@ -232,10 +232,8 @@ const ProfilePage = {
       console.error("[PROFILE] Erro completo:", e);
     }
   },
-       async loadEquippedItems(userId) {
+    async loadEquippedItems(userId) {
       try {
-        var self = this;
-
         // Busca o registro de itens equipados
         var result = await _sb
           .from("user_equipped")
@@ -250,30 +248,17 @@ const ProfilePage = {
 
         var equippedData = result.data;
 
-        // Busca os itens da loja pra pegar os nomes
-        var itemIds = [];
-        ["frame_id", "effect_id", "pet_id", "accessory_id", "badge_id", "theme_id", "title_id", "cursor_id", "sticker_id"].forEach(function(col) {
-          if (equippedData[col]) itemIds.push(equippedData[col]);
-        });
-
-        if (itemIds.length === 0) {
-          this.renderEquippedItems({});
-          return;
-        }
-
-        // Busca os nomes dos itens
-        var itemsResult = await _sb
-          .from("shop_items")
-          .select("*")
-          .in("id", itemIds);
-
+        // Usa os itens que já estão no ShopPage (hardcoded)
         var itemsMap = {};
-        (itemsResult.data || []).forEach(function(item) {
-          itemsMap[item.id] = item;
-        });
+        if (typeof ShopPage !== "undefined" && ShopPage.items) {
+          ShopPage.items.forEach(function(item) {
+            itemsMap[item.id] = item;
+          });
+        }
 
         // Monta o objeto no formato que renderEquippedItems espera
         var equipped = {};
+
         if (equippedData.frame_id && itemsMap[equippedData.frame_id]) {
           equipped.frame = itemsMap[equippedData.frame_id];
         }
