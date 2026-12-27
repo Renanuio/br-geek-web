@@ -644,22 +644,42 @@ const Payment = {
   // ═══════════════════════════════════════
   //  POLLING
   // ═══════════════════════════════════════
-  startPolling(transactionId, type, plan) {
+   startPolling(transactionId, type, plan) {
     let attempts = 0;
-    const maxAttempts = 60;
+    const maxAttempts = 30;
+    console.log("[PAYMENT] Polling iniciado:", transactionId);
 
     const interval = setInterval(async () => {
       attempts++;
-      if (attempts > maxAttempts) { clearInterval(interval); return; }
+      if (attempts > maxAttempts) {
+        clearInterval(interval);
+        App.toast("warning", "Tempo esgotado", "Pagamento não confirmado. Verifique seu email.");
+        return;
+      }
 
       try {
         const response = await fetch(this.API_BASE + "/check-payment/" + transactionId);
         const data = await response.json();
+
+        console.log("[PAYMENT] Poll #" + attempts + ":", data.status);
+
         if (data.status === "approved") {
           clearInterval(interval);
+          console.log("[PAYMENT] ✅ APROVADO!");
           this.onPaymentApproved(transactionId, type, plan);
+        } else if (data.status === "rejected") {
+          clearInterval(interval);
+          console.log("[PAYMENT] ❌ RECUSADO:", data.status_detail);
+          App.toast("error", "Pagamento recusado", data.status_detail || "Tente outro cartão");
+        } else if (data.status === "cancelled") {
+          clearInterval(interval);
+          App.toast("error", "Pagamento cancelado", "O pagamento foi cancelado");
         }
-      } catch (e) {}
+        // pending / in_process → continua tentando
+
+      } catch (e) {
+        console.log("[PAYMENT] Poll erro:", e.message);
+      }
     }, 5000);
   },
 
