@@ -543,7 +543,11 @@ const Payment = {
         }),
       });
 
-      const data = await response.json();
+         const data = await response.json();
+      console.log("[PAYMENT] Response completa:", data);
+
+      // ═══ SALVA O PAYMENT ID DO MERCADO PAGO ═══
+      const mpPaymentId = data.id || null;
 
       if (data.status === "approved") {
         console.log("[PAYMENT] ✅ Cartão APROVADO!");
@@ -553,21 +557,22 @@ const Payment = {
 
       } else if (data.status === "pending" || data.status === "in_process" || data.status === "in_mediation") {
         App.toast("info", "Pagamento em análise", "Você será notificado quando aprovar");
-        this.startPolling(transactionId, type, plan);
+        this.startPolling(mpPaymentId || transactionId, type, plan);
 
       } else if (data.status === "rejected") {
         App.toast("error", "Pagamento recusado", data.status_detail || "Tente outro cartão");
         const btn = document.getElementById("btn-pay-card");
         if (btn) {
-          btn.innerHTML = `<i class="ph ph-warning-circle" style="font-size: 22px;"></i> Tentar novamente`;
+          btn.innerHTML = '<i class="ph ph-warning-circle" style="font-size: 22px;"></i> Tentar novamente';
           btn.disabled = false;
         }
 
       } else {
-        App.toast("warning", "Status", data.status || "Tente novamente");
+        console.error("[PAYMENT] Status inesperado:", data);
+        App.toast("warning", "Erro", data.error || data.status_detail || "Tente novamente");
         const btn = document.getElementById("btn-pay-card");
         if (btn) {
-          btn.innerHTML = `<i class="ph ph-lock-key" style="font-size: 22px;"></i> Tentar novamente`;
+          btn.innerHTML = '<i class="ph ph-lock-key" style="font-size: 22px;"></i> Tentar novamente';
           btn.disabled = false;
         }
       }
@@ -644,38 +649,38 @@ const Payment = {
   // ═══════════════════════════════════════
   //  POLLING
   // ═══════════════════════════════════════
-   startPolling(transactionId, type, plan) {
+     startPolling(paymentRef, type, plan) {
     let attempts = 0;
     const maxAttempts = 30;
-    console.log("[PAYMENT] Polling iniciado:", transactionId);
+    console.log("[PAYMENT] Polling iniciado:", paymentRef);
 
     const interval = setInterval(async () => {
       attempts++;
       if (attempts > maxAttempts) {
         clearInterval(interval);
-        App.toast("warning", "Tempo esgotado", "Pagamento não confirmado. Verifique seu email.");
+        App.toast("warning", "Tempo esgotado", "Verifique o status do pagamento no Mercado Pago");
         return;
       }
 
       try {
-        const response = await fetch(this.API_BASE + "/check-payment/" + transactionId);
+        const response = await fetch(this.API_BASE + "/check-payment/" + paymentRef);
         const data = await response.json();
 
-        console.log("[PAYMENT] Poll #" + attempts + ":", data.status);
+        console.log("[PAYMENT] Poll #" + attempts + ":", data.status, data.message || "");
 
         if (data.status === "approved") {
           clearInterval(interval);
           console.log("[PAYMENT] ✅ APROVADO!");
-          this.onPaymentApproved(transactionId, type, plan);
+          App.toast("success", "Pagamento aprovado!", "");
+          this.onPaymentApproved(paymentRef, type, plan);
         } else if (data.status === "rejected") {
           clearInterval(interval);
           console.log("[PAYMENT] ❌ RECUSADO:", data.status_detail);
           App.toast("error", "Pagamento recusado", data.status_detail || "Tente outro cartão");
         } else if (data.status === "cancelled") {
           clearInterval(interval);
-          App.toast("error", "Pagamento cancelado", "O pagamento foi cancelado");
+          App.toast("error", "Pagamento cancelado", "");
         }
-        // pending / in_process → continua tentando
 
       } catch (e) {
         console.log("[PAYMENT] Poll erro:", e.message);
