@@ -793,3 +793,61 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
   }
 }
+/* ═══════════════════════════════════════
+   CHAT INPUT — SEMPRE VISÍVEL
+   ═══════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Chat input fica fixo embaixo */
+  .chat-input-area,
+  .chat-input,
+  [class*="chat-input"] {
+    position: sticky;
+    bottom: 0;
+    z-index: 10001;
+    background: rgba(15, 26, 48, 0.97);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(244, 237, 224, 0.06);
+    padding: 12px 16px;
+  }
+
+  /* Garante que mensagens têm padding pra não ficar atrás */
+  .chat-messages,
+  .messages-list,
+  [class*="messages"] {
+    padding-bottom: 8px !important;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  /* Bottom nav escondida no chat */
+  .in-chat #mobile-nav,
+  .chat-active #mobile-nav {
+    display: none !important;
+  }
+
+  /* Input não some atrás do teclado */
+  .chat-input-area {
+    transition: bottom 0.2s ease;
+  }
+}
+
+/* ═══════════════════════════════════════
+   TECLADO ABERTO — ajusta layout
+   ═══════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Quando teclado abre, some com elementos desnecessários */
+  .keyboard-open #mobile-nav {
+    display: none !important;
+  }
+
+  .keyboard-open .topbar {
+    position: relative;
+  }
+
+  .keyboard-open .chat-messages {
+    max-height: calc(100vh - 200px);
+    max-height: calc(100dvh - 200px);
+  }
+}
