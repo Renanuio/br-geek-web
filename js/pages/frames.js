@@ -1,360 +1,347 @@
-// ═══════════════════════════════════════════
-//  BR-GEEK — ANIMATED FRAMES
-// ═══════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+//  BR-GEEK — FRAMES PAGE (completo)
+//  Galeria de molduras animadas + equipar + preview
+// ═══════════════════════════════════════════════════════════════
 
 const FramesPage = {
-  activeCategory: "all",
 
-  render() {
-    return `
-      <div style="max-width: 900px; margin: 0 auto;">
+  frames: [],
+  userFrames: [],
+  equippedFrame: "",
+  selectedRarity: "all",
+
+  uid: function() {
+    return "uf-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+  },
+
+  getUserId: function() {
+    return (typeof Api !== "undefined" && Api.getUserId)
+      ? Api.getUserId()
+      : (localStorage.getItem("brgeek_user_id") || "");
+  },
+
+  render: function() {
+    var self = this;
+
+    App.renderInMain(`
+      <div style="max-width: 1100px; margin: 0 auto;">
+
         <!-- HEADER -->
-        <div class="animate-fade-up" style="margin-bottom: 32px;">
-          <h1 style="font-size: var(--fs-2xl); font-weight: 900; letter-spacing: -1px;">
-            ✨ Molduras Animadas
-          </h1>
-          <p style="color: var(--text-muted); margin-top: 4px; font-size: var(--fs-sm);">
-            Personalize seu avatar com molduras incríveis
+        <div style="text-align: center; margin-bottom: 36px; animation: ffFadeUp 0.4s ease both;">
+          <div style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 99px; background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.15); margin-bottom: 12px;">
+            <i class="ph ph-sparkle" style="font-size: 14px; color: #A855F7;"></i>
+            <span style="font-size: 11px; font-weight: 700; color: #A855F7; letter-spacing: 0.5px;">MOLDURAS ANIMADAS</span>
+          </div>
+          <h1 style="font-size: 32px; font-weight: 900; color: #F4EDE0; margin: 0;">Molduras do Avatar</h1>
+          <p style="color: rgba(244,237,224,0.3); font-size: 15px; margin: 10px auto 0; max-width: 500px; line-height: 1.6;">
+            Escolha uma moldura incrível pro seu avatar.<br>Todas são <strong style="color: #2ECC71;">grátis</strong> e animadas!
           </p>
         </div>
 
-        <!-- PREVIEW -->
-        <div class="animate-fade-up stagger-1" style="display: flex; justify-content: center; margin-bottom: 32px;">
-          <div id="frame-preview" style="position: relative; width: 160px; height: 160px;">
-            <!-- Frame animation layer -->
-            <div id="frame-animation" style="position: absolute; inset: -10px;"></div>
-            <!-- Avatar -->
-            <div style="width: 160px; height: 160px; border-radius: 50%; overflow: hidden; background: var(--bg-surface); border: 3px solid var(--border);">
-              <img id="frame-avatar" src="assets/images/placeholder.svg" alt="" style="width: 100%; height: 100%; object-fit: cover;">
-            </div>
+        <!-- PREVIEW GRANDE -->
+        <div id="ff-preview-section" style="text-align: center; margin-bottom: 40px; animation: ffFadeUp 0.5s ease 0.1s both;">
+          <div id="ff-preview-container" class="frame-container frame-xl ${this.equippedFrame}" style="margin: 0 auto;">
+            <img class="frame-avatar"
+              src="${localStorage.getItem("brgeek_user_avatar") || "https://api.dicebear.com/9.x/adventurer/svg?seed=geek"}"
+              style="width: 170px; height: 170px; border-radius: 50%; object-fit: cover;">
+            <div class="frame-overlay"></div>
+          </div>
+          <div id="ff-preview-label" style="margin-top: 16px; font-size: 13px; color: rgba(255,255,255,0.25);">
+            Seu avatar com a moldura equipada
           </div>
         </div>
 
-        <!-- CATEGORIES -->
-        <div class="animate-fade-up stagger-2" style="display: flex; gap: 10px; margin-bottom: 28px; overflow-x: auto;">
+        <!-- FILTROS -->
+        <div style="display: flex; gap: 8px; margin-bottom: 28px; justify-content: center; flex-wrap: wrap; animation: ffFadeUp 0.5s ease 0.15s both;">
           ${[
-            { key: "all", label: "Todas", icon: "sparkle" },
-            { key: "fire", label: "Fogo", icon: "fire" },
-            { key: "ice", label: "Gelo", icon: "snowflake" },
-            { key: "electric", label: "Elétrica", icon: "lightning" },
-            { key: "nature", label: "Natureza", icon: "leaf" },
-            { key: "galaxy", label: "Galáxia", icon: "planet" },
-            { key: "gold", label: "Dourada", icon: "crown" },
-          ].map((cat) => `
-            <button
-              class="frame-cat-btn"
-              data-cat="${cat.key}"
-              onclick="FramesPage.setCategory('${cat.key}')"
-              style="display: flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: var(--radius-full); border: 1.5px solid ${cat.key === "all" ? "var(--accent)" : "var(--border)"}; background: ${cat.key === "all" ? "var(--accent-light)" : "var(--bg-surface)"}; color: ${cat.key === "all" ? "var(--accent)" : "var(--text-muted)"}; font-size: var(--fs-xs); font-weight: 700; cursor: pointer; white-space: nowrap;"
-            >
-              <i class="ph ph-${cat.icon}" style="font-size: 14px;"></i>
-              ${cat.label}
-            </button>
-          `).join("")}
+            { id: "all",       label: "Todas",      color: "#FF5C4D" },
+            { id: "common",    label: "Comuns",     color: "#8B95A5" },
+            { id: "rare",      label: "Raras",      color: "#3B82F6" },
+            { id: "epic",      label: "Épicas",     color: "#A855F7" },
+            { id: "legendary", label: "Lendárias",  color: "#FFB84D" },
+          ].map(function(f, i) {
+            return `
+              <button class="ff-tab" data-ff-rarity="${f.id}"
+                onclick="FramesPage.filterByRarity('${f.id}')"
+                style="padding: 10px 22px; border: 1px solid ${i === 0 ? f.color + "30" : "rgba(255,255,255,0.06)"}; border-radius: 12px; background: ${i === 0 ? f.color + "10" : "transparent"}; color: ${i === 0 ? f.color : "rgba(255,255,255,0.35)"}; font-family: var(--font-display); font-size: 12px; font-weight: 700;">
+                ${f.label}
+              </button>
+            `;
+          }).join("")}
         </div>
 
-        <!-- FRAMES GRID -->
-        <div id="frames-grid" class="animate-fade-up stagger-3">
-          <!-- Rendered by JS -->
+        <!-- GRID -->
+        <div id="ff-frames-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px;">
+          <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: rgba(255,255,255,0.15);">
+            <div style="width: 28px; height: 28px; border: 3px solid rgba(255,255,255,0.06); border-top-color: #A855F7; border-radius: 50%; margin: 0 auto 12px; animation: spin 0.8s linear infinite;"></div>
+            Carregando molduras...
+          </div>
         </div>
+
+        <!-- COMO USAR -->
+        <div style="margin-top: 48px; padding: 24px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 20px; animation: ffFadeUp 0.5s ease 0.5s both;">
+          <h3 style="font-size: 16px; font-weight: 800; color: #F4EDE0; margin: 0 0 12px; display: flex; align-items: center; gap: 8px;">
+            <i class="ph ph-question" style="color: #A855F7;"></i>
+            Como funciona?
+          </h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+            ${[
+              { icon: "cursor-click",    text: "Clique em qualquer moldura pra equipar",       color: "#FF5C4D" },
+              { icon: "eye",             text: "Veja o preview em tempo real",                  color: "#3B82F6" },
+              { icon: "infinity",        text: "Todas são grátis e ilimitadas",                 color: "#2ECC71" },
+              { icon: "device-mobile",   text: "Funciona em qualquer dispositivo",             color: "#FFB84D" },
+            ].map(function(item) {
+              return `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <div style="width: 36px; height: 36px; border-radius: 10px; background: ${item.color}12; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <i class="ph ph-${item.icon}" style="font-size: 16px; color: ${item.color};"></i>
+                  </div>
+                  <div style="font-size: 12px; color: rgba(255,255,255,0.35); line-height: 1.5;">${item.text}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div style="height: 40px;"></div>
       </div>
-    `;
+    `);
+
+    setTimeout(function() { self.loadFrames(); }, 200);
   },
 
-  init() {
-    this.renderFrames();
-  },
+  loadFrames: function() {
+    var self = this;
+    var userId = this.getUserId();
 
-   async loadFramesFromDB() {
-    try {
-      const { data: items } = await _sb
-        .from("items")
-        .select("*")
-        .eq("type", "frame")
-        .order("created_at", { ascending: false });
+    _sb.from("avatar_frames").select("*")
+      .order("sort_order", { ascending: true })
+      .then(function(result) {
+        self.frames = result.data && result.data.length > 0 ? result.data : self._defaults();
 
-      return (items || []).map((item) => {
-        let parsedData = item.data;
-        if (typeof parsedData === "string") {
-          try { parsedData = JSON.parse(parsedData); } catch { parsedData = {}; }
-        }
+        _sb.from("user_frames").select("*")
+          .eq("user_id", userId)
+          .then(function(uf) {
+            self.userFrames = uf.data || [];
 
-        return {
-          id: item.id,
-          name: item.name,
-          description: item.description || "",
-          category: parsedData?.category || "all",
-          rarity: item.rarity || "common",
-          color: parsedData?.color || "#FFD700",
-          animation: parsedData?.animation || "fire-glow",
-          data: parsedData || {},
-        };
+            var eq = self.userFrames.find(function(u) { return u.is_equipped; });
+            if (eq) {
+              var f = self.frames.find(function(x) { return x.id === eq.frame_id; });
+              self.equippedFrame = f ? f.css_class : "";
+            }
+
+            if (self.userFrames.length === 0 && userId) {
+              self._unlockAll(userId);
+            }
+
+            self.renderGrid(self.frames);
+          }).catch(function() {
+            self.renderGrid(self.frames);
+          });
+
+      }).catch(function() {
+        self.frames = self._defaults();
+        self.renderGrid(self.frames);
       });
-    } catch (e) {
-      console.error("[FRAMES] Erro:", e);
-      return this.getFallbackFrames();
-    }
   },
 
-  getFallbackFrames() {
+  _defaults: function() {
     return [
-      { id: "fire-1", name: "Chamas", category: "fire", rarity: "epic", color: "#ff5c4d", animation: "fire-glow", description: "Chamas animadas" },
-      { id: "ice-1", name: "Nevasca", category: "ice", rarity: "rare", color: "#00d4ff", animation: "ice-pulse", description: "Pulso gelado" },
-      { id: "elec-1", name: "Raio", category: "electric", rarity: "epic", color: "#FFD700", animation: "electric-flash", description: "Flash elétrico" },
-      { id: "nature-1", name: "Floresta", category: "nature", rarity: "common", color: "#2ecc71", animation: "nature-pulse", description: "Verde natural" },
-      { id: "galaxy-1", name: "Estelar", category: "galaxy", rarity: "epic", color: "#a855f7", animation: "galaxy-rotate", description: "Estrelas girando" },
-      { id: "gold-1", name: "Ouro Real", category: "gold", rarity: "legendary", color: "#FFD700", animation: "gold-shine", description: "Brilho dourado" },
+      { id: "frame-none",        name: "Sem Moldura",     description: "Avatar natural",               rarity: "common",    css_class: "",                  sort_order: 0 },
+      { id: "frame-fire",        name: "Chamas",           description: "Chamas ardentes girando",      rarity: "rare",      css_class: "frame-fire",        sort_order: 1 },
+      { id: "frame-ice",         name: "Gelo Eterno",      description: "Fragmentos de gelo",           rarity: "rare",      css_class: "frame-ice",         sort_order: 2 },
+      { id: "frame-galaxy",      name: "Galáxia",          description: "Estrelas e nebulosas",         rarity: "epic",      css_class: "frame-galaxy",      sort_order: 3 },
+      { id: "frame-sakura",      name: "Sakura",           description: "Pétalas de cerejeira",         rarity: "rare",      css_class: "frame-sakura",      sort_order: 4 },
+      { id: "frame-neon",        name: "Neon Cyber",       description: "Glow neon futurista",          rarity: "epic",      css_class: "frame-neon",        sort_order: 5 },
+      { id: "frame-gold",        name: "Dourado Real",     description: "Elegância dourada",            rarity: "epic",      css_class: "frame-gold",        sort_order: 6 },
+      { id: "frame-aurora",      name: "Aurora Boreal",    description: "Luzes do norte",               rarity: "legendary", css_class: "frame-aurora",      sort_order: 7 },
+      { id: "frame-dragon",      name: "Dragão",           description: "Energia dracônica",            rarity: "legendary", css_class: "frame-dragon",      sort_order: 8 },
+      { id: "frame-rainbow",     name: "Arco-íris",        description: "Cores vibrantes",              rarity: "epic",      css_class: "frame-rainbow",     sort_order: 9 },
+      { id: "frame-dark",        name: "Sombra",           description: "Escuridão misteriosa",         rarity: "rare",      css_class: "frame-dark",        sort_order: 10 },
+      { id: "frame-lightning",   name: "Raio",             description: "Eletricidade pura",            rarity: "epic",      css_class: "frame-lightning",   sort_order: 11 },
+      { id: "frame-sakura-pink", name: "Sakura Rosa",      description: "Pétalas rosas suaves",         rarity: "common",    css_class: "frame-sakura-pink", sort_order: 12 },
+      { id: "frame-ocean",       name: "Oceano Profundo",  description: "Ondas e bolhas",               rarity: "rare",      css_class: "frame-ocean",       sort_order: 13 },
+      { id: "frame-cosmic",      name: "Cósmico",          description: "Buraco negro e estrelas",      rarity: "legendary", css_class: "frame-cosmic",      sort_order: 14 },
+      { id: "frame-ember",       name: "Brasas",           description: "Brasas flutuantes",            rarity: "common",    css_class: "frame-ember",       sort_order: 15 },
+      { id: "frame-snow",        name: "Neve Cristalina",  description: "Flocos de neve",               rarity: "common",    css_class: "frame-snow",        sort_order: 16 },
+      { id: "frame-toxic",       name: "Tóxico",           description: "Glow radioativo verde",        rarity: "rare",      css_class: "frame-toxic",       sort_order: 17 },
     ];
   },
 
-  // No init, troque:
-  async init() {
-    this.frames = await this.loadFramesFromDB();
-    if (this.frames.length === 0) {
-      this.frames = this.getFallbackFrames();
-    }
-
-    // Verifica se é admin
-    const userId = Api.getUserId();
-    if (userId) {
-      this.userProfile = await Api.getProfile(userId);
-    }
-
-    this.renderFrames();
-  },
-
-  // E no renderFrames, o botão muda pra admin:
-  renderFrames() {
-    const container = document.getElementById("frames-grid");
-    if (!container) return;
-
-    const isAdmin = this.userProfile?.is_admin === true || this.userProfile?.role === "admin";
-    const frames = (this.frames || []).filter((f) =>
-      this.activeCategory === "all" || f.category === this.activeCategory
-    );
-
-    // ... resto igual, mas o botão fica:
-    // ${isAdmin ? "Equipar (Admin)" : "Usar moldura"}
-
-    // ✅ Substitua só a parte do botão dentro do map:
-    /*
-    <button onclick="event.stopPropagation(); FramesPage.applyFrame('${frame.id}', '${frame.color}')">
-      ${isAdmin ? '<i class="ph ph-shield-check"></i> Equipar (Admin)' : "Usar moldura"}
-    </button>
-    */
-
-    // E o applyFrame pra admin é direto:
-    this.renderFrames();
-  },
-
-  async applyFrame(frameId, color) {
-    const userId = Api.getUserId();
-    const isAdmin = this.userProfile?.is_admin === true || this.userProfile?.role === "admin";
-
-    // Salva no banco
-    try {
-      await _sb.from("user_inventory").upsert({
+  _unlockAll: function(userId) {
+    var inserts = this.frames.map(function(f) {
+      return {
+        id: "uf-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
         user_id: userId,
-        item_id: frameId,
-        equipped: true,
-      }, { onConflict: "user_id,item_id" });
-
-      // Unequip outros frames
-      await _sb
-        .from("user_inventory")
-        .update({ equipped: false })
-        .eq("user_id", userId)
-        .neq("item_id", frameId);
-
-    } catch (e) {
-      console.error("[FRAMES] Erro salvar:", e);
-    }
-
-    localStorage.setItem("brgeek_frame", frameId);
-    localStorage.setItem("brgeek_frame_color", color);
-
-    this.previewFrame(color, "fire-glow");
-
-    App.toast("success", "Moldura aplicada! ✨", isAdmin ? "Equipada como admin!" : "Seu avatar está mais bonito!");
-  },
-
-  renderFrames() {
-    const container = document.getElementById("frames-grid");
-    if (!container) return;
-
-    const frames = this.getFrames().filter((f) =>
-      this.activeCategory === "all" || f.category === this.activeCategory
-    );
-
-    const rarityInfo = {
-      common: { label: "COMUM", color: "#888" },
-      rare: { label: "RARO", color: "#4488ff" },
-      epic: { label: "ÉPICO", color: "#a855f7" },
-      legendary: { label: "LENDÁRIO", color: "#FFD700" },
-    };
-
-    container.innerHTML = `
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
-        ${frames.map((frame, i) => {
-          const rarity = rarityInfo[frame.rarity] || rarityInfo.common;
-
-          return `
-            <div
-              class="card hover-lift"
-              style="padding: 24px; text-align: center; cursor: pointer; animation: fadeUp 0.4s ease ${i * 0.06}s both;"
-              onclick="FramesPage.previewFrame('${frame.color}', '${frame.animation}')"
-            >
-              <!-- Rarity -->
-              <div style="margin-bottom: 12px;">
-                <span style="padding: 3px 10px; border-radius: 8px; font-size: 9px; font-weight: 900; letter-spacing: 1px; background: ${rarity.color}20; color: ${rarity.color};">
-                  ${rarity.label}
-                </span>
-              </div>
-
-              <!-- Frame preview -->
-              <div style="position: relative; width: 100px; height: 100px; margin: 0 auto 16px;">
-                <!-- Animated ring -->
-                <div class="frame-ring-${frame.animation}" style="position: absolute; inset: -8px; border: 3px solid ${frame.color}; border-radius: 50%; opacity: 0.6;"></div>
-                <!-- Glow -->
-                <div style="position: absolute; inset: -15px; border-radius: 50%; background: ${frame.color}15;"></div>
-                <!-- Avatar placeholder -->
-                <div style="width: 100px; height: 100px; border-radius: 50%; overflow: hidden; background: var(--bg-surface); border: 2px solid ${frame.color}50;">
-                  <img src="assets/images/placeholder.svg" alt="" style="width: 100%; height: 100%; object-fit: cover;">
-                </div>
-              </div>
-
-              <!-- Info -->
-              <div style="font-size: var(--fs-sm); font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">
-                ${frame.name}
-              </div>
-              <div style="font-size: var(--fs-xs); color: var(--text-muted); margin-bottom: 14px;">
-                ${frame.desc}
-              </div>
-
-              <!-- Apply button -->
-              <button
-                onclick="event.stopPropagation(); FramesPage.applyFrame('${frame.id}', '${frame.color}')"
-                style="width: 100%; height: 38px; border-radius: var(--radius-md); background: ${frame.color}20; color: ${frame.color}; font-family: var(--font-display); font-size: var(--fs-xs); font-weight: 800; border: 1.5px solid ${frame.color}40; cursor: pointer; transition: all 0.2s;"
-                onmouseover="this.style.background='${frame.color}30'"
-                onmouseout="this.style.background='${frame.color}20'"
-              >
-                Usar moldura
-              </button>
-            </div>
-          `;
-        }).join("")}
-      </div>
-
-      <!-- CSS Animations for frames -->
-      <style>
-        .frame-ring-fire-glow {
-          animation: framePulse 1.5s ease-in-out infinite;
-        }
-        .frame-ring-fire-rotate {
-          animation: frameRotate 3s linear infinite;
-          border-style: dashed;
-        }
-        .frame-ring-ice-pulse {
-          animation: framePulse 2s ease-in-out infinite;
-        }
-        .frame-ring-ice-glow {
-          animation: frameGlow 2s ease-in-out infinite;
-        }
-        .frame-ring-electric-flash {
-          animation: frameFlash 1s ease-in-out infinite;
-        }
-        .frame-ring-electric-rotate {
-          animation: frameRotate 2s linear infinite;
-          border-style: dotted;
-        }
-        .frame-ring-nature-pulse {
-          animation: framePulse 3s ease-in-out infinite;
-        }
-        .frame-ring-nature-glow {
-          animation: frameGlow 2.5s ease-in-out infinite;
-        }
-        .frame-ring-galaxy-rotate {
-          animation: frameRotate 4s linear infinite;
-          border-style: dashed;
-        }
-        .frame-ring-galaxy-glow {
-          animation: frameGlow 3s ease-in-out infinite;
-        }
-        .frame-ring-gold-shine {
-          animation: frameShine 2s ease-in-out infinite;
-        }
-        .frame-ring-gold-pulse {
-          animation: framePulse 1.8s ease-in-out infinite;
-        }
-
-        @keyframes framePulse {
-          0%, 100% { transform: scale(1); opacity: 0.6; }
-          50% { transform: scale(1.05); opacity: 1; }
-        }
-        @keyframes frameRotate {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @keyframes frameGlow {
-          0%, 100% { box-shadow: 0 0 10px currentColor; opacity: 0.5; }
-          50% { box-shadow: 0 0 30px currentColor; opacity: 1; }
-        }
-        @keyframes frameFlash {
-          0%, 100% { opacity: 0.4; }
-          10%, 30% { opacity: 1; }
-          20% { opacity: 0.2; }
-          50% { opacity: 0.8; }
-        }
-        @keyframes frameShine {
-          0% { border-color: ${"#FFD700"}30; }
-          50% { border-color: ${"#FFD700"}; }
-          100% { border-color: ${"#FFD700"}30; }
-        }
-      </style>
-    `;
-  },
-
-  setCategory(cat) {
-    this.activeCategory = cat;
-
-    document.querySelectorAll(".frame-cat-btn").forEach((btn) => {
-      const isActive = btn.dataset.cat === cat;
-      btn.style.borderColor = isActive ? "var(--accent)" : "var(--border)";
-      btn.style.background = isActive ? "var(--accent-light)" : "var(--bg-surface)";
-      btn.style.color = isActive ? "var(--accent)" : "var(--text-muted)";
+        frame_id: f.id,
+        is_equipped: f.id === "frame-none"
+      };
     });
 
-    this.renderFrames();
+    _sb.from("user_frames").insert(inserts).then(function() {
+      console.log("[FRAMES] Todas desbloqueadas!");
+    }).catch(function(e) {
+      console.warn("[FRAMES] Unlock erro (ok se já existem):", e);
+    });
   },
 
-  previewFrame(color, animation) {
-    const container = document.getElementById("frame-animation");
+  renderGrid: function(frames) {
+    var container = document.getElementById("ff-frames-grid");
     if (!container) return;
 
-    container.innerHTML = `
-      <div class="frame-ring-${animation}" style="
-        position: absolute; inset: -10px;
-        border: 4px solid ${color};
-        border-radius: 50%;
-      "></div>
-      <div style="
-        position: absolute; inset: -20px;
-        border-radius: 50%;
-        background: ${color}15;
-      "></div>
-    `;
+    var avatarUrl = localStorage.getItem("brgeek_user_avatar") || "https://api.dicebear.com/9.x/adventurer/svg?seed=geek";
 
-    App.toast("info", "Preview", "Clique em 'Usar moldura' para aplicar");
+    var rarityLabels = { common: "Comum", rare: "Rara", epic: "Épica", legendary: "Lendária" };
+    var rarityIcons  = { common: "circle", rare: "diamond", epic: "star", legendary: "crown" };
+    var rarityColors = { common: "#8B95A5", rare: "#3B82F6", epic: "#A855F7", legendary: "#FFB84D" };
+
+    if (frames.length === 0) {
+      container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:rgba(255,255,255,0.15);">Nenhuma moldura</div>';
+      return;
+    }
+
+    container.innerHTML = frames.map(function(frame, i) {
+      var isEquipped = FramesPage.equippedFrame === frame.css_class;
+      var r = frame.rarity || "common";
+      var rc = rarityColors[r] || "#8B95A5";
+
+      return `
+        <div class="ff-card ${isEquipped ? "equipped" : ""}"
+          onclick="FramesPage.equipFrame('${frame.id}', '${frame.css_class}')"
+          style="background: rgba(255,255,255,0.02); border: 1px solid ${isEquipped ? "rgba(255,92,77,0.4)" : "rgba(255,255,255,0.06)"}; border-radius: 22px; padding: 28px 20px; text-align: center; animation: ffFadeUp 0.4s ease ${i * 0.04}s both;">
+
+          <!-- Raridade -->
+          <div style="display: inline-flex; align-items: center; gap: 5px; padding: 5px 14px; border-radius: 10px; background: ${rc}12; border: 1px solid ${rc}25; margin-bottom: 18px;">
+            <i class="ph ph-${rarityIcons[r]}" style="font-size: 11px; color: ${rc};"></i>
+            <span style="font-size: 9px; font-weight: 800; color: ${rc}; text-transform: uppercase; letter-spacing: 0.5px;">${rarityLabels[r]}</span>
+          </div>
+
+          <!-- Avatar com moldura -->
+          <div class="frame-container ${frame.css_class}" style="width: 90px; height: 90px; margin: 0 auto 16px; position: relative; display: inline-flex; align-items: center; justify-content: center;">
+            <img class="frame-avatar"
+              src="${avatarUrl}"
+              style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; position: relative; z-index: 2;">
+            <div class="frame-overlay"></div>
+          </div>
+
+          <!-- Nome + desc -->
+          <div style="font-size: 15px; font-weight: 800; color: #F4EDE0; margin-bottom: 4px;">${frame.name}</div>
+          <div style="font-size: 11px; color: rgba(255,255,255,0.25); margin-bottom: 16px;">${frame.description || ""}</div>
+
+          <!-- Botão -->
+          <div style="padding: 11px 20px; border-radius: 12px; ${isEquipped
+            ? "background: rgba(255,92,77,0.12); color: #FF5C4D; border: 1px solid rgba(255,92,77,0.2);"
+            : "background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.06);"
+          } font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <i class="ph ph-${isEquipped ? "check-circle" : "plus-circle"}" style="font-size: 15px;"></i>
+            ${isEquipped ? "Equipada" : "Equipar Grátis"}
+          </div>
+        </div>
+      `;
+    }).join("");
   },
 
-  applyFrame(frameId, color) {
-    // Save to localStorage
-    localStorage.setItem("brgeek_frame", frameId);
-    localStorage.setItem("brgeek_frame_color", color);
+  filterByRarity: function(rarity) {
+    this.selectedRarity = rarity;
 
-    // Apply to preview
-    this.previewFrame(color, "fire-glow");
+    var colors = { all: "#FF5C4D", common: "#8B95A5", rare: "#3B82F6", epic: "#A855F7", legendary: "#FFB84D" };
 
-    App.toast("success", "Moldura aplicada! ✨", "Seu avatar está mais bonito agora!");
+    document.querySelectorAll(".ff-tab").forEach(function(btn) {
+      var r = btn.getAttribute("data-ff-rarity");
+      var isActive = r === rarity;
+      var c = colors[r] || "#FF5C4D";
+      btn.style.borderColor = isActive ? c + "30" : "rgba(255,255,255,0.06)";
+      btn.style.background = isActive ? c + "10" : "transparent";
+      btn.style.color = isActive ? c : "rgba(255,255,255,0.35)";
+    });
+
+    var filtered = rarity === "all"
+      ? this.frames
+      : this.frames.filter(function(f) { return f.rarity === rarity; });
+
+    this.renderGrid(filtered);
+  },
+
+  equipFrame: function(frameId, cssClass) {
+    var self = this;
+    var userId = this.getUserId();
+
+    if (!userId) {
+      App.toast("error", "Erro", "Faça login primeiro");
+      return;
+    }
+
+    // 1. Desequipa todas
+    _sb.from("user_frames").update({ is_equipped: false })
+      .eq("user_id", userId)
+      .then(function() {
+
+        // 2. Equipa a escolhida
+        _sb.from("user_frames").update({ is_equipped: true, equipped_at: new Date().toISOString() })
+          .eq("user_id", userId).eq("frame_id", frameId)
+          .then(function() {
+            self._onEquipped(frameId, cssClass);
+          })
+          .catch(function() {
+            _sb.from("user_frames").insert({
+              id: self.uid(),
+              user_id: userId,
+              frame_id: frameId,
+              is_equipped: true
+            }).then(function() {
+              self._onEquipped(frameId, cssClass);
+            });
+          });
+      });
+  },
+
+  _onEquipped: function(frameId, cssClass) {
+    // Atualiza perfil
+    _sb.from("profiles").update({ equipped_frame: cssClass })
+      .eq("id", this.getUserId())
+      .then(function(){}).catch(function(){});
+
+    // Salva local
+    localStorage.setItem("brgeek_equipped_frame", cssClass);
+    this.equippedFrame = cssClass;
+
+    // Atualiza preview grande
+    var preview = document.getElementById("ff-preview-container");
+    if (preview) {
+      preview.className = "frame-container frame-xl " + cssClass;
+    }
+
+    // Atualiza label
+    var frameName = (this.frames.find(function(f) { return f.id === frameId; }) || {}).name || "";
+    var label = document.getElementById("ff-preview-label");
+    if (label) {
+      label.innerHTML = 'Moldura <strong style="color: #FF5C4D;">' + frameName + '</strong> equipada!';
+    }
+
+    // Re-renderiza grid
+    var filtered = this.selectedRarity === "all"
+      ? this.frames
+      : this.frames.filter(function(f) { return f.rarity === this.selectedRarity; }.bind(this));
+    this.renderGrid(filtered);
+
+    App.toast("success", "Moldura equipada!", frameName);
   },
 };
+
+// ═══════════════════════════════════════════
+//  HELPERS — usar em qualquer lugar
+// ═══════════════════════════════════════════
+
+function renderFramedAvatar(avatarUrl, frameClass, size) {
+  size = size || 48;
+  var sizeClass = size <= 48 ? "frame-sm" : size <= 80 ? "frame-md" : size <= 120 ? "frame-lg" : "frame-xl";
+
+  return '<div class="frame-container ' + sizeClass + ' ' + (frameClass || "") + '" style="width:' + size + 'px;height:' + size + 'px;position:relative;display:inline-flex;align-items:center;justify-content:center;">'
+    + '<img class="frame-avatar" src="' + (avatarUrl || "https://api.dicebear.com/9.x/adventurer/svg?seed=geek") + '" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;position:relative;z-index:2;">'
+    + '<div class="frame-overlay"></div>'
+    + '</div>';
+}
+
+function getEquippedFrame() {
+  return localStorage.getItem("brgeek_equipped_frame") || "";
+}
