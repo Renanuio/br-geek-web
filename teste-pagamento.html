@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Teste Pagamento BR-GEEK</title>
+  <style>
+    body { background: #0D0D1A; color: #fff; font-family: monospace; padding: 40px; }
+    button { padding: 16px 32px; background: #FF5C4D; color: #fff; border: none; border-radius: 12px; font-size: 18px; cursor: pointer; margin-bottom: 20px; }
+    pre { background: #1a1a2e; padding: 20px; border-radius: 12px; white-space: pre-wrap; word-break: break-all; font-size: 13px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>🧪 Teste de Pagamento</h1>
+  <button onclick="testar()">Testar create-payment</button>
+  <div id="resultado"></div>
+
+  <script>
+    async function testar() {
+      const el = document.getElementById("resultado");
+      el.innerHTML = "<pre>Enviando...</pre>";
+
+      try {
+        const response = await fetch("/api/create-payment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: "test-user",
+            transactionId: "TEST-" + Date.now(),
+            paymentMethod: "credit_card",
+            cardToken: "test-token-123",
+            amount: 100,
+            type: "shop",
+            itemName: "Teste BR-GEEK",
+            payerEmail: "teste@teste.com",
+            cpf: "12345678909",
+            paymentMethodId: "master"
+          })
+        });
+
+        const data = await response.json();
+        el.innerHTML = "<pre>Status: " + response.status + "\n\n" + JSON.stringify(data, null, 2) + "</pre>";
+      } catch (e) {
+        el.innerHTML = "<pre style='color: #FF5C4D'>ERRO: " + e.message + "</pre>";
+      }
+    }
+  </script>
+</body>
+</html>
