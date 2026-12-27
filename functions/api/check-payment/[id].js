@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════
 //  BR-GEEK — Cloudflare Function: Verificar Pagamento
-//  GET /api/check-payment/:id
+//  GET /api/check-payment/:transactionId
+//  Busca por external_reference (transactionId)
 // ═══════════════════════════════════════
 
 const CORS_HEADERS = {
@@ -11,9 +12,9 @@ const CORS_HEADERS = {
 };
 
 export async function onRequestGet(context) {
-  const paymentId = context.params.id;
+  const transactionId = context.params.id;
 
-  if (!paymentId) {
+  if (!transactionId) {
     return new Response(
       JSON.stringify({ error: "ID não fornecido" }),
       { status: 400, headers: CORS_HEADERS }
@@ -21,10 +22,11 @@ export async function onRequestGet(context) {
   }
 
   try {
-    console.log("[CHECK] Verificando pagamento:", paymentId);
+    console.log("[CHECK] Buscando pagamento por reference:", transactionId);
 
+    // ═══ BUSCA POR EXTERNAL_REFERENCE (transactionId) ═══
     const mpResponse = await fetch(
-      "https://api.mercadopago.com/v1/payments/" + paymentId,
+      "https://api.mercadopago.com/v1/payments/search?external_reference=" + encodeURIComponent(transactionId),
       {
         headers: {
           "Authorization": "Bearer " + context.env.MP_ACCESS_TOKEN,
@@ -35,20 +37,35 @@ export async function onRequestGet(context) {
     const result = await mpResponse.json();
 
     if (!mpResponse.ok) {
+      console.error("[CHECK] MP Erro:", result);
       return new Response(
-        JSON.stringify({ error: "Pagamento não encontrado" }),
-        { status: 404, headers: CORS_HEADERS }
+        JSON.stringify({ error: "Erro ao buscar pagamento" }),
+        { status: 500, headers: CORS_HEADERS }
       );
     }
 
-    console.log("[CHECK] Status:", result.status);
+    // Pega o primeiro pagamento encontrado
+    const payment = result.results && result.results[0];
+
+    if (!payment) {
+      console.log("[CHECK] Nenhum pagamento encontrado para:", transactionId);
+      return new Response(
+        JSON.stringify({
+          status: "pending",
+          message: "Pagamento ainda não encontrado"
+        }),
+        { status: 200, headers: CORS_HEADERS }
+      );
+    }
+
+    console.log("[CHECK] Pagamento:", payment.id, payment.status);
 
     return new Response(
       JSON.stringify({
-        id: result.id,
-        status: result.status,
-        status_detail: result.status_detail,
-        external_reference: result.external_reference,
+        id: payment.id,
+        status: payment.status,
+        status_detail: payment.status_detail,
+        external_reference: payment.external_reference,
       }),
       { status: 200, headers: CORS_HEADERS }
     );
