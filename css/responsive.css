@@ -1087,3 +1087,734 @@
     display: none !important;
   }
 }
+/* ═══════════════════════════════════════
+   SIDEBAR MOBILE — off-canvas drawer
+   ═══════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Sidebar vira drawer que desliza da esquerda */
+  #sidebar,
+  .sidebar {
+    display: flex !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: -280px !important;
+    width: 280px !important;
+    max-width: 85vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    z-index: 10001 !important;
+    transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    background: rgba(15, 26, 48, 0.98) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-right: 1px solid rgba(244, 237, 224, 0.08) !important;
+    box-shadow: none;
+  }
+
+  /* Aberto */
+  #sidebar.open,
+  .sidebar.open {
+    left: 0 !important;
+    box-shadow: 20px 0 60px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  /* Botão hambúrguer — sempre visível */
+  .topbar-menu-btn,
+  #menu-toggle {
+    display: flex !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #F4EDE0 !important;
+    font-size: 22px !important;
+    cursor: pointer !important;
+    z-index: 10002 !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .topbar-menu-btn:active,
+  #menu-toggle:active {
+    transform: scale(0.92);
+    background: rgba(255, 92, 77, 0.12) !important;
+  }
+
+  /* Overlay escuro quando sidebar abre */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+  }
+
+  /* Nav items do sidebar — maiores pro toque */
+  #sidebar .nav-item,
+  .sidebar .nav-item {
+    min-height: 48px !important;
+    padding: 12px 20px !important;
+    font-size: 15px !important;
+    border-radius: 12px !important;
+    gap: 12px !important;
+  }
+
+  #sidebar .nav-item i,
+  .sidebar .nav-item i {
+    font-size: 22px !important;
+    width: 28px !important;
+    text-align: center;
+  }
+
+  #sidebar .nav-item.active,
+  .sidebar .nav-item.active {
+    background: rgba(255, 92, 77, 0.12) !important;
+    color: #FF5C4D !important;
+  }
+
+  /* Sidebar logo */
+  #sidebar .sidebar-logo,
+  .sidebar .sidebar-logo {
+    padding: 20px 20px 24px !important;
+  }
+
+  /* Sidebar footer */
+  #sidebar .sidebar-footer,
+  .sidebar .sidebar-footer {
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    border-top: 1px solid rgba(244, 237, 224, 0.06) !important;
+  }
+}
+
+/* ═══════════════════════════════════════
+   FEED MOBILE — estilo TikTok/Instagram
+   ═══════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Container do feed — scroll vertical com snap */
+  .feed-container,
+  #feed-container,
+  [class*="feed-container"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    scroll-snap-type: y mandatory !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  /* Cada post — ocupa a tela toda */
+  .feed-post,
+  .post-card,
+  [class*="feed-post"],
+  [class*="post-card"] {
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    scroll-snap-align: start !important;
+    scroll-snap-stop: always !important;
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    background: #0C1528 !important;
+    overflow: hidden;
+    border: none !important;
+  }
+
+  /* Imagem/vídeo do post — preenche */
+  .feed-post-image,
+  .post-image,
+  [class*="post-image"],
+  [class*="feed-image"] {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 0 !important;
+    position: absolute !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  /* Header do post — sobreposto */
+  .feed-post-header,
+  .post-header,
+  [class*="post-header"],
+  [class*="feed-post-header"] {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 10 !important;
+    padding: calc(env(safe-area-inset-top, 0px) + 60px) 16px 12px 16px !important;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, transparent 100%) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+
+  .feed-post-avatar,
+  .post-avatar,
+  [class*="post-avatar"] {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    border-radius: 50% !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+  }
+
+  .feed-post-header h4,
+  .feed-post-header h3,
+  .post-header h4,
+  .post-header h3 {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #fff !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  /* Texto do post — sobreposto embaixo */
+  .feed-post-text,
+  .post-text,
+  .post-caption,
+  [class*="post-text"],
+  [class*="feed-post-text"] {
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 10 !important;
+    padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 80px) 16px !important;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, transparent 100%) !important;
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+    color: #fff !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important;
+    max-height: 40vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  /* Ações (like, comment, share) — lateral direita estilo TikTok */
+  .feed-actions,
+  .post-actions,
+  [class*="post-actions"],
+  [class*="feed-actions"] {
+    position: absolute !important;
+    right: 12px !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 100px) !important;
+    z-index: 10 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    align-items: center !important;
+  }
+
+  .feed-actions button,
+  .post-actions button,
+  [class*="post-actions"] button,
+  [class*="feed-actions"] button {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+    background: rgba(0, 0, 0, 0.3) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: none !important;
+    border-radius: 50% !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    color: #fff !important;
+    font-size: 24px !important;
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.15s;
+  }
+
+  .feed-actions button:active,
+  .post-actions button:active {
+    transform: scale(0.85) !important;
+  }
+
+  /* Contador embaixo do ícone */
+  .feed-actions button span,
+  .post-actions button span,
+  [class*="post-actions"] button span {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #fff !important;
+  }
+
+  /* Avatar flutuante direita (estilo TikTok) */
+  .feed-post-header .follow-btn,
+  [class*="follow-btn"] {
+    position: absolute !important;
+    right: 16px !important;
+    top: calc(env(safe-area-inset-top, 0px) + 60px) !important;
+    z-index: 11 !important;
+    background: #FF5C4D !important;
+    color: #fff !important;
+    padding: 8px 16px !important;
+    border-radius: 20px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    border: none !important;
+  }
+
+  /* Esconde elementos que não fazem sentido em fullscreen */
+  .feed-post .card,
+  .feed-post .post-card-inner,
+  [class*="post-card"] [class*="card"] {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  /* Scrollbar invisível */
+  .feed-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .feed-container {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  /* Transição suave entre posts */
+  .feed-post {
+    transition: opacity 0.3s ease;
+  }
+
+  /* Indicador de swipe */
+  .feed-post::after {
+    content: '↑ Deslize para o próximo';
+    position: absolute;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 50px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.3);
+    letter-spacing: 1px;
+    animation: fadeUpDown 2s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes fadeUpDown {
+    0%, 100% { opacity: 0.3; transform: translateX(-50%) translateY(0); }
+    50% { opacity: 0.7; transform: translateX(-50%) translateY(-6px); }
+  }
+}
+/* ═══════════════════════════════════════
+   SIDEBAR MOBILE — drawer lateral
+   ═══════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Sidebar vira drawer */
+  #sidebar {
+    display: flex !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: -280px !important;
+    width: 280px !important;
+    max-width: 85vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    z-index: 10001 !important;
+    transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    background: rgba(15, 26, 48, 0.98) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-right: 1px solid rgba(244, 237, 224, 0.08) !important;
+  }
+
+  #sidebar.open {
+    left: 0 !important;
+    box-shadow: 20px 0 60px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  /* Botão hambúrguer */
+  .topbar-menu-btn {
+    display: flex !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #F4EDE0 !important;
+    font-size: 22px !important;
+    cursor: pointer !important;
+    z-index: 10002 !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .topbar-menu-btn:active {
+    transform: scale(0.92);
+    background: rgba(255, 92, 77, 0.12) !important;
+  }
+
+  /* Overlay */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+  }
+
+  /* Nav items maiores */
+  #sidebar .nav-item {
+    min-height: 48px !important;
+    padding: 12px 20px !important;
+    font-size: 15px !important;
+    border-radius: 12px !important;
+    gap: 12px !important;
+  }
+
+  #sidebar .nav-item i {
+    font-size: 22px !important;
+    width: 28px !important;
+    text-align: center;
+  }
+
+  #sidebar .nav-item.active {
+    background: rgba(255, 92, 77, 0.12) !important;
+    color: #FF5C4D !important;
+  }
+}
+
+/* ═══════════════════════════════════════
+   FEED MOBILE — estilo TikTok/Instagram
+   ═══════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Container principal sem padding */
+  #feed-posts {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    scroll-snap-type: y mandatory !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  /* Esconde scrollbar */
+  #feed-posts::-webkit-scrollbar {
+    display: none;
+  }
+
+  #feed-posts {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  /* Cada post — tela cheia */
+  .post-card {
+    min-height: calc(100vh - 60px) !important;
+    min-height: calc(100dvh - 60px) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    scroll-snap-align: start !important;
+    scroll-snap-stop: always !important;
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    background: #0C1528 !important;
+    overflow: hidden !important;
+    border: none !important;
+    box-shadow: none !important;
+    animation: none !important;
+  }
+
+  /* Imagem do post — preenche */
+  .post-card img[loading="lazy"] {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 0 !important;
+    position: absolute !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  /* Grid de imagens */
+  .post-card [style*="grid-template-columns"] {
+    position: absolute !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .post-card [style*="grid-template-columns"] img {
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+
+  /* Header do post — sobreposto */
+  .post-header {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 10 !important;
+    padding: calc(env(safe-area-inset-top, 0px) + 56px) 16px 16px 16px !important;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 100%) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    margin-bottom: 0 !important;
+    border: none !important;
+  }
+
+  .post-avatar {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+  }
+
+  .post-author-name {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #fff !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .post-time {
+    color: rgba(255, 255, 255, 0.7) !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .post-more {
+    color: rgba(255, 255, 255, 0.7) !important;
+    margin-left: auto !important;
+  }
+
+  /* Conteúdo do post — sobreposto embaixo */
+  .post-content {
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 80px !important;
+    z-index: 10 !important;
+    padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 80px) 16px !important;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, transparent 100%) !important;
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+    color: #fff !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important;
+    max-height: 35vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  /* Ações — lateral direita estilo TikTok */
+  .post-actions {
+    position: absolute !important;
+    right: 12px !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 100px) !important;
+    z-index: 10 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+    align-items: center !important;
+    border-top: none !important;
+    padding-top: 0 !important;
+  }
+
+  .post-action-btn {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+    background: rgba(0, 0, 0, 0.3) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: none !important;
+    border-radius: 50% !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    color: #fff !important;
+    font-size: 22px !important;
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.15s;
+  }
+
+  .post-action-btn:active {
+    transform: scale(0.85) !important;
+  }
+
+  .post-action-btn i {
+    font-size: 22px !important;
+  }
+
+  .post-action-btn span {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    color: #fff !important;
+    position: absolute;
+    bottom: -14px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+
+  .post-action-btn.liked i {
+    color: #FF5C4D !important;
+    font-size: 26px !important;
+    filter: drop-shadow(0 0 8px rgba(255, 92, 77, 0.6));
+  }
+
+  /* Comentários — sobreposto */
+  .post-comments {
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 20 !important;
+    background: rgba(12, 21, 40, 0.98) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-radius: 20px 20px 0 0 !important;
+    padding: 16px !important;
+    max-height: 50vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
+  }
+
+  .comment-input-wrap {
+    position: sticky;
+    top: 0;
+    background: rgba(12, 21, 40, 0.95);
+    padding-bottom: 12px;
+    z-index: 5;
+  }
+
+  .comment-input {
+    font-size: 14px !important;
+    min-height: 40px !important;
+  }
+
+  /* Placeholder do post sem imagem */
+  .post-card:not(:has(img[loading="lazy"])) {
+    background: linear-gradient(180deg, #14213D 0%, #0C1528 100%) !important;
+  }
+
+  /* Composer compacto */
+  #feed-composer {
+    padding: 12px !important;
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+  }
+
+  #feed-composer textarea {
+    min-height: 48px !important;
+    font-size: 15px !important;
+    padding: 12px !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.1) !important;
+    color: #F4EDE0 !important;
+    outline: none;
+    resize: none;
+    width: 100%;
+  }
+
+  #feed-composer textarea:focus {
+    border-color: #FF5C4D !important;
+    box-shadow: 0 0 0 3px rgba(255, 92, 77, 0.1) !important;
+  }
+
+  /* Filtros — scroll horizontal */
+  #feed-filters {
+    overflow-x: auto !important;
+    padding: 8px 16px !important;
+    gap: 8px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #feed-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Tabs */
+  .feed-tab {
+    flex: 1 !important;
+    justify-content: center !important;
+    padding: 14px !important;
+    font-size: 15px !important;
+  }
+
+  /* Botões do composer menores */
+  .btn-ghost.btn-sm {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+    border-radius: 10px !important;
+  }
+
+  .btn-primary.btn-sm {
+    padding: 8px 16px !important;
+    font-size: 13px !important;
+    border-radius: 10px !important;
+  }
+}
