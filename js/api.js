@@ -8,6 +8,8 @@ const _sb = window.supabase.createClient(
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplaGV1a2hpb3luaWhmamh3eG9yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NzkyNjAsImV4cCI6MjA5OTM1NTI2MH0.8b-Yr5_y4hlZAQcQeFMTOQEysyIgpZnvBr-lIXLtdlc"
 );
 
+window.sb = _sb;
+
 const Api = {
 
   // ═══ AUTH (via tabela profiles — igual ao mobile) ═══

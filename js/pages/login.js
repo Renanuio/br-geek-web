@@ -1,5 +1,6 @@
 // ═══════════════════════════════════════════
 //  BR-GEEK — AUTH PAGE (Login / Register / Recover)
+//  ✅ Recuperação de senha com window.sb
 // ═══════════════════════════════════════════
 
 
@@ -199,18 +200,18 @@ const AuthPage = {
             <input type="checkbox" id="login-remember" checked>
             <span>Lembrar-me</span>
           </label>
-          <div style="text-align: right; margin: -8px 0 20px 0;">
-    <a onclick="AuthPage.switchMode('recover')" style="
-    color: #FFB84D;
-    font-size: 13px;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    transition: color 0.2s;
-  " onmouseover="this.style.color='#FFB84D'" onmouseout="this.style.color='rgba(244,237,224,0.35)'">
-    Esqueci minha senha
-  </a>
-</div>
+          <a onclick="AuthPage.switchMode('recover')" style="
+            color: #FFB84D;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(255,184,77,0.4);
+            padding-bottom: 1px;
+            transition: all 0.2s;
+          ">
+            Esqueci minha senha
+          </a>
         </div>
 
         <button class="auth-submit" onclick="AuthPage.handleLogin()">
@@ -422,7 +423,7 @@ const AuthPage = {
     // Verifica se o Supabase reconheceu o token
     let hasSession = false;
     try {
-      const { data: { session } } = await window.supabase.auth.getSession();
+      const { data: { session } } = await window.sb.auth.getSession();
       hasSession = !!session;
     } catch (e) {}
 
@@ -499,7 +500,7 @@ const AuthPage = {
     }
 
     try {
-      const { data, error } = await window.supabase.auth.updateUser({
+      const { data, error } = await window.sb.auth.updateUser({
         password: newPass
       });
 
@@ -571,7 +572,7 @@ const AuthPage = {
           <input type="email" id="recover-email" placeholder="Seu email cadastrado">
         </div>
 
-                        <button class="auth-submit" id="recover-btn" onclick="AuthPage.handleRecover()">
+        <button class="auth-submit" id="recover-btn" onclick="AuthPage.handleRecover()">
           Enviar link de recuperação
         </button>
 
@@ -716,7 +717,7 @@ const AuthPage = {
 
    async handleRecover() {
     const email = document.getElementById("recover-email")?.value?.trim();
-    const btn = document.querySelector(".auth-submit");
+    const btn = document.getElementById("recover-btn");
 
     if (!email || !email.includes("@")) {
       return this.showError("Digite um email válido");
@@ -728,7 +729,7 @@ const AuthPage = {
     }
 
     try {
-      const { data, error } = await window.supabase.auth.resetPasswordForEmail(email, {
+      const { data, error } = await window.sb.auth.resetPasswordForEmail(email, {
         redirectTo: window.location.origin + "/#/reset-password",
       });
 
@@ -745,6 +746,7 @@ const AuthPage = {
       this.showRecoverSuccess();
 
     } catch (e) {
+      console.error("[RECOVER] Erro:", e);
       this.showError("Erro de conexão. Tente novamente.");
       if (btn) { btn.textContent = "Enviar link de recuperação"; btn.disabled = false; }
     }
