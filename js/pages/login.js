@@ -200,8 +200,8 @@ const AuthPage = {
             <span>Lembrar-me</span>
           </label>
           <div style="text-align: right; margin: -8px 0 20px 0;">
-  <a onclick="AuthRecovery.openForgotPassword()" style="
-    color: rgba(244,237,224,0.35);
+    <a onclick="AuthPage.switchMode('recover')" style="
+    color: #FFB84D;
     font-size: 13px;
     cursor: pointer;
     text-decoration: underline;
@@ -571,7 +571,7 @@ const AuthPage = {
           <input type="email" id="recover-email" placeholder="Seu email cadastrado">
         </div>
 
-        <button class="auth-submit" onclick="AuthPage.handleRecover()">
+                        <button class="auth-submit" id="recover-btn" onclick="AuthPage.handleRecover()">
           Enviar link de recuperação
         </button>
 
@@ -714,11 +714,63 @@ const AuthPage = {
     }
   },
 
-  handleRecover() {
+   async handleRecover() {
     const email = document.getElementById("recover-email")?.value?.trim();
-    if (!email) return this.showError("Preencha seu email");
+    const btn = document.querySelector(".auth-submit");
 
-    App.toast("success", "Email enviado!", "Verifique sua caixa de entrada");
+    if (!email || !email.includes("@")) {
+      return this.showError("Digite um email válido");
+    }
+
+    if (btn) {
+      btn.textContent = "Enviando...";
+      btn.disabled = true;
+    }
+
+    try {
+      const { data, error } = await window.supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + "/#/reset-password",
+      });
+
+      if (error) {
+        if (error.message?.includes("rate limit") || error.status === 429) {
+          this.showError("Muitas tentativas. Aguarde alguns minutos.");
+          if (btn) { btn.textContent = "Enviar link de recuperação"; btn.disabled = false; }
+          return;
+        }
+        this.showRecoverSuccess();
+        return;
+      }
+
+      this.showRecoverSuccess();
+
+    } catch (e) {
+      this.showError("Erro de conexão. Tente novamente.");
+      if (btn) { btn.textContent = "Enviar link de recuperação"; btn.disabled = false; }
+    }
+  },
+
+  showRecoverSuccess() {
+    const container = document.getElementById("auth-form-container");
+    if (!container) return;
+    container.innerHTML = `
+      <div style="text-align: center; padding: 32px 0;">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(46,204,113,0.12); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+          <i class="ph ph-envelope-open" style="font-size: 36px; color: #2ECC71;"></i>
+        </div>
+        <h2 class="auth-form-title" style="font-size: 20px;">E-mail enviado! ✅</h2>
+        <p class="auth-form-subtitle" style="margin-bottom: 8px;">
+          Se existir uma conta com esse e-mail,<br>você receberá o link em instantes.
+        </p>
+        <p style="font-size: 12px; color: rgba(244,237,224,0.25); margin-bottom: 28px;">
+          Não esqueça de verificar o spam.
+        </p>
+        <button class="auth-submit" onclick="AuthPage.switchMode('login')">
+          <i class="ph ph-arrow-left" style="margin-right: 8px;"></i>
+          Voltar para o Login
+        </button>
+      </div>
+    `;
   },
 
    async socialLogin(provider) {
