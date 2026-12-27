@@ -132,10 +132,15 @@ export async function onRequestPost(context) {
       { status: 200, headers: CORS_HEADERS }
     );
 
-  } catch (e) {
-    console.error("[API] Erro:", e);
+    } catch (e) {
+    console.error("[API] Erro detalhado:", e.message, e.stack);
+    console.error("[API] MP_ACCESS_TOKEN existe?", !!context.env.MP_ACCESS_TOKEN);
     return new Response(
-      JSON.stringify({ error: "Erro ao processar pagamento: " + e.message }),
+      JSON.stringify({
+        error: "Erro ao processar pagamento: " + e.message,
+        hasToken: !!context.env.MP_ACCESS_TOKEN,
+        tokenPrefix: context.env.MP_ACCESS_TOKEN ? context.env.MP_ACCESS_TOKEN.substring(0, 10) + "..." : "AUSENTE"
+      }),
       { status: 500, headers: CORS_HEADERS }
     );
   }
