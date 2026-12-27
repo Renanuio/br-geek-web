@@ -161,8 +161,11 @@
       inputArea.style.transition = 'bottom 0.15s ease';
 
       // Esconde nav
+            // Esconde nav e botão VIP
       var nav = document.getElementById('mobile-nav') || document.querySelector('.bottom-nav');
       if (nav) nav.style.display = 'none';
+      var vipBtn = document.getElementById('floating-premium-btn') || document.querySelector('[class*="floating-premium"]');
+      if (vipBtn) vipBtn.style.display = 'none';
 
       // Ajusta mensagens pra não ficar atrás do input
       if (mensagens) {
@@ -220,7 +223,10 @@
         mensagens.style.paddingBottom = '';
       }
 
-      verificarChatAberto();
+            verificarChatAberto();
+      // Mostra botão VIP de volta
+      var vipBtn = document.getElementById('floating-premium-btn') || document.querySelector('[class*="floating-premium"]');
+      if (vipBtn) vipBtn.style.display = '';
     }
   }
 

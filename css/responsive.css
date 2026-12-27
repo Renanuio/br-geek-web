@@ -1055,3 +1055,35 @@
     min-width: 0;
   }
 }
+/* ═══════════════════════════════════════
+   BOTÃO VIP FLUTUANTE — acima da nav
+   ═══════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Botão VIP/Premium flutuante */
+  #floating-premium-btn,
+  .floating-premium-btn,
+  [class*="floating-premium"],
+  [class*="premium-float"],
+  [id*="premium-btn"] {
+    position: fixed !important;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px) + 12px) !important;
+    right: 16px !important;
+    z-index: 10002 !important;
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    min-height: 52px !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 24px rgba(255, 184, 77, 0.35) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Quando teclado abre, esconde junto com a nav */
+  .keyboard-open #floating-premium-btn,
+  .keyboard-open .floating-premium-btn {
+    display: none !important;
+  }
+}
