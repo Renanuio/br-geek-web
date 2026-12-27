@@ -1,17 +1,24 @@
 {
+  "id": "/",
   "name": "BR-GEEK",
   "short_name": "BR-GEEK",
   "description": "Comunidade geek brasileira — mangás, animes, HQs e mais!",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#14213D",
-  "theme_color": "#FF5C4D",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
   "orientation": "portrait",
+  "theme_color": "#FF5C4D",
+  "background_color": "#14213D",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "categories": ["entertainment", "books", "social"],
   "icons": [
     {
       "src": "assets/icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "assets/icons/icon-512.png",
@@ -24,6 +31,39 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "BR-GEEK na tela larga"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "BR-GEEK no celular"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Explorar",
+      "url": "/#/home",
+      "description": "Explorar obras"
+    },
+    {
+      "name": "Criar",
+      "url": "/#/create",
+      "description": "Criar nova obra"
+    },
+    {
+      "name": "Mensagens",
+      "url": "/#/messages",
+      "description": "Ver mensagens"
     }
   ]
 }
