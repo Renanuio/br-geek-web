@@ -546,6 +546,18 @@
 })();
 </script>
 
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js")
+    .then(function(reg) {
+      console.log("[SW] Registrado!", reg.scope);
+    })
+    .catch(function(err) {
+      console.log("[SW] Erro:", err);
+    });
+}
+</script>
+
   <!-- ═══ APP POR ÚLTIMO ═══ -->
   <script src="js/app.js"></script>
 
