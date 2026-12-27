@@ -232,38 +232,70 @@ const ProfilePage = {
       console.error("[PROFILE] Erro completo:", e);
     }
   },
-    async loadEquippedItems(userId) {
-    try {
-      const { data: inv } = await _sb
-        .from("user_inventory")
-        .select("item_id, equipped")
-        .eq("user_id", userId)
-        .eq("equipped", true);
+       async loadEquippedItems(userId) {
+      try {
+        var self = this;
 
-      if (!inv || inv.length === 0) return;
+        // Busca o registro de itens equipados
+        var result = await _sb
+          .from("user_equipped")
+          .select("*")
+          .eq("user_id", userId)
+          .maybeSingle();
 
-      const itemIds = inv.map((r) => r.item_id);
-      const { data: items } = await _sb
-        .from("items")
-        .select("id, name, type, rarity, data")
-        .in("id", itemIds);
-
-      const result = {};
-      (items || []).forEach((item) => {
-        let parsedData = item.data;
-        if (typeof parsedData === "string") {
-          try { parsedData = JSON.parse(parsedData); } catch { parsedData = {}; }
+        if (!result.data) {
+          this.renderEquippedItems({});
+          return;
         }
-        result[item.type] = { ...item, data: parsedData };
-      });
 
-      // Mostra no perfil
-      this.renderEquippedItems(result);
+        var equippedData = result.data;
 
-    } catch (e) {
-      console.error("[PROFILE] Erro equipped:", e);
-    }
-  },
+        // Busca os itens da loja pra pegar os nomes
+        var itemIds = [];
+        ["frame_id", "effect_id", "pet_id", "accessory_id", "badge_id", "theme_id", "title_id", "cursor_id", "sticker_id"].forEach(function(col) {
+          if (equippedData[col]) itemIds.push(equippedData[col]);
+        });
+
+        if (itemIds.length === 0) {
+          this.renderEquippedItems({});
+          return;
+        }
+
+        // Busca os nomes dos itens
+        var itemsResult = await _sb
+          .from("shop_items")
+          .select("*")
+          .in("id", itemIds);
+
+        var itemsMap = {};
+        (itemsResult.data || []).forEach(function(item) {
+          itemsMap[item.id] = item;
+        });
+
+        // Monta o objeto no formato que renderEquippedItems espera
+        var equipped = {};
+        if (equippedData.frame_id && itemsMap[equippedData.frame_id]) {
+          equipped.frame = itemsMap[equippedData.frame_id];
+        }
+        if (equippedData.effect_id && itemsMap[equippedData.effect_id]) {
+          equipped.effect = itemsMap[equippedData.effect_id];
+        }
+        if (equippedData.pet_id && itemsMap[equippedData.pet_id]) {
+          equipped.buddy = itemsMap[equippedData.pet_id];
+        }
+        if (equippedData.badge_id && itemsMap[equippedData.badge_id]) {
+          equipped.badge = itemsMap[equippedData.badge_id];
+        }
+        if (equippedData.accessory_id && itemsMap[equippedData.accessory_id]) {
+          equipped.nameplate = itemsMap[equippedData.accessory_id];
+        }
+
+        this.renderEquippedItems(equipped);
+
+      } catch (e) {
+        console.error("[PROFILE] Erro equipped:", e);
+      }
+    },
 
   renderEquippedItems(equipped) {
     const badgesContainer = document.querySelector(".animate-fade-up.stagger-2");

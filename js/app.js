@@ -667,6 +667,20 @@ const App = {
       console.log("[TOAST]", type, title, message);
     }
   },
+    updateTopbarAvatar: function() {
+    var img = document.getElementById("user-avatar");
+    if (!img) return;
+    var avatar = localStorage.getItem("brgeek_user_avatar") || "https://api.dicebear.com/9.x/adventurer/svg?seed=geek";
+    img.src = avatar;
+    img.onerror = function() {
+      this.src = "https://api.dicebear.com/9.x/adventurer/svg?seed=geek";
+    };
+    img.style.width = "36px";
+    img.style.height = "36px";
+    img.style.borderRadius = "50%";
+    img.style.objectFit = "cover";
+    img.style.border = "2px solid rgba(255,92,77,0.4)";
+  },
 
   // ═══════════════════════════════════════
   //  MODAL
@@ -701,8 +715,11 @@ const App = {
   },
 };
 
+
 // ═══ START ═══
 document.addEventListener("DOMContentLoaded", function() {
   console.log("[BR-GEEK] DOM Ready");
+  App.updateTopbarAvatar();
+  
   App.init();
 });
