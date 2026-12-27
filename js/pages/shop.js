@@ -974,26 +974,44 @@ const ShopPage = {
   //  EQUIP ITEM
   // ═══════════════════════════════════════
 
-  equipItem: function(itemId) {
+   equipItem: function(itemId) {
     var self = this;
     var user = this.getUser();
     var item = this.items.find(function(i) { return i.id === itemId; });
     if (!item) return;
 
-    var category = item.type || item.category || "effect";
+    // Mapeia categoria pra coluna válida
+    var category = (item.type || item.category || "effect").toLowerCase().replace(/[^a-z]/g, "");
+    var colunasValidas = ["pet", "accessory", "effect", "frame", "theme", "badge", "title", "cursor", "sticker"];
+
+    if (colunasValidas.indexOf(category) === -1) {
+      category = "effect"; // fallback
+    }
+
+    var coluna = category + "_id";
 
     _sb.from("user_equipped").select("*").eq("user_id", user.id).maybeSingle().then(function(result) {
       var update = { user_id: user.id, updated_at: new Date().toISOString() };
-      update[category + "_id"] = item.id;
+      update[coluna] = item.id;
 
       if (result.data) {
-        _sb.from("user_equipped").update(update).eq("user_id", user.id).then(function() {
-          App.toast("success", "Equipado!", item.name + " foi equipado");
+        _sb.from("user_equipped").update(update).eq("user_id", user.id).then(function(resp) {
+          if (resp.error) {
+            console.error("[SHOP] Erro equipar:", resp.error);
+            App.toast("error", "Erro", "Não foi possível equipar");
+          } else {
+            App.toast("success", "Equipado!", item.name + " foi equipado");
+          }
         });
       } else {
         update.id = self.uid();
-        _sb.from("user_equipped").insert(update).then(function() {
-          App.toast("success", "Equipado!", item.name + " foi equipado");
+        _sb.from("user_equipped").insert(update).then(function(resp) {
+          if (resp.error) {
+            console.error("[SHOP] Erro equipar:", resp.error);
+            App.toast("error", "Erro", "Não foi possível equipar");
+          } else {
+            App.toast("success", "Equipado!", item.name + " foi equipado");
+          }
         });
       }
     });
