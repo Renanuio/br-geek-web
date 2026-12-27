@@ -2,7 +2,7 @@
 //  BR-GEEK — reading-rooms (TypeScript)
 //  Convertido automaticamente de reading-rooms.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════════
 //  BR-GEEK — READING ROOMS
@@ -203,7 +203,7 @@ const ReadingRooms: Record<string, any> = {
           <!-- Cover -->
           <div style="height: 140px; background: linear-gradient(135deg, ${ti.color}22, ${ti.color}08); position: relative; overflow: hidden;">
             ${room.cover_url ? `
-              <img src="${room.cover_url}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'">
+              <img src="${room.cover_url}" style="width: 100%; height: 100%; object-fit: cover;" onerror="(this as HTMLElement).style.display ='none'">
             ` : `
               <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
                 <i class="ph ph-${ti.icon}" style="font-size: 48px; color: ${ti.color}33;"></i>
@@ -303,9 +303,9 @@ const ReadingRooms: Record<string, any> = {
     // Ativa tab
     document.querySelectorAll(".rr-tab-btn").forEach(function(btn) {
       var isActive = btn.getAttribute("data-rr-filter") === filter;
-      btn.style.borderColor = isActive ? "rgba(255,92,77,0.25)" : "rgba(244,237,224,0.06)";
-      btn.style.background = isActive ? "rgba(255,92,77,0.08)" : "transparent";
-      btn.style.color = isActive ? "#FF5C4D" : "rgba(244,237,224,0.35)";
+      (btn as HTMLElement).style.borderColor = isActive ? "rgba(255,92,77,0.25)" : "rgba(244,237,224,0.06)";
+      (btn as HTMLElement).style.background = isActive ? "rgba(255,92,77,0.08)" : "transparent";
+      (btn as HTMLElement).style.color = isActive ? "#FF5C4D" : "rgba(244,237,224,0.35)";
     });
 
     var userId = this.getUserId();
@@ -337,14 +337,14 @@ const ReadingRooms: Record<string, any> = {
           <div onclick="FilePicker.pickImage(function(r) {
             var img = document.getElementById('rr-create-cover');
             var preview = document.getElementById('rr-create-cover-preview');
-            img.value = r.dataUrl;
+            (img as HTMLInputElement).value = r.dataUrl;
             preview.src = r.dataUrl;
-            preview.style.display = 'block';
+            (preview as HTMLElement).style.display = 'block';
             document.getElementById('rr-create-cover-placeholder').style.display = 'none';
           }, { maxSize: 5 * 1024 * 1024 })"
             style="width: 100%; height: 140px; border: 2px dashed rgba(255,92,77,0.2); border-radius: 18px; cursor: pointer; overflow: hidden; position: relative; transition: all 0.2s;"
-            onmouseover="this.style.borderColor='rgba(255,92,77,0.4)'"
-            onmouseout="this.style.borderColor='rgba(255,92,77,0.2)'">
+            onmouseover="(this as HTMLElement).style.borderColor ='rgba(255,92,77,0.4)'"
+            onmouseout="(this as HTMLElement).style.borderColor ='rgba(255,92,77,0.2)'">
 
             <div id="rr-create-cover-placeholder" style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
               <i class="ph ph-image-square" style="font-size: 32px; color: rgba(255,92,77,0.25);"></i>
@@ -396,12 +396,12 @@ const ReadingRooms: Record<string, any> = {
         <!-- Público / Privado -->
         <div style="margin-bottom: 20px;">
           <div style="display: flex; gap: 10px;">
-            <div onclick="document.getElementById('rr-create-public').value='true'; this.style.borderColor='rgba(46,204,113,0.3)'; this.style.background='rgba(46,204,113,0.06)'; document.getElementById('rr-priv-opt').style.borderColor='rgba(255,255,255,0.06)'; document.getElementById('rr-priv-opt').style.background='transparent';"
+            <div onclick="document.getElementById('rr-create-public').value='true'; (this as HTMLElement).style.borderColor ='rgba(46,204,113,0.3)'; (this as HTMLElement).style.background ='rgba(46,204,113,0.06)'; document.getElementById('rr-priv-opt').style.borderColor='rgba(255,255,255,0.06)'; document.getElementById('rr-priv-opt').style.background='transparent';"
               style="flex:1; padding: 14px; border: 2px solid rgba(46,204,113,0.3); border-radius: 14px; cursor: pointer; text-align: center; background: rgba(46,204,113,0.06);">
               <i class="ph ph-globe" style="font-size: 20px; color: #2ECC71;"></i>
               <div style="font-size: 12px; font-weight: 700; color: #2ECC71; margin-top: 4px;">Pública</div>
             </div>
-            <div id="rr-priv-opt" onclick="document.getElementById('rr-create-public').value='false'; this.style.borderColor='rgba(255,184,77,0.3)'; this.style.background='rgba(255,184,77,0.06)';"
+            <div id="rr-priv-opt" onclick="document.getElementById('rr-create-public').value='false'; (this as HTMLElement).style.borderColor ='rgba(255,184,77,0.3)'; (this as HTMLElement).style.background ='rgba(255,184,77,0.06)';"
               style="flex:1; padding: 14px; border: 2px solid rgba(255,255,255,0.06); border-radius: 14px; cursor: pointer; text-align: center;">
               <i class="ph ph-lock" style="font-size: 20px; color: rgba(255,255,255,0.35);"></i>
               <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.35); margin-top: 4px;">Privada</div>
@@ -434,14 +434,14 @@ const ReadingRooms: Record<string, any> = {
       var isActive = t === type;
       var c = colors[t];
 
-      opt.style.borderColor = isActive ? c + "40" : "rgba(255,255,255,0.06)";
-      opt.style.background = isActive ? c + "08" : "transparent";
+      (opt as HTMLElement).style.borderColor = isActive ? c + "40" : "rgba(255,255,255,0.06)";
+      (opt as HTMLElement).style.background = isActive ? c + "08" : "transparent";
 
       var icon = opt.querySelector("i");
-      if (icon) icon.style.color = isActive ? c : "rgba(255,255,255,0.25)";
+      if (icon) (icon as HTMLElement).style.color = isActive ? c : "rgba(255,255,255,0.25)";
 
       var label = opt.querySelector("div");
-      if (label) label.style.color = isActive ? c : "rgba(255,255,255,0.35)";
+      if (label) (label as HTMLElement).style.color = isActive ? c : "rgba(255,255,255,0.35)";
     });
   },
 
@@ -776,7 +776,7 @@ const ReadingRooms: Record<string, any> = {
     var content = (input ? input.value : "").trim();
     if (!content || !this.currentRoom) return;
 
-    input.value = "";
+    (input as HTMLInputElement).value = "";
 
     var msgId = "rcm-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
 
@@ -859,14 +859,14 @@ const ReadingRooms: Record<string, any> = {
           <div onclick="FilePicker.pickImage(function(r) {
             var img = document.getElementById('rr-item-cover');
             var preview = document.getElementById('rr-item-cover-preview');
-            img.value = r.dataUrl;
+            (img as HTMLInputElement).value = r.dataUrl;
             preview.src = r.dataUrl;
-            preview.style.display = 'block';
+            (preview as HTMLElement).style.display = 'block';
             document.getElementById('rr-item-cover-ph').style.display = 'none';
           }, { maxSize: 5 * 1024 * 1024 })"
             style="width: 100px; height: 130px; border: 2px dashed rgba(255,92,77,0.2); border-radius: 14px; cursor: pointer; overflow: hidden; transition: all 0.2s;"
-            onmouseover="this.style.borderColor='rgba(255,92,77,0.4)'"
-            onmouseout="this.style.borderColor='rgba(255,92,77,0.2)'">
+            onmouseover="(this as HTMLElement).style.borderColor ='rgba(255,92,77,0.4)'"
+            onmouseout="(this as HTMLElement).style.borderColor ='rgba(255,92,77,0.2)'">
             <div id="rr-item-cover-ph" style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;">
               <i class="ph ph-image-square" style="font-size: 24px; color: rgba(255,92,77,0.25);"></i>
               <div style="font-size: 9px; color: rgba(255,255,255,0.15);">Escolher</div>
@@ -1005,10 +1005,10 @@ const ReadingRooms: Record<string, any> = {
           ReadingRooms._processPages(results);
         }, { maxFiles: 30, maxSize: 5 * 1024 * 1024 })"
           style="border: 2px dashed rgba(59,130,246,0.2); border-radius: 18px; padding: 32px; text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 16px;"
-          onmouseover="this.style.borderColor='rgba(59,130,246,0.4)'; this.style.background='rgba(59,130,246,0.04)'"
-          onmouseout="this.style.borderColor='rgba(59,130,246,0.2)'; this.style.background='transparent'"
-          ondragover="event.preventDefault(); this.style.borderColor='rgba(59,130,246,0.5)'"
-          ondragleave="this.style.borderColor='rgba(59,130,246,0.2)'"
+          onmouseover="(this as HTMLElement).style.borderColor ='rgba(59,130,246,0.4)'; (this as HTMLElement).style.background ='rgba(59,130,246,0.04)'"
+          onmouseout="(this as HTMLElement).style.borderColor ='rgba(59,130,246,0.2)'; (this as HTMLElement).style.background ='transparent'"
+          ondragover="event.preventDefault(); (this as HTMLElement).style.borderColor ='rgba(59,130,246,0.5)'"
+          ondragleave="(this as HTMLElement).style.borderColor ='rgba(59,130,246,0.2)'"
           ondrop="event.preventDefault(); ReadingRooms._handlePageDrop(event)">
 
           <i class="ph ph-images" style="font-size: 40px; color: rgba(59,130,246,0.25);"></i>
@@ -1048,7 +1048,7 @@ const ReadingRooms: Record<string, any> = {
     var preview = document.getElementById("rr-pages-preview");
     if (!preview) return;
 
-    preview.style.display = "block";
+    (preview as HTMLElement).style.display = "block";
     preview.innerHTML = `
       <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.35); margin-bottom: 10px;">
         ${results.length} página(s) selecionada(s)
@@ -1138,7 +1138,7 @@ const ReadingRooms: Record<string, any> = {
     files.forEach(function(file, i) {
       var reader = new FileReader();
       reader.onload = function(ev) {
-        results.push({ dataUrl: ev.target.result, name: file.name, index: i });
+        results.push({ dataUrl: (ev.target as FileReader).result, name: file.name, index: i });
         loaded++;
         if (loaded === files.length) {
           results.sort(function(a, b) { return a.index - b.index; });
@@ -1206,8 +1206,8 @@ const ReadingRooms: Record<string, any> = {
     ["following", "followers", "all"].forEach(function(t) {
       var btn = document.getElementById("rr-invite-tab-" + t);
       if (btn) {
-        btn.style.background = t === tab ? "rgba(255,92,77,0.12)" : "transparent";
-        btn.style.color = t === tab ? "#FF5C4D" : "rgba(255,255,255,0.35)";
+        (btn as HTMLElement).style.background = t === tab ? "rgba(255,92,77,0.12)" : "transparent";
+        (btn as HTMLElement).style.color = t === tab ? "#FF5C4D" : "rgba(255,255,255,0.35)";
       }
     });
 
@@ -1235,8 +1235,8 @@ const ReadingRooms: Record<string, any> = {
         <div onclick="ReadingRooms.inviteMember('${u.id}', '${(u.name || "").replace(/'/g, "\\'")}')" class="rr-action-btn"
           data-invite-name="${(u.name || "").toLowerCase()} ${((u.username || "")).toLowerCase()}"
           style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; cursor: pointer; transition: all 0.15s;"
-          onmouseover="this.style.background='rgba(255,92,77,0.08)'"
-          onmouseout="this.style.background='transparent'">
+          onmouseover="(this as HTMLElement).style.background ='rgba(255,92,77,0.08)'"
+          onmouseout="(this as HTMLElement).style.background ='transparent'">
 
           <div style="width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: rgba(255,255,255,0.05); position: relative; flex-shrink: 0;">
             <img src="https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(u.id)}" style="width: 100%; height: 100%; object-fit: cover;">
@@ -1256,7 +1256,7 @@ const ReadingRooms: Record<string, any> = {
 
   _filterInviteList: function(q) {
     document.querySelectorAll("[data-invite-name]").forEach(function(el) {
-      el.style.display = el.getAttribute("data-invite-name").indexOf(q.toLowerCase()) > -1 ? "flex" : "none";
+      (el as HTMLElement).style.display = el.getAttribute("data-invite-name").indexOf(q.toLowerCase()) > -1 ? "flex" : "none";
     });
   },
 

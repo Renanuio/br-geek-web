@@ -48,7 +48,7 @@ const HomePage: Record<string, any> = {
               { icon: "storefront", label: "Loja", color: "#f39c12", href: "#/shop" },
             ].map((a) => `
               <a href="${a.href}" style="display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 64px; text-decoration: none;">
-                <div style="width: 52px; height: 52px; border-radius: 16px; background: ${a.color}15; border: 1.5px solid ${a.color}25; display: flex; align-items: center; justify-content: center; transition: all 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+                <div style="width: 52px; height: 52px; border-radius: 16px; background: ${a.color}15; border: 1.5px solid ${a.color}25; display: flex; align-items: center; justify-content: center; transition: all 0.2s;" onmouseover="(this as HTMLElement).style.transform ='translateY(-3px)'" onmouseout="(this as HTMLElement).style.transform =''">
                   <i class="ph ph-${a.icon}" style="font-size: 22px; color: ${a.color};"></i>
                 </div>
                 <span style="font-size: 10px; font-weight: 700; color: var(--text-muted);">${a.label}</span>
@@ -136,7 +136,7 @@ const HomePage: Record<string, any> = {
             src="${Utils.safeImage(work.banner || work.cover)}"
             alt=""
             style="width: 100%; height: 100%; object-fit: cover;"
-            onerror="this.style.display='none'"
+            onerror="(this as HTMLElement).style.display ='none'"
           >
           <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,33,61,0.95), rgba(20,33,61,0.3), transparent);"></div>
           <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 24px;">

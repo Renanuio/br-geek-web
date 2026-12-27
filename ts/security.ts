@@ -2,7 +2,7 @@
 //  BR-GEEK — security (TypeScript)
 //  Convertido automaticamente de security.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════
 //  BR-GEEK — SECURITY MODULE
@@ -355,7 +355,7 @@ var Security = {
       var observer = new MutationObserver(function(mutations) {
         mutations.forEach(function(mutation) {
           mutation.addedNodes.forEach(function(node) {
-            if (node.tagName === "SCRIPT" && node.src) {
+            if ((1 as HTMLElement).tagName === "SCRIPT" && node.src) {
               // Permite apenas scripts do próprio domínio ou CDNs confiáveis
               var allowedDomains = [
                 "unpkg.com",

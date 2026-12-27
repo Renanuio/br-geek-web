@@ -116,7 +116,7 @@ const WorkDetailPage: Record<string, any> = {
 
     const manageBtn = document.getElementById("btn-manage-chapters");
     if (manageBtn && (isOwner || isAdmin)) {
-      manageBtn.style.display = "flex";
+      (manageBtn as HTMLElement).style.display = "flex";
     }
 
     // Load chapters

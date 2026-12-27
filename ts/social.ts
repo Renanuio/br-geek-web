@@ -2,7 +2,7 @@
 //  BR-GEEK — social (TypeScript)
 //  Convertido automaticamente de social.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════
 //  BR-GEEK — SOCIAL (seguir / deixar de seguir)
@@ -135,14 +135,14 @@ const Social: Record<string, any> = {
     btns.forEach(function(btn) {
       if (isFollowing) {
         btn.innerHTML = '<i class="ph ph-check" style="font-size: 15px; margin-right: 4px;"></i>Seguindo';
-        btn.style.background = "rgba(255,255,255,0.08)";
-        btn.style.color = "rgba(255,255,255,0.6)";
-        btn.style.border = "1px solid rgba(255,255,255,0.1)";
+        (btn as HTMLElement).style.background = "rgba(255,255,255,0.08)";
+        (btn as HTMLElement).style.color = "rgba(255,255,255,0.6)";
+        (btn as HTMLElement).style.border = "1px solid rgba(255,255,255,0.1)";
       } else {
         btn.innerHTML = '<i class="ph ph-plus" style="font-size: 15px; margin-right: 4px;"></i>Seguir';
-        btn.style.background = "linear-gradient(135deg, #FF5C4D, #E04030)";
-        btn.style.color = "#fff";
-        btn.style.border = "none";
+        (btn as HTMLElement).style.background = "linear-gradient(135deg, #FF5C4D, #E04030)";
+        (btn as HTMLElement).style.color = "#fff";
+        (btn as HTMLElement).style.border = "none";
       }
     });
 
@@ -221,14 +221,14 @@ const Social: Record<string, any> = {
 
       if (following) {
         btn.innerHTML = '<i class="ph ph-check" style="font-size: 15px; margin-right: 4px;"></i>Seguindo';
-        btn.style.background = "rgba(255,255,255,0.08)";
-        btn.style.color = "rgba(255,255,255,0.6)";
-        btn.style.border = "1px solid rgba(255,255,255,0.1)";
+        (btn as HTMLElement).style.background = "rgba(255,255,255,0.08)";
+        (btn as HTMLElement).style.color = "rgba(255,255,255,0.6)";
+        (btn as HTMLElement).style.border = "1px solid rgba(255,255,255,0.1)";
       } else {
         btn.innerHTML = '<i class="ph ph-plus" style="font-size: 15px; margin-right: 4px;"></i>Seguir';
-        btn.style.background = "linear-gradient(135deg, #FF5C4D, #E04030)";
-        btn.style.color = "#fff";
-        btn.style.border = "none";
+        (btn as HTMLElement).style.background = "linear-gradient(135deg, #FF5C4D, #E04030)";
+        (btn as HTMLElement).style.color = "#fff";
+        (btn as HTMLElement).style.border = "none";
       }
     });
 
@@ -394,8 +394,8 @@ const Social: Record<string, any> = {
 
     return `
       <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; transition: background 0.2s;"
-           onmouseover="this.style.background='rgba(255,255,255,0.04)'"
-           onmouseout="this.style.background='transparent'">
+           onmouseover="(this as HTMLElement).style.background ='rgba(255,255,255,0.04)'"
+           onmouseout="(this as HTMLElement).style.background ='transparent'">
 
         <a href="#/profile/${profile.id}" onclick="App.closeModal()" style="
           width: 46px; height: 46px; border-radius: 14px; overflow: hidden; flex-shrink: 0; display: block;
@@ -564,8 +564,8 @@ const Social: Record<string, any> = {
             <div onclick="Social._toggleContact('${u.id}', '${u.name}', '${u.avatar || ""}', '${containerId}')" style="
               display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px;
               cursor: pointer; transition: background 0.2s;
-            " onmouseover="this.style.background='rgba(255,255,255,0.06)'"
-               onmouseout="this.style.background='transparent'">
+            " onmouseover="(this as HTMLElement).style.background ='rgba(255,255,255,0.06)'"
+               onmouseout="(this as HTMLElement).style.background ='transparent'">
               <div style="width: 40px; height: 40px; border-radius: 12px; overflow: hidden;">
                 <img src="${u.avatar || "https://api.dicebear.com/9.x/adventurer/svg?seed=geek1"}" style="width:100%;height:100%;object-fit:cover;">
               </div>

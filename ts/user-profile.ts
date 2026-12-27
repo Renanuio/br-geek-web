@@ -2,7 +2,7 @@
 //  BR-GEEK — user-profile (TypeScript)
 //  Convertido automaticamente de user-profile.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════
 //  BR-GEEK — USER PROFILE (ver outros, seguir, listas)
@@ -303,8 +303,8 @@ const UserProfile: Record<string, any> = {
             <!-- Obras -->
             <div style="flex: 1; text-align: center; cursor: pointer; padding: 12px; border-radius: 12px; transition: background 0.2s;"
                  onclick="UserProfile.switchTab('posts')"
-                 onmouseover="this.style.background='rgba(255,255,255,0.04)'"
-                 onmouseout="this.style.background='transparent'">
+                 onmouseover="(this as HTMLElement).style.background ='rgba(255,255,255,0.04)'"
+                 onmouseout="(this as HTMLElement).style.background ='transparent'">
               <div id="stat-works" style="font-size: 24px; font-weight: 900; color: #fff;">0</div>
               <div style="font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 2px;">Obras</div>
             </div>
@@ -314,8 +314,8 @@ const UserProfile: Record<string, any> = {
             <!-- Seguindo -->
             <div id="stat-following-box" style="flex: 1; text-align: center; cursor: pointer; padding: 12px; border-radius: 12px; transition: background 0.2s;"
                  onclick="UserProfile.openFollowingList('${u.id}')"
-                 onmouseover="this.style.background='rgba(56,189,248,0.08)'"
-                 onmouseout="this.style.background='transparent'">
+                 onmouseover="(this as HTMLElement).style.background ='rgba(56,189,248,0.08)'"
+                 onmouseout="(this as HTMLElement).style.background ='transparent'">
               <div id="stat-following" style="font-size: 24px; font-weight: 900; color: #38BDF8;">0</div>
               <div style="font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 2px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 4px;">
                 Seguindo <i class="ph ph-caret-right" style="font-size: 12px; opacity: 0.5;"></i>
@@ -327,8 +327,8 @@ const UserProfile: Record<string, any> = {
             <!-- Seguidores -->
             <div id="stat-followers-box" style="flex: 1; text-align: center; cursor: pointer; padding: 12px; border-radius: 12px; transition: background 0.2s;"
                  onclick="UserProfile.openFollowersList('${u.id}')"
-                 onmouseover="this.style.background='rgba(255,92,77,0.08)'"
-                 onmouseout="this.style.background='transparent'">
+                 onmouseover="(this as HTMLElement).style.background ='rgba(255,92,77,0.08)'"
+                 onmouseout="(this as HTMLElement).style.background ='transparent'">
               <div id="stat-followers" style="font-size: 24px; font-weight: 900; color: #FF5C4D;">0</div>
               <div style="font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 2px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 4px;">
                 Seguidores <i class="ph ph-caret-right" style="font-size: 12px; opacity: 0.5;"></i>
@@ -590,8 +590,8 @@ const UserProfile: Record<string, any> = {
         display: flex; align-items: center; gap: 12px; padding: 12px;
         border-radius: 14px; text-decoration: none; margin-bottom: 4px;
         transition: all 0.2s; cursor: pointer;
-      " onmouseover="this.style.background='rgba(255,255,255,0.05)'"
-         onmouseout="this.style.background='transparent'">
+      " onmouseover="(this as HTMLElement).style.background ='rgba(255,255,255,0.05)'"
+         onmouseout="(this as HTMLElement).style.background ='transparent'">
         <div style="width: 48px; height: 48px; border-radius: 16px; overflow: hidden; flex-shrink: 0; background: rgba(255,255,255,0.05);">
           <img src="${p.avatar || defaultAvatar}" style="width:100%;height:100%;object-fit:cover;">
         </div>
@@ -628,7 +628,7 @@ const UserProfile: Record<string, any> = {
     }
 
     var btn = document.getElementById("follow-btn");
-    if (btn) btn.disabled = true;
+    if (btn) (btn as HTMLButtonElement).disabled = true;
 
     if (this.isFollowing) {
       // ═══ DEIXAR DE SEGUIR ═══
@@ -636,18 +636,18 @@ const UserProfile: Record<string, any> = {
         if (result.error) {
           console.error("[FOLLOW] Erro ao deixar de seguir:", result.error);
           App.toast("error", "Erro", "Tente novamente");
-          if (btn) btn.disabled = false;
+          if (btn) (btn as HTMLButtonElement).disabled = false;
           return;
         }
 
         self.isFollowing = false;
 
         if (btn) {
-          btn.disabled = false;
-          btn.style.background = "linear-gradient(135deg, #FF5C4D, #E04030)";
-          btn.style.border = "none";
-          btn.style.color = "#fff";
-          btn.style.boxShadow = "0 4px 20px rgba(255,92,77,0.3)";
+          (btn as HTMLButtonElement).disabled = false;
+          (btn as HTMLElement).style.background = "linear-gradient(135deg, #FF5C4D, #E04030)";
+          (btn as HTMLElement).style.border = "none";
+          (btn as HTMLElement).style.color = "#fff";
+          (btn as HTMLElement).style.boxShadow = "0 4px 20px rgba(255,92,77,0.3)";
           btn.innerHTML = '<i class="ph ph-user-plus" style="font-size: 18px;"></i> Seguir';
         }
 
@@ -658,7 +658,7 @@ const UserProfile: Record<string, any> = {
       }).catch(function(err) {
         console.error("[FOLLOW] Catch:", err);
         App.toast("error", "Erro", "Verifique se o SQL foi rodado");
-        if (btn) btn.disabled = false;
+        if (btn) (btn as HTMLButtonElement).disabled = false;
       });
 
     } else {
@@ -674,18 +674,18 @@ const UserProfile: Record<string, any> = {
         if (result.error) {
           console.error("[FOLLOW] Erro ao seguir:", result.error);
           App.toast("error", "Erro ao seguir", "Verifique se rodou o SQL do user_follows");
-          if (btn) btn.disabled = false;
+          if (btn) (btn as HTMLButtonElement).disabled = false;
           return;
         }
 
         self.isFollowing = true;
 
         if (btn) {
-          btn.disabled = false;
-          btn.style.background = "rgba(255,255,255,0.06)";
-          btn.style.border = "1px solid rgba(255,255,255,0.12)";
-          btn.style.color = "rgba(255,255,255,0.6)";
-          btn.style.boxShadow = "none";
+          (btn as HTMLButtonElement).disabled = false;
+          (btn as HTMLElement).style.background = "rgba(255,255,255,0.06)";
+          (btn as HTMLElement).style.border = "1px solid rgba(255,255,255,0.12)";
+          (btn as HTMLElement).style.color = "rgba(255,255,255,0.6)";
+          (btn as HTMLElement).style.boxShadow = "none";
           btn.innerHTML = '<i class="ph ph-user-minus" style="font-size: 18px;"></i> Seguindo';
         }
 
@@ -711,7 +711,7 @@ const UserProfile: Record<string, any> = {
       }).catch(function(err) {
         console.error("[FOLLOW] Catch:", err);
         App.toast("error", "Erro", "Verifique se o SQL do user_follows foi rodado");
-        if (btn) btn.disabled = false;
+        if (btn) (btn as HTMLButtonElement).disabled = false;
       });
     }
   },
@@ -732,11 +732,11 @@ const UserProfile: Record<string, any> = {
       var el = document.getElementById("stat-followers");
       if (el) {
         // Anima a mudança
-        el.style.transform = "scale(1.2)";
-        el.style.transition = "transform 0.3s";
+        (el as HTMLElement).style.transform = "scale(1.2)";
+        (el as HTMLElement).style.transition = "transform 0.3s";
         setTimeout(function() {
           el.textContent = count;
-          el.style.transform = "scale(1)";
+          (el as HTMLElement).style.transform = "scale(1)";
         }, 150);
       }
     }).catch(function(){});
@@ -746,11 +746,11 @@ const UserProfile: Record<string, any> = {
       var count = result.count || 0;
       var el = document.getElementById("stat-following");
       if (el) {
-        el.style.transform = "scale(1.2)";
-        el.style.transition = "transform 0.3s";
+        (el as HTMLElement).style.transform = "scale(1.2)";
+        (el as HTMLElement).style.transition = "transform 0.3s";
         setTimeout(function() {
           el.textContent = count;
-          el.style.transform = "scale(1)";
+          (el as HTMLElement).style.transform = "scale(1)";
         }, 150);
       }
     }).catch(function(){});
@@ -765,9 +765,9 @@ const UserProfile: Record<string, any> = {
 
     document.querySelectorAll(".profile-tab-btn").forEach(function(btn) {
       var isActive = btn.getAttribute("data-tab") === tab;
-      btn.style.color = isActive ? "#FF5C4D" : "rgba(255,255,255,0.3)";
-      btn.style.fontWeight = isActive ? "800" : "600";
-      btn.style.borderBottom = isActive ? "2px solid #FF5C4D" : "2px solid transparent";
+      (btn as HTMLElement).style.color = isActive ? "#FF5C4D" : "rgba(255,255,255,0.3)";
+      (btn as HTMLElement).style.fontWeight = isActive ? "800" : "600";
+      (btn as HTMLElement).style.borderBottom = isActive ? "2px solid #FF5C4D" : "2px solid transparent";
     });
 
     this.loadTabContent(tab, this.viewingUser ? this.viewingUser.id : "");

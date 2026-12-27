@@ -2,7 +2,7 @@
 //  BR-GEEK — book-animator (TypeScript)
 //  Convertido automaticamente de book-animator.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════════
 //  BR-GEEK — BOOK ANIMATOR (Livro 3D com conteúdo do banco)
@@ -328,7 +328,7 @@ const BookAnimator: Record<string, any> = {
       page.classList.add("flipped");
 
       // Efeito de sombra na página virando
-      page.style.boxShadow = "-10px 0 30px rgba(0,0,0,0.3)";
+      (page as HTMLElement).style.boxShadow = "-10px 0 30px rgba(0,0,0,0.3)";
     }
 
     this._currentPage++;
@@ -352,7 +352,7 @@ const BookAnimator: Record<string, any> = {
     const page = document.getElementById(`book-page-${this._currentPage}`);
     if (page) {
       page.classList.remove("flipped");
-      page.style.boxShadow = "none";
+      (page as HTMLElement).style.boxShadow = "none";
     }
 
     const counter = document.getElementById("book-counter");

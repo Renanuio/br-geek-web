@@ -86,7 +86,7 @@ const ProfilePage: Record<string, any> = {
     box-shadow: 0 6px 24px rgba(255,184,77,0.3);
     transition: all 0.2s;
     display: flex; align-items: center; gap: 6px;
-  " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+  " onmouseover="(this as HTMLElement).style.transform ='translateY(-2px)'" onmouseout="(this as HTMLElement).style.transform ='translateY(0)'">
     <i class="ph ph-lightning" style="font-size: 16px;"></i>
     Assinar
   </a>
@@ -357,8 +357,8 @@ const ProfilePage: Record<string, any> = {
     const bannerDefault = document.getElementById("profile-banner-default");
     if (banner && profile.banner) {
       banner.src = Utils.safeImage(profile.banner);
-      banner.style.display = "block";
-      if (bannerDefault) bannerDefault.style.display = "none";
+      (banner as HTMLElement).style.display = "block";
+      if (bannerDefault) (bannerDefault as HTMLElement).style.display = "none";
     }
 
     // Name & Username
@@ -385,7 +385,7 @@ const ProfilePage: Record<string, any> = {
     if (xpLevelEl) xpLevelEl.textContent = level;
     if (xpEl) xpEl.textContent = xp;
     if (xpText) xpText.textContent = `${xpInLevel}/100 XP`;
-    if (xpProgress) xpProgress.style.width = `${xpInLevel}%`;
+    if (xpProgress) (xpProgress as HTMLElement).style.width = `${xpInLevel}%`;
 
     // ═══ BADGES (admin, role, premium) ═══
     const badgesContainer = document.querySelector(".animate-fade-up.stagger-2");

@@ -2,7 +2,7 @@
 //  BR-GEEK — api (TypeScript)
 //  Convertido automaticamente de api.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════
 //  BR-GEEK — API LAYER (Supabase JS Client)
@@ -434,7 +434,7 @@ const newProfile: Record<string, any> = {
     const btn = document.querySelector(".auth-submit");
     if (btn) {
       btn.textContent = "Entrando...";
-      btn.disabled = true;
+      (btn as HTMLButtonElement).disabled = true;
     }
 
     try {
@@ -449,7 +449,7 @@ const newProfile: Record<string, any> = {
         this.showError(result?.error || "Email ou senha incorretos");
         if (btn) {
           btn.textContent = "Entrar";
-          btn.disabled = false;
+          (btn as HTMLButtonElement).disabled = false;
         }
       }
     } catch (e) {
@@ -457,7 +457,7 @@ const newProfile: Record<string, any> = {
       this.showError("Erro: " + (e.message || "desconhecido") + " — Tente recarregar");
       if (btn) {
         btn.textContent = "Entrar";
-        btn.disabled = false;
+        (btn as HTMLButtonElement).disabled = false;
       }
     }
   },

@@ -2,7 +2,7 @@
 //  BR-GEEK — audio-recorder (TypeScript)
 //  Convertido automaticamente de audio-recorder.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════════
 //  BR-GEEK — AUDIO RECORDER v3 (WAV — sem chiado, sem bug)
@@ -94,7 +94,7 @@ const AudioRecorder: Record<string, any> = {
 
       // Gain mudo pra não ecoar alto-falante
       self.muteGain = self.audioContext.createGain();
-      self.muteGain.gain.value = 0;
+      self.muteGain.(gain as HTMLInputElement).value = 0;
 
       // Conecta: mic → processor → mute → destination
       self.sourceNode.connect(self.processorNode);
@@ -105,13 +105,13 @@ const AudioRecorder: Record<string, any> = {
 
       // ── UI: mostra overlay ──
       var overlay = document.getElementById("audio-recording-overlay");
-      if (overlay) overlay.style.display = "block";
+      if (overlay) (overlay as HTMLElement).style.display = "block";
 
       var btn = document.getElementById("audio-record-btn");
       if (btn) {
-        btn.style.background = "rgba(255,68,68,0.15)";
-        btn.style.borderColor = "rgba(255,68,68,0.25)";
-        btn.style.color = "#FF4444";
+        (btn as HTMLElement).style.background = "rgba(255,68,68,0.15)";
+        (btn as HTMLElement).style.borderColor = "rgba(255,68,68,0.25)";
+        (btn as HTMLElement).style.color = "#FF4444";
         btn.innerHTML = '<i class="ph ph-stop-circle" style="font-size:23px;"></i>';
       }
 
@@ -160,8 +160,8 @@ const AudioRecorder: Record<string, any> = {
       bars.forEach(function(bar, i) {
         var value = dataArray[i] || 0;
         var height = 4 + (value / 255) * 30;
-        bar.style.height = height + "px";
-        bar.style.background = "rgba(255,92,77," + (0.25 + (value / 255) * 0.75) + ")";
+        (bar as HTMLElement).style.height = height + "px";
+        (bar as HTMLElement).style.background = "rgba(255,92,77," + (0.25 + (value / 255) * 0.75) + ")";
       });
 
       self.waveAnimFrame = requestAnimationFrame(animate);
@@ -320,13 +320,13 @@ const AudioRecorder: Record<string, any> = {
 
     // Reseta UI
     var overlay = document.getElementById("audio-recording-overlay");
-    if (overlay) overlay.style.display = "none";
+    if (overlay) (overlay as HTMLElement).style.display = "none";
 
     var btn = document.getElementById("audio-record-btn");
     if (btn) {
-      btn.style.background = "rgba(255,92,77,0.08)";
-      btn.style.borderColor = "rgba(255,92,77,0.15)";
-      btn.style.color = "#FF5C4D";
+      (btn as HTMLElement).style.background = "rgba(255,92,77,0.08)";
+      (btn as HTMLElement).style.borderColor = "rgba(255,92,77,0.15)";
+      (btn as HTMLElement).style.color = "#FF5C4D";
       btn.innerHTML = '<i class="ph ph-microphone" style="font-size:23px;"></i>';
     }
 
@@ -335,8 +335,8 @@ const AudioRecorder: Record<string, any> = {
 
     // Reseta waveform
     document.querySelectorAll(".wave-bar").forEach(function(bar) {
-      bar.style.height = "4px";
-      bar.style.background = "rgba(255,92,77,0.25)";
+      (bar as HTMLElement).style.height = "4px";
+      (bar as HTMLElement).style.background = "rgba(255,92,77,0.25)";
     });
   },
 
@@ -422,7 +422,7 @@ const AudioRecorder: Record<string, any> = {
 
     var reader = new FileReader();
     reader.onload = function(ev) {
-      self.insertAudioMessage(chatId, userId, ev.target.result, duration);
+      self.insertAudioMessage(chatId, userId, (ev.target as FileReader).result, duration);
     };
     reader.onerror = function() {
       App.toast("error", "Erro", "Não foi possível processar o áudio");

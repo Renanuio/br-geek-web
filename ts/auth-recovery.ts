@@ -2,7 +2,7 @@
 //  BR-GEEK — auth-recovery (TypeScript)
 //  Convertido automaticamente de auth-recovery.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════════
 //  BR-GEEK — RECUPERAÇÃO DE SENHA (Supabase Auth)
@@ -177,7 +177,7 @@ const AuthRecovery: Record<string, any> = {
 
     // Loading
     if (btn) {
-      btn.disabled = true;
+      (btn as HTMLButtonElement).disabled = true;
       btn.innerHTML = `
         <div style="width:22px;height:22px;border:2.5px solid rgba(0,0,0,0.2);border-top-color:#0C1528;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
         Enviando...
@@ -207,7 +207,7 @@ const AuthRecovery: Record<string, any> = {
 
         // Reativa botão
         if (btn) {
-          btn.disabled = false;
+          (btn as HTMLButtonElement).disabled = false;
           btn.innerHTML = `
             <i class="ph ph-paper-plane-tilt" style="font-size: 20px;"></i>
             Enviar Link de Recuperação
@@ -224,7 +224,7 @@ const AuthRecovery: Record<string, any> = {
       App.toast("error", "Erro", "Não foi possível enviar o e-mail");
 
       if (btn) {
-        btn.disabled = false;
+        (btn as HTMLButtonElement).disabled = false;
         btn.innerHTML = `
           <i class="ph ph-paper-plane-tilt" style="font-size: 20px;"></i>
           Enviar Link de Recuperação
@@ -238,8 +238,8 @@ const AuthRecovery: Record<string, any> = {
     const stepEmail = document.getElementById("recovery-step-email");
     const stepSuccess = document.getElementById("recovery-step-success");
 
-    if (stepEmail) stepEmail.style.display = "none";
-    if (stepSuccess) stepSuccess.style.display = "block";
+    if (stepEmail) (stepEmail as HTMLElement).style.display = "none";
+    if (stepSuccess) (stepSuccess as HTMLElement).style.display = "block";
 
     App.toast("success", "E-mail enviado!", "Verifique sua caixa de entrada");
   },
@@ -326,8 +326,8 @@ const AuthRecovery: Record<string, any> = {
                   outline: none; box-sizing: border-box;
                   transition: all 0.25s;
                 "
-                onfocus="this.style.borderColor='#2ECC71'; this.style.boxShadow='0 0 0 4px rgba(46,204,113,0.1)';"
-                onblur="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.boxShadow='none';">
+                onfocus="(this as HTMLElement).style.borderColor ='#2ECC71'; (this as HTMLElement).style.boxShadow ='0 0 0 4px rgba(46,204,113,0.1)';"
+                onblur="(this as HTMLElement).style.borderColor ='rgba(255,255,255,0.1)'; (this as HTMLElement).style.boxShadow ='none';">
               <button onclick="AuthRecovery.togglePasswordVisibility('new-password', this)" style="
                 position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
                 background: none; border: none; color: rgba(244,237,224,0.3);
@@ -357,8 +357,8 @@ const AuthRecovery: Record<string, any> = {
                   outline: none; box-sizing: border-box;
                   transition: all 0.25s;
                 "
-                onfocus="this.style.borderColor='#2ECC71'; this.style.boxShadow='0 0 0 4px rgba(46,204,113,0.1)';"
-                onblur="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.boxShadow='none';">
+                onfocus="(this as HTMLElement).style.borderColor ='#2ECC71'; (this as HTMLElement).style.boxShadow ='0 0 0 4px rgba(46,204,113,0.1)';"
+                onblur="(this as HTMLElement).style.borderColor ='rgba(255,255,255,0.1)'; (this as HTMLElement).style.boxShadow ='none';">
               <button onclick="AuthRecovery.togglePasswordVisibility('confirm-password', this)" style="
                 position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
                 background: none; border: none; color: rgba(244,237,224,0.3);
@@ -492,7 +492,7 @@ const AuthRecovery: Record<string, any> = {
 
     // Loading
     if (btn) {
-      btn.disabled = true;
+      (btn as HTMLButtonElement).disabled = true;
       btn.innerHTML = `
         <div style="width:22px;height:22px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
         Salvando...
@@ -524,7 +524,7 @@ const AuthRecovery: Record<string, any> = {
 
         // Reativa botão
         if (btn) {
-          btn.disabled = false;
+          (btn as HTMLButtonElement).disabled = false;
           btn.innerHTML = `
             <i class="ph ph-check-circle" style="font-size: 20px;"></i>
             Salvar Nova Senha
@@ -565,7 +565,7 @@ const AuthRecovery: Record<string, any> = {
               box-shadow: 0 8px 32px rgba(46,204,113,0.25);
               animation: fadeUp 0.5s ease 0.3s both;
               transition: all 0.3s;
-            " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+            " onmouseover="(this as HTMLElement).style.transform ='translateY(-2px)'" onmouseout="(this as HTMLElement).style.transform ='none'">
               <i class="ph ph-sign-in" style="font-size: 20px;"></i>
               Fazer Login
             </button>
@@ -579,7 +579,7 @@ const AuthRecovery: Record<string, any> = {
       App.toast("error", "Erro", "Algo deu errado. Tente novamente.");
 
       if (btn) {
-        btn.disabled = false;
+        (btn as HTMLButtonElement).disabled = false;
         btn.innerHTML = `
           <i class="ph ph-check-circle" style="font-size: 20px;"></i>
           Salvar Nova Senha

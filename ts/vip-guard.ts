@@ -2,7 +2,7 @@
 //  BR-GEEK — vip-guard (TypeScript)
 //  Convertido automaticamente de vip-guard.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════════
 //  BR-GEEK — VIP GUARD
@@ -145,7 +145,7 @@ const brokenImages: Record<string, any> = {
   };
 
   // Função que gera um SVG placeholder bonito
-  window.generatePlaceholderImage = function(filename, color, width, height) {
+  (window as any).generatePlaceholderImage = function(filename, color, width, height) {
     width = width || 120;
     height = height || 120;
 
@@ -175,7 +175,7 @@ const brokenImages: Record<string, any> = {
         if (node.nodeType !== 1) return; // Não é elemento
 
         // Verifica img tags
-        const imgs = node.tagName === "IMG" ? [node] : (node.querySelectorAll ? node.querySelectorAll("img") : []);
+        const imgs = (1 as HTMLElement).tagName === "IMG" ? [node] : (node.querySelectorAll ? node.querySelectorAll("img") : []);
 
         imgs.forEach(function(img) {
           checkAndFixImage(img);
@@ -199,7 +199,7 @@ const brokenImages: Record<string, any> = {
 
   // Intercepta novas imagens via addEventListener
   document.addEventListener("error", function(e) {
-    if (e.target && e.target.tagName === "IMG") {
+    if (e.target && (e.target as HTMLElement).tagName === "IMG") {
       checkAndFixImage(e.target);
     }
   }, true); // Capture phase!
@@ -218,7 +218,7 @@ const brokenImages: Record<string, any> = {
       const w = img.naturalWidth || img.width || 120;
       const h = img.naturalHeight || img.height || 120;
 
-      img.src = window.generatePlaceholderImage(filename, color, w, h);
+      img.src = (window as any).generatePlaceholderImage(filename, color, w, h);
       img.onerror = null; // Remove handler pra não loopar
     }
   }
@@ -229,8 +229,8 @@ const brokenImages: Record<string, any> = {
     if (match) {
       const filename = match[1];
       const color = brokenImages[filename] || "#FF5C4D";
-      const placeholder = window.generatePlaceholderImage(filename, color, 200, 80);
-      node.style.backgroundImage = `url(${placeholder})`;
+      const placeholder = (window as any).generatePlaceholderImage(filename, color, 200, 80);
+      (node as HTMLElement).style.backgroundImage = `url(${placeholder})`;
     }
   }
 
@@ -249,7 +249,7 @@ const brokenImages: Record<string, any> = {
           /https?:\/\/i\.imgur\.com\/([a-zA-Z0-9_-]+\.png)/g,
           function(match, filename) {
             const color = brokenImages[filename] || "#FF5C4D";
-            return window.generatePlaceholderImage(filename, color, 120, 120);
+            return (window as any).generatePlaceholderImage(filename, color, 120, 120);
           }
         );
       }

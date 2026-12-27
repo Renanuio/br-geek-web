@@ -2,7 +2,7 @@
 //  BR-GEEK — theme (TypeScript)
 //  Convertido automaticamente de theme.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════
 //  BR-GEEK — THEME ENGINE (tudo em 1 arquivo!)
@@ -350,9 +350,9 @@ var ThemeEngine = {
       var color = theme.colors[i % theme.colors.length];
 
       el.textContent = symbol;
-      el.style.color = color;
-      el.style.left = (Math.random() * 100) + "%";
-      el.style.fontSize = (12 + Math.random() * 22) + "px";
+      (el as HTMLElement).style.color = color;
+      (el as HTMLElement).style.left = (Math.random() * 100) + "%";
+      (el as HTMLElement).style.fontSize = (12 + Math.random() * 22) + "px";
 
       var opacity = theme.opacity * (0.6 + Math.random() * 0.4);
       el.style.setProperty("--po", opacity);
@@ -360,7 +360,7 @@ var ThemeEngine = {
       var duration = speedRange[0] + Math.random() * (speedRange[1] - speedRange[0]);
       var anim = anims[Math.floor(Math.random() * anims.length)];
 
-      el.style.animation = anim + " " + duration + "s linear " + (Math.random() * duration * 0.8) + "s infinite";
+      (el as HTMLElement).style.animation = anim + " " + duration + "s linear " + (Math.random() * duration * 0.8) + "s infinite";
 
       el.style.setProperty("--pr", (Math.random() * 720 - 360) + "deg");
       el.style.setProperty("--pdx", (Math.random() * 400 - 200) + "px");
@@ -368,7 +368,7 @@ var ThemeEngine = {
       el.style.setProperty("--py", (Math.random() * 80 + 10) + "vh");
 
       if (Math.random() > 0.7) {
-        el.style.filter = "blur(" + (1 + Math.random() * 2) + "px)";
+        (el as HTMLElement).style.filter = "blur(" + (1 + Math.random() * 2) + "px)";
       }
 
       container.appendChild(el);

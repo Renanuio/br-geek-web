@@ -293,9 +293,9 @@ const FramesPage: Record<string, any> = {
       var r = btn.getAttribute("data-ff-rarity");
       var isActive = r === rarity;
       var c = colors[r] || "#FF5C4D";
-      btn.style.borderColor = isActive ? c + "30" : "rgba(255,255,255,0.06)";
-      btn.style.background = isActive ? c + "10" : "transparent";
-      btn.style.color = isActive ? c : "rgba(255,255,255,0.35)";
+      (btn as HTMLElement).style.borderColor = isActive ? c + "30" : "rgba(255,255,255,0.06)";
+      (btn as HTMLElement).style.background = isActive ? c + "10" : "transparent";
+      (btn as HTMLElement).style.color = isActive ? c : "rgba(255,255,255,0.35)";
     });
 
     var filtered = rarity === "all"

@@ -243,7 +243,7 @@ const CommunityDetailPage: Record<string, any> = {
               Comunidade do BR-GEEK — participe das discussões!
             </p>
           </div>
-          <button class="btn btn-primary" onclick="this.textContent='Membro ✓'; this.style.background='var(--green)'">
+          <button class="btn btn-primary" onclick="this.textContent='Membro ✓'; (this as HTMLElement).style.background ='var(--green)'">
             <i class="ph ph-plus"></i> Entrar
           </button>
         </div>
@@ -440,7 +440,7 @@ const CommunityDetailPage: Record<string, any> = {
       commentsEl.appendChild(newComment);
     }
 
-    input.value = "";
+    (input as HTMLInputElement).value = "";
     App.toast("success", "Comentário enviado!", "");
   },
 };

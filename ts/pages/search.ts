@@ -64,8 +64,8 @@ const SearchPage: Record<string, any> = {
             border-radius: 18px;
             color: #fff; font-size: 17px; outline: none;
             transition: border-color 0.3s;
-          " onfocus="this.style.borderColor='rgba(255,92,77,0.4)'"
-             onblur="this.style.borderColor='rgba(255,255,255,0.08)'">
+          " onfocus="(this as HTMLElement).style.borderColor ='rgba(255,92,77,0.4)'"
+             onblur="(this as HTMLElement).style.borderColor ='rgba(255,255,255,0.08)'">
           ${query ? `
             <button onclick="SearchPage.clearSearch()" style="
               position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
@@ -91,8 +91,8 @@ const SearchPage: Record<string, any> = {
                     background: rgba(255,255,255,0.03);
                     color: rgba(255,255,255,0.4); font-size: 13px;
                     font-weight: 600; cursor: pointer; transition: all 0.2s;
-                  " onmouseover="this.style.background='rgba(255,92,77,0.1)'; this.style.color='#FF5C4D'; this.style.borderColor='rgba(255,92,77,0.2)'"
-                     onmouseout="this.style.background='rgba(255,255,255,0.03)'; this.style.color='rgba(255,255,255,0.4)'; this.style.borderColor='rgba(255,255,255,0.08)'">
+                  " onmouseover="(this as HTMLElement).style.background ='rgba(255,92,77,0.1)'; (this as HTMLElement).style.color ='#FF5C4D'; (this as HTMLElement).style.borderColor ='rgba(255,92,77,0.2)'"
+                     onmouseout="(this as HTMLElement).style.background ='rgba(255,255,255,0.03)'; (this as HTMLElement).style.color ='rgba(255,255,255,0.4)'; (this as HTMLElement).style.borderColor ='rgba(255,255,255,0.08)'">
                     <i class="ph ph-hash" style="font-size: 12px; margin-right: 4px;"></i>${tag}
                   </button>
                 `;
@@ -397,8 +397,8 @@ const SearchPage: Record<string, any> = {
                   border-radius: 16px; padding: 16px;
                   display: flex; align-items: center; gap: 14px;
                   transition: all 0.2s;
-                " onmouseover="this.style.background='rgba(59,130,246,0.06)'; this.style.borderColor='rgba(59,130,246,0.15)'; this.style.transform='translateY(-2px)'"
-                   onmouseout="this.style.background='rgba(255,255,255,0.03)'; this.style.borderColor='rgba(255,255,255,0.06)'; this.style.transform='translateY(0)'">
+                " onmouseover="(this as HTMLElement).style.background ='rgba(59,130,246,0.06)'; (this as HTMLElement).style.borderColor ='rgba(59,130,246,0.15)'; (this as HTMLElement).style.transform ='translateY(-2px)'"
+                   onmouseout="(this as HTMLElement).style.background ='rgba(255,255,255,0.03)'; (this as HTMLElement).style.borderColor ='rgba(255,255,255,0.06)'; (this as HTMLElement).style.transform ='translateY(0)'">
 
                   <!-- Avatar -->
                   <div style="width: 52px; height: 52px; border-radius: 16px; overflow: hidden; flex-shrink: 0; position: relative;">
@@ -464,8 +464,8 @@ const SearchPage: Record<string, any> = {
                   border-radius: 16px; overflow: hidden;
                   background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
                   transition: all 0.2s;
-                " onmouseover="this.style.transform='translateY(-4px)'; this.style.borderColor='rgba(168,85,247,0.2)'"
-                   onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='rgba(255,255,255,0.06)'">
+                " onmouseover="(this as HTMLElement).style.transform ='translateY(-4px)'; (this as HTMLElement).style.borderColor ='rgba(168,85,247,0.2)'"
+                   onmouseout="(this as HTMLElement).style.transform ='translateY(0)'; (this as HTMLElement).style.borderColor ='rgba(255,255,255,0.06)'">
                   <div style="aspect-ratio: 2/3; overflow: hidden; background: rgba(255,255,255,0.03);">
                     ${w.cover
                       ? `<img src="${w.cover}" style="width:100%;height:100%;object-fit:cover;">`
@@ -509,8 +509,8 @@ const SearchPage: Record<string, any> = {
                 <div style="
                   background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
                   border-radius: 16px; overflow: hidden; transition: all 0.2s;
-                " onmouseover="this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(255,143,171,0.15)'"
-                   onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='rgba(255,255,255,0.06)'">
+                " onmouseover="(this as HTMLElement).style.transform ='translateY(-2px)'; (this as HTMLElement).style.borderColor ='rgba(255,143,171,0.15)'"
+                   onmouseout="(this as HTMLElement).style.transform ='translateY(0)'; (this as HTMLElement).style.borderColor ='rgba(255,255,255,0.06)'">
 
                   <!-- Cover -->
                   <div style="height: 80px; background: ${c.cover ? "url(" + c.cover + ") center/cover" : "linear-gradient(135deg, rgba(255,92,77,0.15), rgba(168,85,247,0.15))"};">
@@ -599,10 +599,10 @@ const SearchPage: Record<string, any> = {
       var isActive = btnTab === tab;
       var color = colors[btnTab] || "#FF5C4D";
 
-      btn.style.borderColor = isActive ? color + "40" : "rgba(255,255,255,0.08)";
-      btn.style.background = isActive ? color + "15" : "transparent";
-      btn.style.color = isActive ? color : "rgba(255,255,255,0.35)";
-      btn.style.fontWeight = isActive ? "800" : "600";
+      (btn as HTMLElement).style.borderColor = isActive ? color + "40" : "rgba(255,255,255,0.08)";
+      (btn as HTMLElement).style.background = isActive ? color + "15" : "transparent";
+      (btn as HTMLElement).style.color = isActive ? color : "rgba(255,255,255,0.35)";
+      (btn as HTMLElement).style.fontWeight = isActive ? "800" : "600";
     });
 
     // Re-renderiza
@@ -615,7 +615,7 @@ const SearchPage: Record<string, any> = {
 
   quickSearch: function(tag) {
     var input = document.getElementById("search-input");
-    if (input) input.value = tag;
+    if (input) (input as HTMLInputElement).value = tag;
     this.doSearch();
   },
 
@@ -651,8 +651,8 @@ const SearchPage: Record<string, any> = {
               border-radius: 16px; padding: 16px;
               display: flex; align-items: center; gap: 12px;
               transition: all 0.2s;
-            " onmouseover="this.style.background='rgba(59,130,246,0.06)'; this.style.transform='translateY(-2px)'"
-               onmouseout="this.style.background='rgba(255,255,255,0.03)'; this.style.transform='translateY(0)'">
+            " onmouseover="(this as HTMLElement).style.background ='rgba(59,130,246,0.06)'; (this as HTMLElement).style.transform ='translateY(-2px)'"
+               onmouseout="(this as HTMLElement).style.background ='rgba(255,255,255,0.03)'; (this as HTMLElement).style.transform ='translateY(0)'">
               <div style="width: 48px; height: 48px; border-radius: 14px; overflow: hidden; flex-shrink: 0;">
                 <img src="${u.avatar || "https://api.dicebear.com/9.x/adventurer/svg?seed=" + encodeURIComponent(u.name || "user")}" style="width:100%;height:100%;object-fit:cover;">
               </div>
@@ -685,7 +685,7 @@ const SearchPage: Record<string, any> = {
         return `
           <a href="#/work/${w.id}" style="text-decoration: none; display: block;">
             <div style="border-radius: 14px; overflow: hidden; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); transition: transform 0.2s;"
-                 onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                 onmouseover="(this as HTMLElement).style.transform ='translateY(-4px)'" onmouseout="(this as HTMLElement).style.transform ='translateY(0)'">
               <div style="aspect-ratio: 2/3; overflow: hidden;">
                 ${w.cover
                   ? `<img src="${w.cover}" style="width:100%;height:100%;object-fit:cover;">`

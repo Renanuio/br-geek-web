@@ -2,7 +2,7 @@
 //  BR-GEEK — admin-panel (TypeScript)
 //  Convertido automaticamente de admin-panel.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════
 //  BR-GEEK — ADMIN PANEL (totalmente separado do app)
@@ -66,15 +66,15 @@ const AdminPanel: Record<string, any> = {
 
     // Esconde o app principal completamente
     var mainEl = document.getElementById("app-main") || document.getElementById("main") || document.querySelector("main");
-    if (mainEl) mainEl.style.display = "none";
+    if (mainEl) (mainEl as HTMLElement).style.display = "none";
 
     // Esconde sidebar do app
     var sidebarEl = document.getElementById("sidebar") || document.querySelector("aside");
-    if (sidebarEl) sidebarEl.style.display = "none";
+    if (sidebarEl) (sidebarEl as HTMLElement).style.display = "none";
 
     // Esconde navbar do app
     var navbarEl = document.getElementById("navbar") || document.querySelector("header");
-    if (navbarEl) navbarEl.style.display = "none";
+    if (navbarEl) (navbarEl as HTMLElement).style.display = "none";
 
     // Remove admin panel anterior se existir
     var oldPanel = document.getElementById("admin-panel-root");
@@ -83,7 +83,7 @@ const AdminPanel: Record<string, any> = {
     // Cria o painel como overlay total
     var panel = document.createElement("div");
     panel.id = "admin-panel-root";
-    panel.style.cssText = "position: fixed; inset: 0; z-index: 99999; background: #0A0C14; overflow: hidden; display: flex; font-family: 'Inter', -apple-system, sans-serif;";
+    (panel as HTMLElement).style.cssText = "position: fixed; inset: 0; z-index: 99999; background: #0A0C14; overflow: hidden; display: flex; font-family: 'Inter', -apple-system, sans-serif;";
 
     panel.innerHTML = `
       <!-- ═══════════════════════════════════
@@ -115,8 +115,8 @@ const AdminPanel: Record<string, any> = {
             color: rgba(255,255,255,0.5); font-size: 13px; font-weight: 700;
             cursor: pointer; display: flex; align-items: center; gap: 8px;
             transition: all 0.2s;
-          " onmouseover="this.style.background='rgba(255,92,77,0.12)'; this.style.color='#FF5C4D'; this.style.borderColor='rgba(255,92,77,0.2)'"
-             onmouseout="this.style.background='rgba(255,255,255,0.06)'; this.style.color='rgba(255,255,255,0.5)'; this.style.borderColor='rgba(255,255,255,0.08)'">
+          " onmouseover="(this as HTMLElement).style.background ='rgba(255,92,77,0.12)'; (this as HTMLElement).style.color ='#FF5C4D'; (this as HTMLElement).style.borderColor ='rgba(255,92,77,0.2)'"
+             onmouseout="(this as HTMLElement).style.background ='rgba(255,255,255,0.06)'; (this as HTMLElement).style.color ='rgba(255,255,255,0.5)'; (this as HTMLElement).style.borderColor ='rgba(255,255,255,0.08)'">
             <i class="ph ph-arrow-left" style="font-size: 16px;"></i>
             Voltar pro App
           </button>
@@ -177,8 +177,8 @@ const AdminPanel: Record<string, any> = {
               color: #FF5C4D; font-size: 13px; font-weight: 700;
               cursor: pointer; display: flex; align-items: center; gap: 6px;
               transition: all 0.2s;
-            " onmouseover="this.style.background='rgba(255,92,77,0.15)'"
-               onmouseout="this.style.background='rgba(255,92,77,0.08)'">
+            " onmouseover="(this as HTMLElement).style.background ='rgba(255,92,77,0.15)'"
+               onmouseout="(this as HTMLElement).style.background ='rgba(255,92,77,0.08)'">
               <i class="ph ph-arrow-left" style="font-size: 16px;"></i>
               Voltar pro App
             </button>
@@ -230,8 +230,8 @@ const AdminPanel: Record<string, any> = {
           background: ${active ? item.color + "15" : "transparent"};
           border: 1px solid ${active ? item.color + "25" : "transparent"};
           transition: all 0.2s;
-        " onmouseover="if(!this.classList.contains('active')) this.style.background='rgba(255,255,255,0.04)'"
-           onmouseout="if(!this.classList.contains('active')) this.style.background='transparent'">
+        " onmouseover="if(!this.classList.contains('active')) (this as HTMLElement).style.background ='rgba(255,255,255,0.04)'"
+           onmouseout="if(!this.classList.contains('active')) (this as HTMLElement).style.background ='transparent'">
           <i class="ph ph-${item.icon}" style="font-size: 18px; color: ${active ? item.color : "rgba(255,255,255,0.3)"};"></i>
           <span style="font-size: 13px; font-weight: ${active ? "800" : "600"}; color: ${active ? item.color : "rgba(255,255,255,0.35)"};">${item.label}</span>
           ${active ? `<div style="margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: ${item.color};"></div>` : ""}
@@ -251,13 +251,13 @@ const AdminPanel: Record<string, any> = {
 
     // Mostra o app de volta
     var mainEl = document.getElementById("app-main") || document.getElementById("main") || document.querySelector("main");
-    if (mainEl) mainEl.style.display = "";
+    if (mainEl) (mainEl as HTMLElement).style.display = "";
 
     var sidebarEl = document.getElementById("sidebar") || document.querySelector("aside");
-    if (sidebarEl) sidebarEl.style.display = "";
+    if (sidebarEl) (sidebarEl as HTMLElement).style.display = "";
 
     var navbarEl = document.getElementById("navbar") || document.querySelector("header");
-    if (navbarEl) navbarEl.style.display = "";
+    if (navbarEl) (navbarEl as HTMLElement).style.display = "";
 
     // Volta pra home
     window.location.hash = "#/home";
@@ -280,16 +280,16 @@ const AdminPanel: Record<string, any> = {
       };
       var color = colors[item.getAttribute("data-section")] || "#FF5C4D";
 
-      item.style.background = isActive ? color + "15" : "transparent";
-      item.style.border = isActive ? "1px solid " + color + "25" : "1px solid transparent";
+      (item as HTMLElement).style.background = isActive ? color + "15" : "transparent";
+      (item as HTMLElement).style.border = isActive ? "1px solid " + color + "25" : "1px solid transparent";
 
       var icon = item.querySelector("i");
-      if (icon) icon.style.color = isActive ? color : "rgba(255,255,255,0.3)";
+      if (icon) (icon as HTMLElement).style.color = isActive ? color : "rgba(255,255,255,0.3)";
 
       var span = item.querySelector("span");
       if (span) {
-        span.style.color = isActive ? color : "rgba(255,255,255,0.35)";
-        span.style.fontWeight = isActive ? "800" : "600";
+        (span as HTMLElement).style.color = isActive ? color : "rgba(255,255,255,0.35)";
+        (span as HTMLElement).style.fontWeight = isActive ? "800" : "600";
       }
     });
 
@@ -487,8 +487,8 @@ const AdminPanel: Record<string, any> = {
                 display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 120px; gap: 12px;
                 padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.03);
                 align-items: center; transition: background 0.2s;
-              " onmouseover="this.style.background='rgba(255,255,255,0.02)'"
-                 onmouseout="this.style.background='transparent'">
+              " onmouseover="(this as HTMLElement).style.background ='rgba(255,255,255,0.02)'"
+                 onmouseout="(this as HTMLElement).style.background ='transparent'">
                 <!-- User -->
                 <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
                   <div style="width: 36px; height: 36px; border-radius: 10px; overflow: hidden; flex-shrink: 0;">
@@ -550,7 +550,7 @@ const AdminPanel: Record<string, any> = {
     query = query.toLowerCase();
     document.querySelectorAll(".admin-user-row").forEach(function(row) {
       var searchData = row.getAttribute("data-search") || "";
-      row.style.display = searchData.includes(query) ? "grid" : "none";
+      (row as HTMLElement).style.display = searchData.includes(query) ? "grid" : "none";
     });
   },
 
@@ -827,9 +827,9 @@ const AdminPanel: Record<string, any> = {
       var isActive = btnType === type;
       var color = colors[btnType];
 
-      btn.style.borderColor = isActive ? color + "30" : "rgba(255,255,255,0.06)";
-      btn.style.background = isActive ? color + "10" : "transparent";
-      btn.style.color = isActive ? color : "rgba(255,255,255,0.35)";
+      (btn as HTMLElement).style.borderColor = isActive ? color + "30" : "rgba(255,255,255,0.06)";
+      (btn as HTMLElement).style.background = isActive ? color + "10" : "transparent";
+      (btn as HTMLElement).style.color = isActive ? color : "rgba(255,255,255,0.35)";
     });
   },
 
@@ -872,8 +872,8 @@ const AdminPanel: Record<string, any> = {
         App.toast("success", "Enviado!", "Notificação enviada para " + users.length + " usuários");
         var bcTitle = document.getElementById("bc-title");
         var bcMessage = document.getElementById("bc-message");
-        if (bcTitle) bcTitle.value = "";
-        if (bcMessage) bcMessage.value = "";
+        if (bcTitle) (bcTitle as HTMLInputElement).value = "";
+        if (bcMessage) (bcMessage as HTMLInputElement).value = "";
       });
     });
   },

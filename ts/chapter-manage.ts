@@ -2,7 +2,7 @@
 //  BR-GEEK — chapter-manage (TypeScript)
 //  Convertido automaticamente de chapter-manage.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // BR-GEEK - CHAPTER MANAGER (com Capa + Contracapa)
 
@@ -139,19 +139,19 @@ const ChapterManager: Record<string, any> = {
     var form = document.getElementById("cm-add-form");
     var btn = document.getElementById("cm-add-btn");
     if (form) {
-      form.style.display = "block";
+      (form as HTMLElement).style.display = "block";
       form.innerHTML = this.buildAddForm();
     }
-    if (btn) btn.style.display = "none";
+    if (btn) (btn as HTMLElement).style.display = "none";
     var numInput = document.getElementById("cm-ch-number");
-    if (numInput) numInput.value = this.chapters.length + 1;
+    if (numInput) (numInput as HTMLInputElement).value = this.chapters.length + 1;
   },
 
   hideAddForm: function() {
     var form = document.getElementById("cm-add-form");
     var btn = document.getElementById("cm-add-btn");
-    if (form) { form.style.display = "none"; form.innerHTML = ""; }
-    if (btn) btn.style.display = "flex";
+    if (form) { (form as HTMLElement).style.display = "none"; form.innerHTML = ""; }
+    if (btn) (btn as HTMLElement).style.display = "flex";
     this._pages = [];
     this._coverFile = null;
     this._backCoverFile = null;
@@ -217,7 +217,7 @@ const ChapterManager: Record<string, any> = {
       // ═══ PAGINAS ═══
       '<div style="margin-bottom:20px;">' +
       '<div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.4);margin-bottom:10px;">PAGINAS DO CAPITULO (arraste ou clique)</div>' +
-      '<div id="cm-pages-dropzone" style="border:2px dashed rgba(255,92,77,0.2);border-radius:16px;padding:30px;text-align:center;cursor:pointer;background:rgba(255,92,77,0.02);" onclick="ChapterManager.pickPages()" ondragover="event.preventDefault();this.style.borderColor=\'#FF5C4D\'" ondragleave="this.style.borderColor=\'rgba(255,92,77,0.2)\'" ondrop="event.preventDefault();ChapterManager.handlePagesDrop(event)">' +
+      '<div id="cm-pages-dropzone" style="border:2px dashed rgba(255,92,77,0.2);border-radius:16px;padding:30px;text-align:center;cursor:pointer;background:rgba(255,92,77,0.02);" onclick="ChapterManager.pickPages()" ondragover="event.preventDefault();(this as HTMLElement).style.borderColor =\'#FF5C4D\'" ondragleave="(this as HTMLElement).style.borderColor =\'rgba(255,92,77,0.2)\'" ondrop="event.preventDefault();ChapterManager.handlePagesDrop(event)">' +
       '<div style="width:56px;height:56px;border-radius:16px;background:rgba(255,92,77,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;"><i class="ph ph-images" style="font-size:28px;color:#FF5C4D;"></i></div>' +
       '<div style="font-size:14px;font-weight:700;color:rgba(255,255,255,0.5);margin-bottom:6px;">Arraste as paginas aqui ou clique</div>' +
       '<div style="font-size:11px;color:rgba(255,255,255,0.2);">PNG, JPG ou WebP - Maximo 5MB cada</div></div>' +
@@ -236,7 +236,7 @@ const ChapterManager: Record<string, any> = {
   // ═══════════════════════════════
 
   handleCoverSelect: function(e) {
-    var file = e.target.files && e.target.files[0];
+    var file = (e.target as HTMLInputElement).files && (e.target as HTMLInputElement).files[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       App.toast("warning", "So imagens", "Escolha um arquivo de imagem");
@@ -247,14 +247,14 @@ const ChapterManager: Record<string, any> = {
     var preview = document.getElementById("cm-cover-preview");
     var img = document.getElementById("cm-cover-img");
     var empty = document.getElementById("cm-cover-empty");
-    if (preview) preview.style.display = "block";
+    if (preview) (preview as HTMLElement).style.display = "block";
     if (img) img.src = url;
-    if (empty) empty.style.display = "none";
+    if (empty) (empty as HTMLElement).style.display = "none";
     console.log("[CHAPTERS] Capa selecionada:", file.name);
   },
 
   handleBackCoverSelect: function(e) {
-    var file = e.target.files && e.target.files[0];
+    var file = (e.target as HTMLInputElement).files && (e.target as HTMLInputElement).files[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       App.toast("warning", "So imagens", "Escolha um arquivo de imagem");
@@ -265,9 +265,9 @@ const ChapterManager: Record<string, any> = {
     var preview = document.getElementById("cm-back-preview");
     var img = document.getElementById("cm-back-img");
     var empty = document.getElementById("cm-back-empty");
-    if (preview) preview.style.display = "block";
+    if (preview) (preview as HTMLElement).style.display = "block";
     if (img) img.src = url;
-    if (empty) empty.style.display = "none";
+    if (empty) (empty as HTMLElement).style.display = "none";
     console.log("[CHAPTERS] Contracapa selecionada:", file.name);
   },
 
@@ -350,7 +350,7 @@ const ChapterManager: Record<string, any> = {
     var btn = document.getElementById("cm-save-btn");
     if (btn) {
       btn.innerHTML = '<div style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Enviando capa...';
-      btn.disabled = true;
+      (btn as HTMLButtonElement).disabled = true;
     }
 
     // 1. Upload capa
@@ -384,7 +384,7 @@ const ChapterManager: Record<string, any> = {
             if (r.error) {
               console.error("[CHAPTERS] Erro SQL:", r.error);
               App.toast("error", "Erro ao salvar", r.error.message);
-              if (btn) { btn.innerHTML = 'Tentar novamente'; btn.disabled = false; }
+              if (btn) { btn.innerHTML = 'Tentar novamente'; (btn as HTMLButtonElement).disabled = false; }
               return;
             }
 

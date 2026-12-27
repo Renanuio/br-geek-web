@@ -219,13 +219,13 @@ const MessagesPage: Record<string, any> = {
 
                 <button onclick="MessagesPage.attachImage()" title="Anexar imagem" class="msg-action-btn"
                   style="width:44px; height:44px; border-radius:14px; background:transparent; border:none; color:rgba(244,237,224,0.3); flex-shrink:0;"
-                  onmouseover="this.style.color='#FF5C4D'" onmouseout="this.style.color='rgba(244,237,224,0.3)'">
+                  onmouseover="(this as HTMLElement).style.color ='#FF5C4D'" onmouseout="(this as HTMLElement).style.color ='rgba(244,237,224,0.3)'">
                   <i class="ph ph-plus-circle" style="font-size:23px;"></i>
                 </button>
 
                 <button onclick="MessagesPage.showEmojiPicker()" title="Emojis" class="msg-action-btn"
                   style="width:44px; height:44px; border-radius:14px; background:transparent; border:none; color:rgba(244,237,224,0.3); flex-shrink:0;"
-                  onmouseover="this.style.color='#FF5C4D'" onmouseout="this.style.color='rgba(244,237,224,0.3)'">
+                  onmouseover="(this as HTMLElement).style.color ='#FF5C4D'" onmouseout="(this as HTMLElement).style.color ='rgba(244,237,224,0.3)'">
                   <i class="ph ph-smiley" style="font-size:23px;"></i>
                 </button>
 
@@ -484,8 +484,8 @@ const counts: Record<string, any> = {};
 
     const empty = document.getElementById("msg-empty");
     const chat = document.getElementById("msg-chat");
-    if (empty) empty.style.display = "none";
-    if (chat) chat.style.display = "flex";
+    if (empty) (empty as HTMLElement).style.display = "none";
+    if (chat) (chat as HTMLElement).style.display = "flex";
 
     const user = conv.otherUser || {};
     const hdrImg = document.getElementById("msg-hdr-img");
@@ -497,19 +497,19 @@ const counts: Record<string, any> = {};
     if (hdrName) hdrName.textContent = user.name || "Usuário";
     if (hdrStatus) {
       hdrStatus.textContent = conv.online ? "Online agora" : (user.username ? "@" + user.username : "Offline");
-      hdrStatus.style.color = conv.online ? "#2ECC71" : "rgba(244,237,224,0.3)";
+      (hdrStatus as HTMLElement).style.color = conv.online ? "#2ECC71" : "rgba(244,237,224,0.3)";
     }
-    if (hdrOnline) hdrOnline.style.display = conv.online ? "block" : "none";
+    if (hdrOnline) (hdrOnline as HTMLElement).style.display = conv.online ? "block" : "none";
 
     const backBtn = document.getElementById("msg-back-btn");
     if (backBtn && window.innerWidth <= 768) {
-      backBtn.style.display = "flex";
+      (backBtn as HTMLElement).style.display = "flex";
     }
 
     document.querySelectorAll(".msg-conv-item").forEach((el) => {
       const isActive = el.dataset.convId === convId;
       el.classList.toggle("active", isActive);
-      el.style.borderLeftColor = isActive ? "#FF5C4D" : "transparent";
+      (el as HTMLElement).style.borderLeftColor = isActive ? "#FF5C4D" : "transparent";
     });
 
     await this.loadMessages(convId);
@@ -527,12 +527,12 @@ const counts: Record<string, any> = {};
 
     const empty = document.getElementById("msg-empty");
     const chat = document.getElementById("msg-chat");
-    if (empty) empty.style.display = "flex";
-    if (chat) chat.style.display = "none";
+    if (empty) (empty as HTMLElement).style.display = "flex";
+    if (chat) (chat as HTMLElement).style.display = "none";
 
     document.querySelectorAll(".msg-conv-item").forEach((el) => {
       el.classList.remove("active");
-      el.style.borderLeftColor = "transparent";
+      (el as HTMLElement).style.borderLeftColor = "transparent";
     });
   },
 
@@ -854,7 +854,7 @@ const counts: Record<string, any> = {};
       const progress = audio.currentTime / audio.duration;
 
       document.querySelectorAll(".audio-bar-" + msgId).forEach((bar, i, all) => {
-        bar.style.background = (i / all.length) <= progress
+        (bar as HTMLElement).style.background = (i / all.length) <= progress
           ? "rgba(255,92,77,0.8)"
           : "rgba(255,92,77,0.25)";
       });
@@ -908,7 +908,7 @@ const counts: Record<string, any> = {};
 
   _resetAudioBars(msgId) {
     document.querySelectorAll(".audio-bar-" + msgId).forEach((bar) => {
-      bar.style.background = "rgba(255,92,77,0.25)";
+      (bar as HTMLElement).style.background = "rgba(255,92,77,0.25)";
     });
   },
 
@@ -922,7 +922,7 @@ const counts: Record<string, any> = {};
 
     const userId = Api.getUserId();
     const isEmojiOnly = /^[\p{Emoji}\s]+$/u.test(content) && content.length <= 6;
-    input.value = "";
+    (input as HTMLInputElement).value = "";
 
     const container = document.getElementById("msg-messages");
     if (container) {
@@ -932,7 +932,7 @@ const counts: Record<string, any> = {};
 
       const bubble = document.createElement("div");
       bubble.className = "msg-bubble-hover";
-      bubble.style.cssText = "display:flex; flex-direction:row-reverse; gap:8px; max-width:72%; align-self:flex-end; animation:fadeUp 0.25s ease both;";
+      (bubble as HTMLElement).style.cssText = "display:flex; flex-direction:row-reverse; gap:8px; max-width:72%; align-self:flex-end; animation:fadeUp 0.25s ease both;";
       bubble.innerHTML = `
         <div style="padding:12px 18px; border-radius:20px; background:linear-gradient(135deg, #FF5C4D, #E04030); color:#fff; border-bottom-right-radius:6px; box-shadow:0 4px 16px rgba(255,92,77,0.2); max-width:100%;">
           ${isEmojiOnly
@@ -1003,7 +1003,7 @@ const counts: Record<string, any> = {};
 
       const bubble = document.createElement("div");
       bubble.className = "msg-bubble-hover";
-      bubble.style.cssText = "display:flex; flex-direction:row-reverse; gap:8px; max-width:72%; align-self:flex-end; animation:fadeUp 0.25s ease both;";
+      (bubble as HTMLElement).style.cssText = "display:flex; flex-direction:row-reverse; gap:8px; max-width:72%; align-self:flex-end; animation:fadeUp 0.25s ease both;";
       bubble.innerHTML = `
         <div style="padding:6px; border-radius:20px; background:linear-gradient(135deg, #FF5C4D, #E04030); border-bottom-right-radius:6px; box-shadow:0 4px 16px rgba(255,92,77,0.2);">
           <img src="${dataUrl}" alt="" style="max-width:280px; max-height:360px; border-radius:14px; object-fit:cover;">
@@ -1061,7 +1061,7 @@ const counts: Record<string, any> = {};
 
     const reader = new FileReader();
     reader.onload = async (ev) => {
-      const dataUrl = ev.target.result;
+      const dataUrl = (ev.target as FileReader).result;
       const msgId = `msg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
       this._audioStore[msgId] = dataUrl;
@@ -1077,7 +1077,7 @@ const counts: Record<string, any> = {};
 
         const bubble = document.createElement("div");
         bubble.className = "msg-bubble-hover";
-        bubble.style.cssText = "display:flex; flex-direction:row-reverse; gap:8px; max-width:72%; align-self:flex-end; animation:fadeUp 0.25s ease both;";
+        (bubble as HTMLElement).style.cssText = "display:flex; flex-direction:row-reverse; gap:8px; max-width:72%; align-self:flex-end; animation:fadeUp 0.25s ease both;";
         bubble.innerHTML = `
           <div style="padding:8px 12px; border-radius:20px; background:linear-gradient(135deg, #FF5C4D, #E04030); border-bottom-right-radius:6px; box-shadow:0 4px 16px rgba(255,92,77,0.2);">
             <div style="display:flex; align-items:center; gap:12px; padding:8px 12px; background:rgba(255,255,255,0.12); border-radius:14px; min-width:220px;">
@@ -1241,7 +1241,7 @@ const counts: Record<string, any> = {};
     if (!container) return;
 
     container.querySelectorAll("div[onclick]").forEach((el) => {
-      el.style.display = el.textContent.toLowerCase().includes(q.toLowerCase()) ? "flex" : "none";
+      (el as HTMLElement).style.display = el.textContent.toLowerCase().includes(q.toLowerCase()) ? "flex" : "none";
     });
   },
 
@@ -1287,8 +1287,8 @@ const counts: Record<string, any> = {};
   filterChats(filter) {
     document.querySelectorAll(".msg-filter-btn").forEach((btn) => {
       const isActive = btn.dataset.filter === filter;
-      btn.style.borderBottomColor = isActive ? "#FF5C4D" : "transparent";
-      btn.style.color = isActive ? "#FF5C4D" : "rgba(244,237,224,0.25)";
+      (btn as HTMLElement).style.borderBottomColor = isActive ? "#FF5C4D" : "transparent";
+      (btn as HTMLElement).style.color = isActive ? "#FF5C4D" : "rgba(244,237,224,0.25)";
     });
 
     let filtered = [...this.conversations];
@@ -1300,7 +1300,7 @@ const counts: Record<string, any> = {};
 
   searchConversations(q) {
     document.querySelectorAll("[data-conv-id]").forEach((el) => {
-      el.style.display = el.textContent.toLowerCase().includes(q.toLowerCase()) ? "flex" : "none";
+      (el as HTMLElement).style.display = el.textContent.toLowerCase().includes(q.toLowerCase()) ? "flex" : "none";
     });
   },
 
@@ -1351,7 +1351,7 @@ const counts: Record<string, any> = {};
     input.type = "file";
     input.accept = "image/*";
     input.onchange = (e) => {
-      const file = e.target.files[0];
+      const file = (e.target as HTMLInputElement).files[0];
       if (!file) return;
 
       if (file.size > 5 * 1024 * 1024) {
@@ -1360,7 +1360,7 @@ const counts: Record<string, any> = {};
       }
 
       const reader = new FileReader();
-      reader.onload = (ev) => this.sendImageMessage(ev.target.result);
+      reader.onload = (ev) => this.sendImageMessage((ev.target as FileReader).result);
       reader.readAsDataURL(file);
     };
     input.click();

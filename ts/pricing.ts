@@ -2,7 +2,7 @@
 //  BR-GEEK — pricing (TypeScript)
 //  Convertido automaticamente de pricing.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════════
 //  BR-GEEK — PRICING (fonte única de preços)

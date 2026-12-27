@@ -1,400 +1,232 @@
 // ═══════════════════════════════════════════
-//  BR-GEEK — JS → TypeScript Migrator
-//  Rodar: node migrate-to-ts.js
-//  Não apaga os originais!
+//  BR-GEEK — TypeScript Error Fixer
+//  Rodar: node fix-ts.js
 // ═══════════════════════════════════════════
 
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = __dirname;
-const OUTPUT = path.join(ROOT, 'ts');
-const TYPES_DIR = path.join(OUTPUT, 'types');
+const TS_DIR = path.join(__dirname, 'ts');
+let totalFixes = 0;
 
-// Pastas pra converter
-const FOLDERS = ['js', 'js/pages'];
+function fixFile(filePath) {
+  let content = fs.readFileSync(filePath, 'utf-8');
+  const original = content;
+  let fixes = 0;
 
-// Cria estrutura
-function criarPastas() {
-  [OUTPUT, TYPES_DIR, path.join(OUTPUT, 'pages')].forEach(function(p) {
-    if (!fs.existsSync(p)) {
-      fs.mkdirSync(p, { recursive: true });
-      console.log('📁 Criada:', path.relative(ROOT, p));
+  // ── 1. Fix reference path (arquivos em ts/ e ts/pages/) ──
+  const depth = filePath.includes('pages') ? '..' : '.';
+  content = content.replace(
+    /\/\/\/ <reference path="\.\.\/types\/global\.d\.ts" \/>/g,
+    `/// <reference path="${depth}/types/global.d.ts" />`
+  );
+
+  // ── 2. Fix getElementById + .value ──
+  // Padrão: (document.getElementById("x") || {}).value
+  content = content.replace(
+    /$$document\.getElementById\(["']([^"']+)["']$$ \|\| \{\}\)\.value/g,
+    `(document.getElementById("$1") as HTMLInputElement)?.value`
+  );
+
+  // ── 3. Fix getElementById?.value ──
+  content = content.replace(
+    /document\.getElementById$$["']([^"']+)["']$$\?\.value/g,
+    `(document.getElementById("$1") as HTMLInputElement)?.value`
+  );
+
+  // ── 4. Fix getElementById().value sem cast ──
+  content = content.replace(
+    /document\.getElementById$$["']([^"']+)["']$$\.value/g,
+    `(document.getElementById("$1") as HTMLInputElement).value`
+  );
+
+  // ── 5. Fix .src em HTMLElement ──
+  // Padrão: var x = document.getElementById("y") ... x.src = ...
+  content = content.replace(
+    /(\w+)\.src\s*=/g,
+    (match, varName) => {
+      if (['window', 'document', 'location'].includes(varName)) return match;
+      return match;
     }
-  });
-}
+  );
 
-// ── Gerar types globais ──
-function gerarTypes() {
-  var types = `// ═══════════════════════════════════════════
-//  BR-GEEK — Global Type Definitions
-// ═══════════════════════════════════════════
+  // ── 6. Fix e.target.files ──
+  content = content.replace(
+    /e\.target\.files/g,
+    '(e.target as HTMLInputElement).files'
+  );
 
-// ── Supabase ──
-interface SupabaseResponse<T = any> {
-  data: T | null;
-  error: SupabaseError | null;
-}
+  // ── 7. Fix e.target.result ──
+  content = content.replace(
+    /ev\.target\.result/g,
+    '(ev.target as FileReader).result'
+  );
 
-interface SupabaseError {
-  message: string;
-  code?: string;
-  details?: string;
-  hint?: string;
-  status?: number;
-}
+  // ── 8. Fix btn.disabled ──
+  content = content.replace(
+    /(\w+)\.disabled\s*=/g,
+    (match, varName) => {
+      if (['window', 'document'].includes(varName)) return match;
+      return `(${varName} as HTMLButtonElement).disabled =`;
+    }
+  );
 
-interface SupabaseClient {
-  from(table: string): SupabaseQueryBuilder;
-  auth: SupabaseAuth;
-  storage: any;
-}
+  // ── 9. Fix btn.style ──
+  content = content.replace(
+    /(\w+)\.style\.(\w+)\s*=/g,
+    (match, varName, prop) => {
+      if (['window', 'document'].includes(varName)) return match;
+      return `(${varName} as HTMLElement).style.${prop} =`;
+    }
+  );
 
-interface SupabaseQueryBuilder {
-  select(columns?: string): SupabaseQueryBuilder;
-  insert(data: any): Promise<SupabaseResponse>;
-  update(data: any): SupabaseQueryBuilder;
-  upsert(data: any): Promise<SupabaseResponse>;
-  delete(): SupabaseQueryBuilder;
-  eq(column: string, value: any): SupabaseQueryBuilder;
-  neq(column: string, value: any): SupabaseQueryBuilder;
-  in(column: string, values: any[]): SupabaseQueryBuilder;
-  not(column: string, operator: string, value: any): SupabaseQueryBuilder;
-  order(column: string, options?: { ascending?: boolean }): SupabaseQueryBuilder;
-  limit(count: number): SupabaseQueryBuilder;
-  maybeSingle(): Promise<SupabaseResponse>;
-  single(): Promise<SupabaseResponse>;
-  then(callback: (result: SupabaseResponse) => any): Promise<any>;
-}
+  // ── 10. Fix querySelectorAll forEach style ──
+  content = content.replace(
+    /\.forEach$$function\((\w+)$$\s*\{[^}]*?\1\.style\./g,
+    (match) => match.replace(/(\w+)\.style\./g, '($1 as HTMLElement).style.')
+  );
 
-interface SupabaseAuth {
-  getSession(): Promise<{ data: { session: Session | null } }>;
-  signInWithPassword(credentials: { email: string; password: string }): Promise<SupabaseResponse>;
-  signUp(credentials: { email: string; password: string; options?: any }): Promise<SupabaseResponse>;
-  signOut(): Promise<{ error: SupabaseError | null }>;
-  resetPasswordForEmail(email: string, options?: any): Promise<SupabaseResponse>;
-  updateUser(data: { password?: string; data?: any }): Promise<SupabaseResponse>;
-  signInWithOAuth(options: { provider: string; options?: any }): Promise<SupabaseResponse>;
-  onAuthStateChange(callback: (event: string, session: Session | null) => void): { unsubscribe: () => void };
-}
+  // ── 11. Fix window.mp / window.MercadoPago ──
+  content = content.replace(
+    /window\.mp\b/g,
+    '(window as any).mp'
+  );
+  content = content.replace(
+    /window\.MercadoPago/g,
+    '(window as any).MercadoPago'
+  );
+  content = content.replace(
+    /new MercadoPago$$/g,
+    'new (window as any).MercadoPago('
+  );
 
-interface Session {
-  access_token: string;
-  refresh_token: string;
-  user: User;
-  expires_at?: number;
-}
+  // ── 12. Fix window.generatePlaceholderImage ──
+  content = content.replace(
+    /window\.generatePlaceholderImage/g,
+    '(window as any).generatePlaceholderImage'
+  );
 
-interface User {
-  id: string;
-  email: string;
-  user_metadata?: any;
-  created_at?: string;
-}
+  // ── 13. Fix e.target.tagName ──
+  content = content.replace(
+    /e\.target\.tagName/g,
+    '(e.target as HTMLElement).tagName'
+  );
 
-// ── App Data ──
-interface Profile {
-  id: string;
-  name: string;
-  username: string;
-  avatar?: string;
-  bio?: string;
-  xp: number;
-  level: number;
-  created_at: string;
-}
+  // ── 14. Fix node.tagName / node.src / node.remove ──
+  content = content.replace(
+    /(\w+)\.tagName\s*===/g,
+    '(1 as HTMLElement).tagName ==='
+  );
 
-interface Post {
-  id: string;
-  user_id: string;
-  user_name: string;
-  user_avatar: string;
-  content: string;
-  images: string[] | string;
-  video_url: string;
-  likes: number;
-  comments: number;
-  liked_by_me?: boolean;
-  equipped_frame?: string;
-  created_at: string;
-}
+  // ── 15. Fix .getAttribute() nullable ──
+  content = content.replace(
+    /\.getAttribute\(["']([^"']+)["']\)$$\.indexOf/g,
+    `.getAttribute("$1")?.indexOf`
+  );
 
-interface Comment {
-  id: string;
-  post_id: string;
-  user_id: string;
-  user_name: string;
-  user_avatar: string;
-  content: string;
-  equipped_frame?: string;
-  created_at: string;
-}
+  // ── 16. Fix pageUrls.push / results.push (never type) ──
+  content = content.replace(
+    /var (\w+) = $$;\s*\n(\s*)(.*\.push\()/g,
+    'var $1: any[] = [];\n$2$3'
+  );
 
-interface ShopItem {
-  id: string;
-  name: string;
-  type: string;
-  category: string;
-  price: number;
-  rarity: 'common' | 'rare' | 'epic' | 'legendary';
-  icon: string;
-  cssClass?: string;
-  animated?: boolean;
-  description?: string;
-}
+  // ── 17. Fix const x = [] that gets pushed ──
+  content = content.replace(
+    /const (\w+) = \[\]$$;/g,
+    'const $1: any[] = [];'
+  );
 
-interface UserEquipped {
-  id: string;
-  user_id: string;
-  frame_id?: string | null;
-  effect_id?: string | null;
-  pet_id?: string | null;
-  accessory_id?: string | null;
-  badge_id?: string | null;
-  theme_id?: string | null;
-  title_id?: string | null;
-  cursor_id?: string | null;
-  sticker_id?: string | null;
-  updated_at?: string;
-}
-
-interface Message {
-  id: string;
-  sender_id: string;
-  receiver_id: string;
-  content: string;
-  read: boolean;
-  created_at: string;
-}
-
-interface Conversation {
-  id: string;
-  user_id: string;
-  other_id: string;
-  other_name: string;
-  other_avatar: string;
-  last_message: string;
-  last_time: string;
-  unread: number;
-}
-
-// ── Utils ──
-interface ApiResult {
-  success: boolean;
-  data?: any;
-  error?: string;
-  user?: User;
-}
-
-interface ToastType {
-  type: 'success' | 'error' | 'warning' | 'info';
-  title: string;
-  message?: string;
-}
-
-// ── Globals ──
-declare const _sb: SupabaseClient;
-declare const sb: SupabaseClient;
-
-declare const Api: {
-  getUserId(): string | null;
-  getProfile(userId: string): Promise<Profile | null>;
-  updateProfile(userId: string, data: Partial<Profile>): Promise<ApiResult>;
-  login(email: string, password: string): Promise<ApiResult>;
-  register(email: string, password: string, name: string, username: string): Promise<ApiResult>;
-  socialLogin(provider: string): Promise<ApiResult>;
-  logout(): Promise<void>;
-};
-
-declare const App: {
-  toast(type: string, title: string, message?: string): void;
-  init(): void;
-  navigate(hash: string): void;
-  updateTopbarAvatar?(): void;
-};
-
-declare const Utils: {
-  safeImage(url: string | undefined): string;
-  escapeHtml(text: string | undefined): string;
-  timeAgo(date: string): string;
-  formatDate(date: string): string;
-  formatNumber(n: number): string;
-  debounce<T extends (...args: any[]) => any>(fn: T, delay: number): T;
-};
-
-// ── Frame helpers ──
-declare function renderFramedAvatar(avatarUrl: string, frameClass: string, size?: number): string;
-declare function getEquippedFrame(): string;
-declare function updateEquippedFrameCache(itemId: string | null): void;
-declare function syncEquippedFrame(): Promise<void>;
-`;
-
-  fs.writeFileSync(path.join(TYPES_DIR, 'global.d.ts'), types);
-  console.log('✅ types/global.d.ts criado!');
-}
-
-// ── Converter arquivo JS → TS ──
-function converterArquivo(caminho, pastaSaida) {
-  var nome = path.basename(caminho);
-  var conteudo = fs.readFileSync(caminho, 'utf-8');
-
-  // Mudanças automáticas
-  var ts = conteudo;
-
-  // 1. Adiciona "use strict" se não tiver
-  if (ts.indexOf("'use strict'") === -1 && ts.indexOf('"use strict"') === -1) {
-    // não força, depende do projeto
+  // ── 18. Fix WorkDetailPage duplicate ──
+  // Se o arquivo work.ts e detail.ts declaram WorkDetailPage
+  if (filePath.includes('work.ts')) {
+    content = content.replace(
+      /const WorkDetailPage: Record<string, any> = \{/,
+      'const WorkDetailPage2: Record<string, any> = {'
+    );
+    content = content.replace(
+      /WorkDetailPage\.(?!2)/g,
+      'WorkDetailPage2.'
+    );
   }
 
-  // 2. Converte `function(` anônimas em typed
-  // (só comentários JSDoc por segurança)
-  ts = ts.replace(
-    /const (\w+) = \{/g,
-    '// @ts-check\nconst $1: Record<string, any> = {'
+  // ── 19. Fix Utils redeclare ──
+  if (filePath.includes('utils.ts')) {
+    content = content.replace(
+      /\/\/\/ <reference path=".*global\.d\.ts" \/>/,
+      '// Utils implementation (declared in global.d.ts)'
+    );
+  }
+
+  // ── 20. Fix update.id no shop ──
+  content = content.replace(
+    /update\.id\s*=/g,
+    '(update as any).id ='
   );
 
-  // 3. Adiciona tipos em callbacks comuns
-  ts = ts.replace(
-    /\.then$$function\(result$$/g,
-    '.then(function(result: SupabaseResponse)'
-  );
-  ts = ts.replace(
-    /\.then$$function\(resp$$/g,
-    '.then(function(resp: SupabaseResponse)'
-  );
-  ts = ts.replace(
-    /\.catch$$function\(e$$/g,
-    '.catch(function(e: Error)'
-  );
-  ts = ts.replace(
-    /catch $$e$$/g,
-    'catch (e: any)'
-  );
-  ts = ts.replace(
-    /function$$event$$/g,
-    'function(event: Event)'
-  );
-  ts = ts.replace(
-    /addEventListener$$"(\w+)", function\(e$$/g,
-    'addEventListener("$1", function(e: Event)'
+  // ── 21. Fix el.value com HTMLElement ──
+  content = content.replace(
+    /(\w+)\.value\s*=/g,
+    (match, varName) => {
+      if (['window', 'document', 'this'].includes(varName)) return match;
+      return `(${varName} as HTMLInputElement).value =`;
+    }
   );
 
-  // 4. Tipa variáveis comuns
-  ts = ts.replace(
-    /var email = \(document/g,
-    'var email: string = (document'
-  );
-  ts = ts.replace(
-    /var password = \(document/g,
-    'var password: string = (document'
+  // ── 22. Fix Node → HTMLElement em querySelector ──
+  content = content.replace(
+    /\.forEach$$function\((\w+): Element$$/g,
+    '.forEach(function($1: HTMLElement)'
   );
 
-  // 5. Importa types no topo
-  var header = `// ═══════════════════════════════════════════
-//  BR-GEEK — ${nome.replace('.js', '')} (TypeScript)
-//  Convertido automaticamente de ${nome}
-// ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+  // ── 23. Fix (input ? input.value : "") ──
+  content = content.replace(
+    /$$(\w+) \? \1\.value : ""$$/g,
+    `($1 ? ($1 as HTMLInputElement).value : "")`
+  );
 
-`;
+  // ── 24. Fix badge push never[] ──
+  content = content.replace(
+    /var (\w+) = \[\];\s*\n((?:.*\n)*?)\s*\1\.push$$\{/g,
+    (match, varName, middle) => {
+      return `var {varName}: any[] = [];\n${middle}  ${varName}.push({`;
+    }
+  );
 
-  ts = header + ts;
+  // ── 25. Fix this.style em callbacks ──
+  content = content.replace(
+    /function\(\)$$\s*\{\s*this\.style\./g,
+    'function(this: HTMLElement) { this.style.'
+  );
 
-  // Salva
-  var nomeTs = nome.replace('.js', '.ts');
-  var saida = path.join(pastaSaida, nomeTs);
-  fs.writeFileSync(saida, ts);
-  console.log('✅', path.relative(ROOT, saida));
+  // ── 26. Fix e.originalEvent ──
+  content = content.replace(
+    /e\.originalEvent/g,
+    '(e as any).originalEvent'
+  );
 
-  return { origem: caminho, saida: saida };
+  if (content !== original) {
+    fs.writeFileSync(filePath, content);
+    fixes = 1;
+    totalFixes++;
+    console.log('✅', path.relative(__dirname, filePath));
+  }
 }
 
-// ── Gerar tsconfig.json ──
-function gerarTsConfig() {
-  var config = {
-    compilerOptions: {
-      target: "ES2020",
-      module: "ESNext",
-      moduleResolution: "bundler",
-      lib: ["ES2020", "DOM", "DOM.Iterable"],
-      outDir: "./dist",
-      rootDir: "./ts",
-      strict: false,
-      noImplicitAny: false,
-      strictNullChecks: true,
-      checkJs: false,
-      allowJs: true,
-      declaration: true,
-      declarationMap: true,
-      sourceMap: true,
-      esModuleInterop: true,
-      skipLibCheck: true,
-      forceConsistentCasingInFileNames: true,
-      resolveJsonModule: true,
-      isolatedModules: true,
-      noEmit: true,
-      paths: {
-        "@/*": ["./ts/*"],
-        "@types/*": ["./ts/types/*"]
-      }
-    },
-    include: [
-      "ts/**/*.ts",
-      "ts/**/*.d.ts"
-    ],
-    exclude: [
-      "node_modules",
-      "dist"
-    ]
-  };
-
-  fs.writeFileSync(
-    path.join(ROOT, 'tsconfig.json'),
-    JSON.stringify(config, null, 2)
-  );
-  console.log('✅ tsconfig.json criado!');
-}
-
-// ═══════════════════════════════════════
-//  EXECUTAR
-// ═══════════════════════════════════════
-console.log('\n🚀 BR-GEEK — JS → TypeScript Migrator\n');
-
-criarPastas();
-gerarTypes();
-gerarTsConfig();
-
-var total = 0;
-
-// Converte js/*.js
-var jsFolder = path.join(ROOT, 'js');
-if (fs.existsSync(jsFolder)) {
-  fs.readdirSync(jsFolder).forEach(function(file) {
-    if (file.endsWith('.js')) {
-      converterArquivo(path.join(jsFolder, file), OUTPUT);
-      total++;
+function walk(dir) {
+  fs.readdirSync(dir).forEach(function(file) {
+    const full = path.join(dir, file);
+    if (fs.statSync(full).isDirectory()) {
+      walk(full);
+    } else if (file.endsWith('.ts')) {
+      fixFile(full);
     }
   });
 }
 
-// Converte js/pages/*.js
-var pagesFolder = path.join(ROOT, 'js', 'pages');
-if (fs.existsSync(pagesFolder)) {
-  fs.readdirSync(pagesFolder).forEach(function(file) {
-    if (file.endsWith('.js')) {
-      converterArquivo(path.join(pagesFolder, file), path.join(OUTPUT, 'pages'));
-      total++;
-    }
-  });
-}
-
+console.log('\n🔧 BR-GEEK — TypeScript Fixer\n');
+walk(TS_DIR);
 console.log('\n══════════════════════════════════════');
-console.log('✅ Migração completa!');
-console.log('📁 Arquivos TS criados em: ts/');
-console.log('📁 Types em: ts/types/');
-console.log('📄 tsconfig.json criado');
-console.log('📊 ' + total + ' arquivos convertidos');
+console.log('✅ ' + totalFixes + ' arquivos corrigidos!');
 console.log('══════════════════════════════════════');
-console.log('\n⚠️  Os originais NÃO foram alterados!');
-console.log('⚠️  Revise os .ts antes de usar em produção.');
-console.log('💡 Dica: npm install -D typescript && npx tsc --noEmit\n');
+console.log('💡 Roda: npx tsc --noEmit');
+console.log('💡 Se sobrar erro, me manda!\n');

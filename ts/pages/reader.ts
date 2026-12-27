@@ -337,28 +337,28 @@ const ReaderPage: Record<string, any> = {
     const book3d = document.getElementById("reader-book-3d");
 
     // Esconde tudo
-    if (flip) flip.style.display = "none";
-    if (vertical) vertical.style.display = "none";
-    if (book3d) book3d.style.display = "none";
+    if (flip) (flip as HTMLElement).style.display = "none";
+    if (vertical) (vertical as HTMLElement).style.display = "none";
+    if (book3d) (book3d as HTMLElement).style.display = "none";
 
     // Mostra o modo certo
     if (mode === "vertical") {
-      if (vertical) vertical.style.display = "block";
+      if (vertical) (vertical as HTMLElement).style.display = "block";
       this.renderVertical();
     } else if (mode === "book") {
-      if (book3d) book3d.style.display = "block";
+      if (book3d) (book3d as HTMLElement).style.display = "block";
       this.buildBookPages();
     } else {
-      if (flip) flip.style.display = "block";
+      if (flip) (flip as HTMLElement).style.display = "block";
       this.updatePage();
     }
 
     // Atualiza botoes do seletor
     document.querySelectorAll(".reader-mode-btn").forEach(function(btn) {
       const isActive = btn.dataset.mode === mode;
-      btn.style.borderColor = isActive ? "#FF5C4D" : "rgba(255,255,255,0.08)";
-      btn.style.background = isActive ? "rgba(255,92,77,0.1)" : "transparent";
-      btn.style.color = isActive ? "#FF5C4D" : "rgba(255,255,255,0.35)";
+      (btn as HTMLElement).style.borderColor = isActive ? "#FF5C4D" : "rgba(255,255,255,0.08)";
+      (btn as HTMLElement).style.background = isActive ? "rgba(255,92,77,0.1)" : "transparent";
+      (btn as HTMLElement).style.color = isActive ? "#FF5C4D" : "rgba(255,255,255,0.35)";
     });
 
     console.log("[READER] Modo:", mode);
@@ -385,9 +385,9 @@ const ReaderPage: Record<string, any> = {
     // Fundo da capa com blur
     var coverEl = document.getElementById("book-cover-3d");
     if (coverEl && chapterCover) {
-      coverEl.style.backgroundImage = "linear-gradient(135deg, rgba(26,26,46,0.85), rgba(15,52,96,0.85)), url('" + chapterCover + "')";
-      coverEl.style.backgroundSize = "cover";
-      coverEl.style.backgroundPosition = "center";
+      (coverEl as HTMLElement).style.backgroundImage = "linear-gradient(135deg, rgba(26,26,46,0.85), rgba(15,52,96,0.85)), url('" + chapterCover + "')";
+      (coverEl as HTMLElement).style.backgroundSize = "cover";
+      (coverEl as HTMLElement).style.backgroundPosition = "center";
     }
 
     // Paginas
@@ -502,8 +502,8 @@ const ReaderPage: Record<string, any> = {
   _bookTransitionSound() {
     const scene = document.querySelector(".book-3d");
     if (scene) {
-      scene.style.filter = "brightness(1.1)";
-      setTimeout(function() { scene.style.filter = "brightness(1)"; }, 150);
+      (scene as HTMLElement).style.filter = "brightness(1.1)";
+      setTimeout(function() { (scene as HTMLElement).style.filter = "brightness(1)"; }, 150);
     }
   },
 
@@ -601,7 +601,7 @@ const ReaderPage: Record<string, any> = {
       ? Math.round(((this.currentPage + 1) / this.pages.length) * 100)
       : 0;
 
-    if (progress) progress.style.width = pct + "%";
+    if (progress) (progress as HTMLElement).style.width = pct + "%";
     if (percent) percent.textContent = pct + "% concluido";
     if (counter) counter.textContent = "Pagina " + (this.currentPage + 1) + " de " + this.pages.length;
 
@@ -658,7 +658,7 @@ const ReaderPage: Record<string, any> = {
 
     if (topbar) topbar.classList.toggle("hidden", !this.showControls);
     if (bottombar) bottombar.classList.toggle("hidden", !this.showControls);
-    if (modeBar) modeBar.style.display = this.showControls ? "flex" : "none";
+    if (modeBar) (modeBar as HTMLElement).style.display = this.showControls ? "flex" : "none";
   },
 
   renderVertical() {

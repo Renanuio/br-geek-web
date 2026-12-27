@@ -256,8 +256,8 @@ const ShopPage: Record<string, any> = {
         background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
         border-radius: 18px; overflow: hidden; cursor: pointer; transition: all 0.3s;
         position: relative;
-      " onmouseover="this.style.borderColor='rgba(255,92,77,0.3)'; this.style.transform='translateY(-3px)'"
-         onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'; this.style.transform='translateY(0)'">
+      " onmouseover="(this as HTMLElement).style.borderColor ='rgba(255,92,77,0.3)'; (this as HTMLElement).style.transform ='translateY(-3px)'"
+         onmouseout="(this as HTMLElement).style.borderColor ='rgba(255,255,255,0.08)'; (this as HTMLElement).style.transform ='translateY(0)'">
 
         <!-- Rarity tag -->
         <div style="position: absolute; top: 10px; left: 10px; z-index: 2;
@@ -481,7 +481,7 @@ const ShopPage: Record<string, any> = {
 
           <!-- Premium Mensal -->
           <div style="background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 28px; text-align: center; transition: all 0.3s;"
-               onmouseover="this.style.borderColor='rgba(255,184,77,0.3)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'">
+               onmouseover="(this as HTMLElement).style.borderColor ='rgba(255,184,77,0.3)'" onmouseout="(this as HTMLElement).style.borderColor ='rgba(255,255,255,0.08)'">
             <div style="font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px;">Premium Mensal</div>
             <div style="font-size: 40px; font-weight: 900; color: #FFB84D; margin-bottom: 4px;">
               ${typeof Pricing !== "undefined" ? Pricing.format(Pricing.plans.premium.price) : "R$ 8,99"}
@@ -492,7 +492,7 @@ const ShopPage: Record<string, any> = {
               width: 100%; padding: 14px; border: 2px solid rgba(255,184,77,0.3); border-radius: 14px;
               background: transparent; color: #FFB84D; font-size: 15px; font-weight: 800; cursor: pointer;
               transition: all 0.3s;
-            " onmouseover="this.style.background='rgba(255,184,77,0.1)'" onmouseout="this.style.background='transparent'">
+            " onmouseover="(this as HTMLElement).style.background ='rgba(255,184,77,0.1)'" onmouseout="(this as HTMLElement).style.background ='transparent'">
               Assinar Mensal
             </button>
           </div>
@@ -609,8 +609,8 @@ const ShopPage: Record<string, any> = {
             return `
               <label onclick="
                 ShopPage._selectedPayment = '${m.id}';
-                document.querySelectorAll('[id^=pay-method-]').forEach(function(el) { el.style.borderColor = 'rgba(255,255,255,0.08)'; el.style.background = 'transparent'; });
-                this.style.borderColor = '${m.color}'; this.style.background = '${m.color}10';
+                document.querySelectorAll('[id^=pay-method-]').forEach(function(el) { (el as HTMLElement).style.borderColor = 'rgba(255,255,255,0.08)'; (el as HTMLElement).style.background = 'transparent'; });
+                (this as HTMLElement).style.borderColor = '${m.color}'; (this as HTMLElement).style.background = '${m.color}10';
               " id="pay-method-${m.id}" style="
                 display: flex; align-items: center; gap: 14px; padding: 16px;
                 border: 2px solid ${i === 0 ? m.color : "rgba(255,255,255,0.08)"};
@@ -800,8 +800,8 @@ const ShopPage: Record<string, any> = {
             return `
               <label onclick="
                 ShopPage._selectedPayment = '${m.id}';
-                document.querySelectorAll('[id^=vip-pay-]').forEach(function(el) { el.style.borderColor = 'rgba(255,255,255,0.08)'; el.style.background = 'transparent'; });
-                this.style.borderColor = '${m.color}'; this.style.background = '${m.color}10';
+                document.querySelectorAll('[id^=vip-pay-]').forEach(function(el) { (el as HTMLElement).style.borderColor = 'rgba(255,255,255,0.08)'; (el as HTMLElement).style.background = 'transparent'; });
+                (this as HTMLElement).style.borderColor = '${m.color}'; (this as HTMLElement).style.background = '${m.color}10';
               " id="vip-pay-${m.id}" style="
                 display: flex; align-items: center; gap: 14px; padding: 16px;
                 border: 2px solid ${i === 0 ? m.color : "rgba(255,255,255,0.08)"};
@@ -1011,7 +1011,7 @@ const ShopPage: Record<string, any> = {
           }
         });
       } else {
-        update.id = self.uid();
+        (update as any).id = self.uid();
         _sb.from("user_equipped").insert(update).then(function(resp) {
           if (resp.error) {
             console.error("[SHOP] Erro equipar:", resp.error);

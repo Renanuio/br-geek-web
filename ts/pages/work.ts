@@ -10,7 +10,7 @@
 // ═══════════════════════════════════════════
 
 // @ts-check
-const WorkDetailPage: Record<string, any> = {
+const WorkDetailPage2: Record<string, any> = {
 
   work: null,
   chapters: [],
@@ -65,15 +65,15 @@ const WorkDetailPage: Record<string, any> = {
         <!-- AÇÕES -->
         <div style="display: flex; gap: 10px; padding: 0 20px; margin-bottom: 30px; flex-wrap: wrap;">
           <!-- Ler agora -->
-          <button id="work-read-btn" onclick="WorkDetailPage.readFirst()" style="
+          <button id="work-read-btn" onclick="WorkDetailPage2.readFirst()" style="
             padding: 14px 28px; border-radius: 14px; border: none;
             background: linear-gradient(135deg, #FF5C4D, #E04030);
             color: #fff; font-size: 15px; font-weight: 800;
             cursor: pointer; display: flex; align-items: center; gap: 8px;
             box-shadow: 0 8px 25px rgba(255,92,77,0.3);
             transition: transform 0.2s;
-          " onmouseover="this.style.transform='translateY(-2px)'"
-             onmouseout="this.style.transform='translateY(0)'">
+          " onmouseover="(this as HTMLElement).style.transform ='translateY(-2px)'"
+             onmouseout="(this as HTMLElement).style.transform ='translateY(0)'">
             <i class="ph ph-play" style="font-size: 20px;"></i>
             Ler Agora
           </button>
@@ -86,21 +86,21 @@ const WorkDetailPage: Record<string, any> = {
             color: #FF5C4D; font-size: 14px; font-weight: 700;
             cursor: pointer; display: flex; align-items: center; gap: 8px;
             text-decoration: none; transition: all 0.2s;
-          " onmouseover="this.style.background='rgba(255,92,77,0.12)'"
-             onmouseout="this.style.background='rgba(255,92,77,0.06)'">
+          " onmouseover="(this as HTMLElement).style.background ='rgba(255,92,77,0.12)'"
+             onmouseout="(this as HTMLElement).style.background ='rgba(255,92,77,0.06)'">
             <i class="ph ph-plus-circle" style="font-size: 18px;"></i>
             Gerenciar Capítulos
           </a>
 
           <!-- Favoritar -->
-          <button onclick="WorkDetailPage.toggleFavorite()" style="
+          <button onclick="WorkDetailPage2.toggleFavorite()" style="
             padding: 14px 20px; border-radius: 14px;
             border: 1.5px solid rgba(255,255,255,0.08);
             background: rgba(255,255,255,0.03);
             color: rgba(255,255,255,0.5); font-size: 14px; font-weight: 700;
             cursor: pointer; display: flex; align-items: center; gap: 8px;
             transition: all 0.2s;
-          " onmouseover="this.style.borderColor='rgba(255,255,255,0.15)'">
+          " onmouseover="(this as HTMLElement).style.borderColor ='rgba(255,255,255,0.15)'">
             <i class="ph ph-heart" style="font-size: 18px;"></i>
             Favoritar
           </button>
@@ -170,7 +170,7 @@ const WorkDetailPage: Record<string, any> = {
         var bannerImg = document.getElementById("work-banner-img");
         if (bannerImg && w.banner) {
           bannerImg.src = w.banner;
-          bannerImg.style.display = "block";
+          (bannerImg as HTMLElement).style.display = "block";
         }
 
         // Capa
@@ -224,7 +224,7 @@ const WorkDetailPage: Record<string, any> = {
         if (w.genre) {
           var genresWrap = document.getElementById("work-genres-wrap");
           var genresEl = document.getElementById("work-genres");
-          if (genresWrap) genresWrap.style.display = "block";
+          if (genresWrap) (genresWrap as HTMLElement).style.display = "block";
           if (genresEl) {
             genresEl.innerHTML = w.genre.split(",").map(function(g) {
               g = g.trim();
@@ -252,7 +252,7 @@ const WorkDetailPage: Record<string, any> = {
         var isAdmin = userData.is_admin || userData.role === "admin";
 
         if (manageBtn && !isOwner && !isAdmin) {
-          manageBtn.style.display = "none";
+          (manageBtn as HTMLElement).style.display = "none";
         }
       });
   },
@@ -309,8 +309,8 @@ const WorkDetailPage: Record<string, any> = {
           margin-bottom: 8px; text-decoration: none;
           transition: all 0.3s;
           cursor: pointer;
-        " onmouseover="this.style.borderColor='rgba(255,92,77,0.2)'; this.style.background='rgba(255,92,77,0.03)'; this.style.transform='translateX(4px)'"
-           onmouseout="this.style.borderColor='rgba(255,255,255,0.05)'; this.style.background='rgba(255,255,255,0.02)'; this.style.transform='translateX(0)'">
+        " onmouseover="(this as HTMLElement).style.borderColor ='rgba(255,92,77,0.2)'; (this as HTMLElement).style.background ='rgba(255,92,77,0.03)'; (this as HTMLElement).style.transform ='translateX(4px)'"
+           onmouseout="(this as HTMLElement).style.borderColor ='rgba(255,255,255,0.05)'; (this as HTMLElement).style.background ='rgba(255,255,255,0.02)'; (this as HTMLElement).style.transform ='translateX(0)'">
 
           <!-- Número -->
           <div style="

@@ -2,7 +2,7 @@
 //  BR-GEEK — communities (TypeScript)
 //  Convertido automaticamente de communities.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════
 //  BR-GEEK — COMMUNITIES MODULE v2
@@ -142,8 +142,8 @@ const Communities: Record<string, any> = {
     document.querySelectorAll(".cat-btn").forEach(function(btn, i) {
       var labels = ["Todos", "Mangá", "HQ", "Webtoon", "Anime", "Gaming", "Arte", "Discussão", "Fanfic"];
       var active = labels[i] === cat;
-      btn.style.background = active ? "rgba(255,255,255,0.1)" : "transparent";
-      btn.style.color = active ? "#fff" : "rgba(255,255,255,0.4)";
+      (btn as HTMLElement).style.background = active ? "rgba(255,255,255,0.1)" : "transparent";
+      (btn as HTMLElement).style.color = active ? "#fff" : "rgba(255,255,255,0.4)";
     });
     this._activeCategory = cat;
     this.loadCommunities();
@@ -245,8 +245,8 @@ const Communities: Record<string, any> = {
       <div onclick="Communities.renderDetail('${c.id}')" style="
         background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
         border-radius: 18px; overflow: hidden; cursor: pointer; transition: all 0.3s ease;
-      " onmouseover="this.style.borderColor='rgba(255,92,77,0.3)'; this.style.transform='translateY(-2px)'"
-         onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'; this.style.transform='translateY(0)'">
+      " onmouseover="(this as HTMLElement).style.borderColor ='rgba(255,92,77,0.3)'; (this as HTMLElement).style.transform ='translateY(-2px)'"
+         onmouseout="(this as HTMLElement).style.borderColor ='rgba(255,255,255,0.08)'; (this as HTMLElement).style.transform ='translateY(0)'">
         <div style="height: 120px; background: ${c.cover ? "url(" + c.cover + ") center/cover" : "linear-gradient(135deg, rgba(255,92,77,0.2), rgba(255,184,77,0.1))"}; position: relative;">
           <div style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 8px; display: flex; align-items: center; gap: 4px;">
             <i class="ph ph-${isPrivate ? "lock" : "globe"}" style="font-size: 12px; color: ${isPrivate ? "#FFB84D" : "#2ECC71"};"></i>
@@ -445,8 +445,8 @@ const Communities: Record<string, any> = {
           <input id="community-name" placeholder="Ex: Clube do Mangá Brasileiro"
             maxlength="50"
             style="width: 100%; padding: 15px 18px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; color: #fff; font-size: 15px; font-weight: 600; outline: none; transition: border-color 0.2s;"
-            onfocus="this.style.borderColor='rgba(255,92,77,0.3)'"
-            onblur="this.style.borderColor='rgba(255,255,255,0.08)'">
+            onfocus="(this as HTMLElement).style.borderColor ='rgba(255,92,77,0.3)'"
+            onblur="(this as HTMLElement).style.borderColor ='rgba(255,255,255,0.08)'">
         </div>
 
         <!-- ═══════════════════════════════════ -->
@@ -459,8 +459,8 @@ const Communities: Record<string, any> = {
           <textarea id="community-desc" placeholder="Sobre o que é a comunidade? Quem pode participar?" rows="4"
             maxlength="500"
             style="width: 100%; padding: 15px 18px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; color: #fff; font-size: 14px; outline: none; resize: vertical; line-height: 1.6; transition: border-color 0.2s;"
-            onfocus="this.style.borderColor='rgba(255,92,77,0.3)'"
-            onblur="this.style.borderColor='rgba(255,255,255,0.08)'"></textarea>
+            onfocus="(this as HTMLElement).style.borderColor ='rgba(255,92,77,0.3)'"
+            onblur="(this as HTMLElement).style.borderColor ='rgba(255,255,255,0.08)'"></textarea>
         </div>
 
         <!-- ═══════════════════════════════════ -->
@@ -548,11 +548,11 @@ const Communities: Record<string, any> = {
 
       if (preview) {
         preview.src = result.dataUrl;
-        preview.style.display = "block";
+        (preview as HTMLElement).style.display = "block";
       }
-      if (placeholder) placeholder.style.display = "none";
-      if (removeBtn) removeBtn.style.display = "flex";
-      if (hidden) hidden.value = result.dataUrl;
+      if (placeholder) (placeholder as HTMLElement).style.display = "none";
+      if (removeBtn) (removeBtn as HTMLElement).style.display = "flex";
+      if (hidden) (hidden as HTMLInputElement).value = result.dataUrl;
 
       Communities._coverData = result.dataUrl;
       App.toast("success", "Capa selecionada!", result.name);
@@ -568,11 +568,11 @@ const Communities: Record<string, any> = {
 
       if (preview) {
         preview.src = result.dataUrl;
-        preview.style.display = "block";
+        (preview as HTMLElement).style.display = "block";
       }
-      if (placeholder) placeholder.style.display = "none";
-      if (removeBtn) removeBtn.style.display = "flex";
-      if (hidden) hidden.value = result.dataUrl;
+      if (placeholder) (placeholder as HTMLElement).style.display = "none";
+      if (removeBtn) (removeBtn as HTMLElement).style.display = "flex";
+      if (hidden) (hidden as HTMLInputElement).value = result.dataUrl;
 
       Communities._coverData = result.dataUrl;
       App.toast("success", "Foto capturada!", result.name);
@@ -585,10 +585,10 @@ const Communities: Record<string, any> = {
     var removeBtn = document.getElementById("community-cover-remove");
     var hidden = document.getElementById("community-cover-data");
 
-    if (preview) { preview.src = ""; preview.style.display = "none"; }
-    if (placeholder) placeholder.style.display = "flex";
-    if (removeBtn) removeBtn.style.display = "none";
-    if (hidden) hidden.value = "";
+    if (preview) { preview.src = ""; (preview as HTMLElement).style.display = "none"; }
+    if (placeholder) (placeholder as HTMLElement).style.display = "flex";
+    if (removeBtn) (removeBtn as HTMLElement).style.display = "none";
+    if (hidden) (hidden as HTMLInputElement).value = "";
 
     Communities._coverData = "";
   },
@@ -613,12 +613,12 @@ const Communities: Record<string, any> = {
       var removeBtn = document.getElementById("community-cover-remove");
       var hidden = document.getElementById("community-cover-data");
 
-      if (preview) { preview.src = ev.target.result; preview.style.display = "block"; }
-      if (placeholder) placeholder.style.display = "none";
-      if (removeBtn) removeBtn.style.display = "flex";
-      if (hidden) hidden.value = ev.target.result;
+      if (preview) { preview.src = (ev.target as FileReader).result; (preview as HTMLElement).style.display = "block"; }
+      if (placeholder) (placeholder as HTMLElement).style.display = "none";
+      if (removeBtn) (removeBtn as HTMLElement).style.display = "flex";
+      if (hidden) (hidden as HTMLInputElement).value = (ev.target as FileReader).result;
 
-      Communities._coverData = ev.target.result;
+      Communities._coverData = (ev.target as FileReader).result;
       App.toast("success", "Capa adicionada!", file.name);
     };
     reader.readAsDataURL(file);
@@ -637,11 +637,11 @@ const Communities: Record<string, any> = {
 
       if (preview) {
         preview.src = result.dataUrl;
-        preview.style.display = "block";
+        (preview as HTMLElement).style.display = "block";
       }
-      if (placeholder) placeholder.style.display = "none";
-      if (removeBtn) removeBtn.style.display = "flex";
-      if (hidden) hidden.value = result.dataUrl;
+      if (placeholder) (placeholder as HTMLElement).style.display = "none";
+      if (removeBtn) (removeBtn as HTMLElement).style.display = "flex";
+      if (hidden) (hidden as HTMLInputElement).value = result.dataUrl;
 
       Communities._iconData = result.dataUrl;
       App.toast("success", "Ícone selecionado!", result.name);
@@ -657,11 +657,11 @@ const Communities: Record<string, any> = {
 
       if (preview) {
         preview.src = result.dataUrl;
-        preview.style.display = "block";
+        (preview as HTMLElement).style.display = "block";
       }
-      if (placeholder) placeholder.style.display = "none";
-      if (removeBtn) removeBtn.style.display = "flex";
-      if (hidden) hidden.value = result.dataUrl;
+      if (placeholder) (placeholder as HTMLElement).style.display = "none";
+      if (removeBtn) (removeBtn as HTMLElement).style.display = "flex";
+      if (hidden) (hidden as HTMLInputElement).value = result.dataUrl;
 
       Communities._iconData = result.dataUrl;
       App.toast("success", "Foto capturada!", result.name);
@@ -674,10 +674,10 @@ const Communities: Record<string, any> = {
     var removeBtn = document.getElementById("community-icon-remove");
     var hidden = document.getElementById("community-icon-data");
 
-    if (preview) { preview.src = ""; preview.style.display = "none"; }
-    if (placeholder) placeholder.style.display = "flex";
-    if (removeBtn) removeBtn.style.display = "none";
-    if (hidden) hidden.value = "";
+    if (preview) { preview.src = ""; (preview as HTMLElement).style.display = "none"; }
+    if (placeholder) (placeholder as HTMLElement).style.display = "flex";
+    if (removeBtn) (removeBtn as HTMLElement).style.display = "none";
+    if (hidden) (hidden as HTMLInputElement).value = "";
 
     Communities._iconData = "";
   },
@@ -702,12 +702,12 @@ const Communities: Record<string, any> = {
       var removeBtn = document.getElementById("community-icon-remove");
       var hidden = document.getElementById("community-icon-data");
 
-      if (preview) { preview.src = ev.target.result; preview.style.display = "block"; }
-      if (placeholder) placeholder.style.display = "none";
-      if (removeBtn) removeBtn.style.display = "flex";
-      if (hidden) hidden.value = ev.target.result;
+      if (preview) { preview.src = (ev.target as FileReader).result; (preview as HTMLElement).style.display = "block"; }
+      if (placeholder) (placeholder as HTMLElement).style.display = "none";
+      if (removeBtn) (removeBtn as HTMLElement).style.display = "flex";
+      if (hidden) (hidden as HTMLInputElement).value = (ev.target as FileReader).result;
 
-      Communities._iconData = ev.target.result;
+      Communities._iconData = (ev.target as FileReader).result;
       App.toast("success", "Ícone adicionado!", file.name);
     };
     reader.readAsDataURL(file);
@@ -730,14 +730,14 @@ const Communities: Record<string, any> = {
       var isActive = c === cat;
       var color = colors[c] || "#FF5C4D";
 
-      opt.style.borderColor = isActive ? color + "40" : "rgba(255,255,255,0.06)";
-      opt.style.background = isActive ? color + "08" : "transparent";
+      (opt as HTMLElement).style.borderColor = isActive ? color + "40" : "rgba(255,255,255,0.06)";
+      (opt as HTMLElement).style.background = isActive ? color + "08" : "transparent";
 
       var icon = opt.querySelector("i");
-      if (icon) icon.style.color = isActive ? color : "rgba(255,255,255,0.25)";
+      if (icon) (icon as HTMLElement).style.color = isActive ? color : "rgba(255,255,255,0.25)";
 
       var label = opt.querySelector("div");
-      if (label) label.style.color = isActive ? color : "rgba(255,255,255,0.35)";
+      if (label) (label as HTMLElement).style.color = isActive ? color : "rgba(255,255,255,0.35)";
     });
   },
 
@@ -752,15 +752,15 @@ const Communities: Record<string, any> = {
     var privEl = document.getElementById("cf-privacy-private");
 
     if (val === "public") {
-      pubEl.style.borderColor = "rgba(46,204,113,0.3)";
-      pubEl.style.background = "rgba(46,204,113,0.06)";
-      privEl.style.borderColor = "rgba(255,255,255,0.06)";
-      privEl.style.background = "transparent";
+      (pubEl as HTMLElement).style.borderColor = "rgba(46,204,113,0.3)";
+      (pubEl as HTMLElement).style.background = "rgba(46,204,113,0.06)";
+      (privEl as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
+      (privEl as HTMLElement).style.background = "transparent";
     } else {
-      privEl.style.borderColor = "rgba(255,184,77,0.3)";
-      privEl.style.background = "rgba(255,184,77,0.06)";
-      pubEl.style.borderColor = "rgba(255,255,255,0.06)";
-      pubEl.style.background = "transparent";
+      (privEl as HTMLElement).style.borderColor = "rgba(255,184,77,0.3)";
+      (privEl as HTMLElement).style.background = "rgba(255,184,77,0.06)";
+      (pubEl as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
+      (pubEl as HTMLElement).style.background = "transparent";
     }
   },
 
@@ -858,17 +858,17 @@ const Communities: Record<string, any> = {
     var privateInfo = document.getElementById("cc-private-info");
 
     if (isPublic) {
-      if (publicCard) { publicCard.style.borderColor = "#2ECC71"; publicCard.style.background = "rgba(46,204,113,0.08)"; }
-      if (privateCard) { privateCard.style.borderColor = "rgba(255,255,255,0.08)"; privateCard.style.background = "transparent"; }
-      if (publicCheck) publicCheck.style.visibility = "visible";
-      if (privateCheck) privateCheck.style.visibility = "hidden";
-      if (privateInfo) privateInfo.style.display = "none";
+      if (publicCard) { (publicCard as HTMLElement).style.borderColor = "#2ECC71"; (publicCard as HTMLElement).style.background = "rgba(46,204,113,0.08)"; }
+      if (privateCard) { (privateCard as HTMLElement).style.borderColor = "rgba(255,255,255,0.08)"; (privateCard as HTMLElement).style.background = "transparent"; }
+      if (publicCheck) (publicCheck as HTMLElement).style.visibility = "visible";
+      if (privateCheck) (privateCheck as HTMLElement).style.visibility = "hidden";
+      if (privateInfo) (privateInfo as HTMLElement).style.display = "none";
     } else {
-      if (privateCard) { privateCard.style.borderColor = "#FFB84D"; privateCard.style.background = "rgba(255,184,77,0.08)"; }
-      if (publicCard) { publicCard.style.borderColor = "rgba(255,255,255,0.08)"; publicCard.style.background = "transparent"; }
-      if (privateCheck) privateCheck.style.visibility = "visible";
-      if (publicCheck) publicCheck.style.visibility = "hidden";
-      if (privateInfo) privateInfo.style.display = "block";
+      if (privateCard) { (privateCard as HTMLElement).style.borderColor = "#FFB84D"; (privateCard as HTMLElement).style.background = "rgba(255,184,77,0.08)"; }
+      if (publicCard) { (publicCard as HTMLElement).style.borderColor = "rgba(255,255,255,0.08)"; (publicCard as HTMLElement).style.background = "transparent"; }
+      if (privateCheck) (privateCheck as HTMLElement).style.visibility = "visible";
+      if (publicCheck) (publicCheck as HTMLElement).style.visibility = "hidden";
+      if (privateInfo) (privateInfo as HTMLElement).style.display = "block";
     }
   },
 
@@ -1457,7 +1457,7 @@ const Communities: Record<string, any> = {
       self.pendingImages = [];
       self.pendingVideo = "";
       var input = document.getElementById("cp-content");
-      if (input) input.value = "";
+      if (input) (input as HTMLInputElement).value = "";
 
       App.toast("success", "Publicado!", "Seu post está no ar");
       self.loadPosts(communityId);
@@ -1657,8 +1657,8 @@ const Communities: Record<string, any> = {
     var btn = document.getElementById("like-btn-" + postId);
     var count = document.getElementById("like-count-" + postId);
     if (btn) {
-      btn.style.background = liked ? "rgba(255,92,77,0.15)" : "rgba(255,255,255,0.05)";
-      btn.style.color = liked ? "#FF5C4D" : "rgba(255,255,255,0.4)";
+      (btn as HTMLElement).style.background = liked ? "rgba(255,92,77,0.15)" : "rgba(255,255,255,0.05)";
+      (btn as HTMLElement).style.color = liked ? "#FF5C4D" : "rgba(255,255,255,0.4)";
       btn.innerHTML = `
         <i class="ph ph-heart${liked ? "-fill" : ""}" style="font-size: 18px;"></i>
         <span id="like-count-${postId}">${parseInt((count || {}).textContent || "0") + (liked ? 1 : -1)}</span>
@@ -1673,11 +1673,11 @@ const Communities: Record<string, any> = {
   toggleComments: function(postId) {
     var section = document.getElementById("comments-" + postId);
     if (!section) return;
-    if (section.style.display === "none") {
-      section.style.display = "block";
+    if ((section as HTMLElement).style.display === "none") {
+      (section as HTMLElement).style.display = "block";
       this.loadComments(postId);
     } else {
-      section.style.display = "none";
+      (section as HTMLElement).style.display = "none";
     }
   },
 
@@ -1749,7 +1749,7 @@ const Communities: Record<string, any> = {
         App.toast("error", "Erro", result.error.message);
         return;
       }
-      input.value = "";
+      (input as HTMLInputElement).value = "";
       var count = document.getElementById("comment-count-" + postId);
       if (count) count.textContent = parseInt(count.textContent || "0") + 1;
       self.loadComments(postId);
@@ -2102,7 +2102,7 @@ const Communities: Record<string, any> = {
         if (badge) {
           var count = result.count || 0;
           badge.textContent = count;
-          badge.style.display = count > 0 ? "inline-block" : "none";
+          (badge as HTMLElement).style.display = count > 0 ? "inline-block" : "none";
         }
       });
   },

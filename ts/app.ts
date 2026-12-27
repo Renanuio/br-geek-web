@@ -2,7 +2,7 @@
 //  BR-GEEK — app (TypeScript)
 //  Convertido automaticamente de app.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════
 //  BR-GEEK — APP (limpo e funcionando)
@@ -127,13 +127,13 @@ const App: Record<string, any> = {
   renderInMain(html) {
     var container = document.getElementById("page-container");
     if (!container) container = document.getElementById("main-content") || document.body;
-    container.style.opacity = "0";
-    container.style.transform = "translateY(20px)";
+    (container as HTMLElement).style.opacity = "0";
+    (container as HTMLElement).style.transform = "translateY(20px)";
 
     setTimeout(function() {
       container.innerHTML = html;
-      container.style.opacity = "1";
-      container.style.transform = "translateY(0)";
+      (container as HTMLElement).style.opacity = "1";
+      (container as HTMLElement).style.transform = "translateY(0)";
       window.scrollTo({ top: 0, behavior: "smooth" });
     }, 150);
   },
@@ -310,14 +310,14 @@ const App: Record<string, any> = {
       var el = document.createElement("div");
       el.className = "brgeek-particle";
       el.textContent = pc.p[i % pc.p.length];
-      el.style.color = pc.c[i % pc.c.length];
-      el.style.left = (Math.random() * 100) + "%";
-      el.style.fontSize = (12 + Math.random() * 22) + "px";
+      (el as HTMLElement).style.color = pc.c[i % pc.c.length];
+      (el as HTMLElement).style.left = (Math.random() * 100) + "%";
+      (el as HTMLElement).style.fontSize = (12 + Math.random() * 22) + "px";
       el.style.setProperty("--po", (0.15 + Math.random() * 0.25));
 
       var anim = anims[Math.floor(Math.random() * anims.length)];
       var dur = pc.spd * (0.6 + Math.random() * 0.8);
-      el.style.animation = anim + " " + dur + "s linear " + (Math.random() * dur * 0.8) + "s infinite";
+      (el as HTMLElement).style.animation = anim + " " + dur + "s linear " + (Math.random() * dur * 0.8) + "s infinite";
 
       el.style.setProperty("--pr", (Math.random() * 720 - 360) + "deg");
       el.style.setProperty("--pdx", (Math.random() * 400 - 200) + "px");
@@ -325,7 +325,7 @@ const App: Record<string, any> = {
       el.style.setProperty("--py", (Math.random() * 80 + 10) + "vh");
 
       if (Math.random() > 0.7) {
-        el.style.filter = "blur(" + (1 + Math.random() * 2) + "px)";
+        (el as HTMLElement).style.filter = "blur(" + (1 + Math.random() * 2) + "px)";
       }
 
       container.appendChild(el);
@@ -435,8 +435,8 @@ const App: Record<string, any> = {
         return;
       }
 
-      container.style.opacity = "0";
-      container.style.transform = "translateY(20px)";
+      (container as HTMLElement).style.opacity = "0";
+      (container as HTMLElement).style.transform = "translateY(20px)";
 
       // ═══ RENDER ═══
       setTimeout(function() {
@@ -466,8 +466,8 @@ const App: Record<string, any> = {
 
             if (!pageHandler) {
               container.innerHTML = '<div style="text-align:center;padding:60px;"><h2>Pagina nao encontrada</h2></div>';
-              container.style.opacity = "1";
-              container.style.transform = "translateY(0)";
+              (container as HTMLElement).style.opacity = "1";
+              (container as HTMLElement).style.transform = "translateY(0)";
               return;
             }
 
@@ -481,15 +481,15 @@ const App: Record<string, any> = {
             if (pageHandler.init) pageHandler.init(param || "");
           }
 
-          container.style.opacity = "1";
-          container.style.transform = "translateY(0)";
+          (container as HTMLElement).style.opacity = "1";
+          (container as HTMLElement).style.transform = "translateY(0)";
           window.scrollTo({ top: 0, behavior: "smooth" });
 
         } catch (renderErr) {
           console.error("[BR-GEEK] Erro ao renderizar:", renderErr);
           container.innerHTML = '<div style="text-align:center;padding:60px;"><h2>Erro</h2><p>' + renderErr.message + '</p><a href="#/home">Voltar</a></div>';
-          container.style.opacity = "1";
-          container.style.transform = "translateY(0)";
+          (container as HTMLElement).style.opacity = "1";
+          (container as HTMLElement).style.transform = "translateY(0)";
         }
       }, 150);
 
@@ -514,12 +514,12 @@ const App: Record<string, any> = {
     var topbar = document.querySelector(".topbar");
     var bottomNav = document.getElementById("bottom-nav");
 
-    if (sidebar) sidebar.style.display = isPublic ? "none" : "flex";
-    if (topbar) topbar.style.display = isPublic ? "none" : "flex";
-    if (bottomNav) bottomNav.style.display = isPublic ? "none" : "";
+    if (sidebar) (sidebar as HTMLElement).style.display = isPublic ? "none" : "flex";
+    if (topbar) (topbar as HTMLElement).style.display = isPublic ? "none" : "flex";
+    if (bottomNav) (bottomNav as HTMLElement).style.display = isPublic ? "none" : "";
 
     var mainContent = document.getElementById("main-content");
-    if (mainContent) mainContent.style.marginLeft = isPublic ? "0" : "";
+    if (mainContent) (mainContent as HTMLElement).style.marginLeft = isPublic ? "0" : "";
 
     var navItems = document.querySelectorAll(".nav-item, .bottom-nav-item");
     for (var i = 0; i < navItems.length; i++) {
@@ -541,7 +541,7 @@ const App: Record<string, any> = {
     var container = document.getElementById("page-container");
     if (container) {
       container.innerHTML = '<div style="text-align:center;padding:60px;"><div style="font-size:48px;">🔧</div><h2 style="margin:16px 0 8px;">Modo fallback</h2><p style="color:#888;margin-bottom:20px;">Alguns scripts nao carregaram.</p><a href="#/home" class="btn btn-primary">Tentar novamente</a></div>';
-      container.style.opacity = "1";
+      (container as HTMLElement).style.opacity = "1";
     }
     var ls = document.getElementById("loading-screen");
     if (ls) ls.classList.add("hidden");
@@ -578,12 +578,12 @@ const App: Record<string, any> = {
             if (typeof Security !== "undefined") {
               if (Security.isSQLInjection(q)) {
                 App.toast("error", "Busca bloqueada", "Caracteres nao permitidos");
-                searchInput.value = "";
+                (searchInput as HTMLInputElement).value = "";
                 return;
               }
               if (/<[^>]*>/.test(q)) {
                 App.toast("error", "Busca bloqueada", "HTML nao permitido");
-                searchInput.value = "";
+                (searchInput as HTMLInputElement).value = "";
                 return;
               }
               var result = Security.validateSearch(q);
@@ -605,9 +605,9 @@ const App: Record<string, any> = {
 
         searchInput.addEventListener("input", function() {
           if (searchInput.value.length > 100) {
-            searchInput.value = searchInput.value.substring(0, 100);
+            (searchInput as HTMLInputElement).value = searchInput.value.substring(0, 100);
           }
-          searchInput.value = searchInput.value.replace(/[<>]/g, "");
+          (searchInput as HTMLInputElement).value = searchInput.value.replace(/[<>]/g, "");
         });
       }
 
@@ -666,8 +666,8 @@ const App: Record<string, any> = {
       container.appendChild(toast);
 
       setTimeout(function() {
-        toast.style.opacity = "0";
-        toast.style.transform = "translateX(100px)";
+        (toast as HTMLElement).style.opacity = "0";
+        (toast as HTMLElement).style.transform = "translateX(100px)";
         setTimeout(function() { toast.remove(); }, 300);
       }, 4000);
     } catch (e) {
@@ -682,11 +682,11 @@ const App: Record<string, any> = {
     img.onerror = function() {
       this.src = "https://api.dicebear.com/9.x/adventurer/svg?seed=geek";
     };
-    img.style.width = "36px";
-    img.style.height = "36px";
-    img.style.borderRadius = "50%";
-    img.style.objectFit = "cover";
-    img.style.border = "2px solid rgba(255,92,77,0.4)";
+    (img as HTMLElement).style.width = "36px";
+    (img as HTMLElement).style.height = "36px";
+    (img as HTMLElement).style.borderRadius = "50%";
+    (img as HTMLElement).style.objectFit = "cover";
+    (img as HTMLElement).style.border = "2px solid rgba(255,92,77,0.4)";
   },
 
   // ═══════════════════════════════════════

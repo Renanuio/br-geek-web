@@ -2,7 +2,7 @@
 //  BR-GEEK — admin (TypeScript)
 //  Convertido automaticamente de admin.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════
 //  BR-GEEK — ADMIN DASHBOARD
@@ -153,8 +153,8 @@ const AdminDashboard: Record<string, any> = {
                 font-size: 14px; font-weight: ${active ? "700" : "500"};
                 border-left: 3px solid ${active ? s.color : "transparent"};
                 transition: all 0.2s;
-              " onmouseover="this.style.background='rgba(255,255,255,0.04)'"
-                 onmouseout="this.style.background='${active ? s.color + "18" : "transparent"}'">
+              " onmouseover="(this as HTMLElement).style.background ='rgba(255,255,255,0.04)'"
+                 onmouseout="(this as HTMLElement).style.background ='${active ? s.color + "18" : "transparent"}'">
                 <i class="ph ph-${s.icon}" style="font-size: 20px;"></i>
                 ${s.label}
               </a>
@@ -171,8 +171,8 @@ const AdminDashboard: Record<string, any> = {
             display: flex; align-items: center; gap: 12px; padding: 12px 14px;
             border-radius: 12px; margin-bottom: 4px; text-decoration: none;
             color: rgba(255,255,255,0.45); font-size: 14px; font-weight: 500; transition: all 0.2s;
-          " onmouseover="this.style.background='rgba(255,255,255,0.04)'"
-             onmouseout="this.style.background='transparent'">
+          " onmouseover="(this as HTMLElement).style.background ='rgba(255,255,255,0.04)'"
+             onmouseout="(this as HTMLElement).style.background ='transparent'">
             <i class="ph ph-storefront" style="font-size: 20px;"></i>
             Ver Loja
           </a>
@@ -181,8 +181,8 @@ const AdminDashboard: Record<string, any> = {
             display: flex; align-items: center; gap: 12px; padding: 12px 14px;
             border-radius: 12px; text-decoration: none;
             color: rgba(255,255,255,0.45); font-size: 14px; font-weight: 500; transition: all 0.2s;
-          " onmouseover="this.style.background='rgba(255,255,255,0.04)'"
-             onmouseout="this.style.background='transparent'">
+          " onmouseover="(this as HTMLElement).style.background ='rgba(255,255,255,0.04)'"
+             onmouseout="(this as HTMLElement).style.background ='transparent'">
             <i class="ph ph-house" style="font-size: 20px;"></i>
             Site Principal
           </a>
@@ -273,19 +273,19 @@ const AdminDashboard: Record<string, any> = {
     var main = document.getElementById("admin-main");
     var toggle = document.getElementById("sidebar-toggle");
     if (window.innerWidth < 1024) {
-      if (sidebar) sidebar.style.transform = "translateX(-100%)";
-      if (main) main.style.marginLeft = "0";
-      if (toggle) toggle.style.display = "flex";
+      if (sidebar) (sidebar as HTMLElement).style.transform = "translateX(-100%)";
+      if (main) (main as HTMLElement).style.marginLeft = "0";
+      if (toggle) (toggle as HTMLElement).style.display = "flex";
     }
   },
 
   toggleMobileSidebar: function() {
     var sidebar = document.getElementById("admin-sidebar");
     if (!sidebar) return;
-    if (sidebar.style.transform === "translateX(0px)" || sidebar.style.transform === "translateX(0%)") {
-      sidebar.style.transform = "translateX(-100%)";
+    if ((sidebar as HTMLElement).style.transform === "translateX(0px)" || (sidebar as HTMLElement).style.transform === "translateX(0%)") {
+      (sidebar as HTMLElement).style.transform = "translateX(-100%)";
     } else {
-      sidebar.style.transform = "translateX(0)";
+      (sidebar as HTMLElement).style.transform = "translateX(0)";
     }
   },
 
@@ -304,7 +304,7 @@ const AdminDashboard: Record<string, any> = {
 
     // Close mobile sidebar
     var sidebar = document.getElementById("admin-sidebar");
-    if (window.innerWidth < 1024 && sidebar) sidebar.style.transform = "translateX(-100%)";
+    if (window.innerWidth < 1024 && sidebar) (sidebar as HTMLElement).style.transform = "translateX(-100%)";
 
     this.loadSection(section);
   },
@@ -665,8 +665,8 @@ const AdminDashboard: Record<string, any> = {
     container.innerHTML = users.map(function(u) {
       return `
         <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 120px; padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.03); align-items: center; transition: background 0.2s;"
-             onmouseover="this.style.background='rgba(255,255,255,0.02)'"
-             onmouseout="this.style.background='transparent'">
+             onmouseover="(this as HTMLElement).style.background ='rgba(255,255,255,0.02)'"
+             onmouseout="(this as HTMLElement).style.background ='transparent'">
 
           <div style="display: flex; align-items: center; gap: 10px;">
             <div style="width: 36px; height: 36px; border-radius: 10px; overflow: hidden;">
@@ -728,8 +728,8 @@ const AdminDashboard: Record<string, any> = {
   filterUsers: function(filter) {
     document.querySelectorAll(".admin-user-filter").forEach(function(btn) {
       var active = btn.getAttribute("data-filter") === filter;
-      btn.style.background = active ? "rgba(255,92,77,0.15)" : "transparent";
-      btn.style.color = active ? "#FF5C4D" : "rgba(255,255,255,0.4)";
+      (btn as HTMLElement).style.background = active ? "rgba(255,92,77,0.15)" : "transparent";
+      (btn as HTMLElement).style.color = active ? "#FF5C4D" : "rgba(255,255,255,0.4)";
     });
 
     var filtered = this.users;
@@ -845,7 +845,7 @@ const AdminDashboard: Record<string, any> = {
         <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; overflow: hidden;">
           <div style="height: 120px; background: ${rarity.bg}; display: flex; align-items: center; justify-content: center; position: relative;">
             ${item.image_url
-              ? `<img src="${item.image_url}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">`
+              ? `<img src="${item.image_url}" style="width:100%;height:100%;object-fit:cover;" onerror="(this as HTMLElement).style.display ='none'">`
               : `<i class="ph ph-gift" style="font-size: 32px; color: ${rarity.color}30;"></i>`
             }
             <div style="position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 6px; background: ${rarity.bg}; border: 1px solid ${rarity.color}30;">
@@ -880,8 +880,8 @@ const AdminDashboard: Record<string, any> = {
   filterShopItems: function(cat) {
     document.querySelectorAll(".admin-shop-filter").forEach(function(btn) {
       var active = btn.getAttribute("data-filter") === cat;
-      btn.style.background = active ? "rgba(255,92,77,0.15)" : "transparent";
-      btn.style.color = active ? "#FF5C4D" : "rgba(255,255,255,0.4)";
+      (btn as HTMLElement).style.background = active ? "rgba(255,92,77,0.15)" : "transparent";
+      (btn as HTMLElement).style.color = active ? "#FF5C4D" : "rgba(255,255,255,0.4)";
     });
 
     var filtered = this.items;

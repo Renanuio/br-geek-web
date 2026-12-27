@@ -2,7 +2,7 @@
 //  BR-GEEK — file-picker (TypeScript)
 //  Convertido automaticamente de file-picker.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════════
 //  BR-GEEK — FILE PICKER
@@ -23,7 +23,7 @@ const FilePicker: Record<string, any> = {
     var input = document.createElement("input");
     input.type = "file";
     input.accept = options.accept || "image/*";
-    input.style.display = "none";
+    (input as HTMLElement).style.display = "none";
 
     // No mobile abre câmera + galeria
     if (options.capture) {
@@ -31,7 +31,7 @@ const FilePicker: Record<string, any> = {
     }
 
     input.onchange = function(e) {
-      var file = e.target.files[0];
+      var file = (e.target as HTMLInputElement).files[0];
       if (!file) return;
 
       // Valida tamanho
@@ -46,7 +46,7 @@ const FilePicker: Record<string, any> = {
       reader.onload = function(ev) {
         callback({
           file: file,
-          dataUrl: ev.target.result,
+          dataUrl: (ev.target as FileReader).result,
           name: file.name,
           size: file.size,
           type: file.type
@@ -75,10 +75,10 @@ const FilePicker: Record<string, any> = {
     input.type = "file";
     input.accept = options.accept || "image/*";
     input.multiple = true;
-    input.style.display = "none";
+    (input as HTMLElement).style.display = "none";
 
     input.onchange = function(e) {
-      var files = Array.from(e.target.files || []);
+      var files = Array.from((e.target as HTMLInputElement).files || []);
       if (files.length === 0) return;
 
       var maxFiles = options.maxFiles || 10;
@@ -103,7 +103,7 @@ const FilePicker: Record<string, any> = {
         reader.onload = function(ev) {
           results.push({
             file: file,
-            dataUrl: ev.target.result,
+            dataUrl: (ev.target as FileReader).result,
             name: file.name,
             size: file.size,
             type: file.type,
@@ -137,10 +137,10 @@ const FilePicker: Record<string, any> = {
     input.type = "file";
     input.accept = options.accept || "*/*";
     if (options.multiple) input.multiple = true;
-    input.style.display = "none";
+    (input as HTMLElement).style.display = "none";
 
     input.onchange = function(e) {
-      var files = Array.from(e.target.files || []);
+      var files = Array.from((e.target as HTMLInputElement).files || []);
       if (files.length === 0) return;
 
       if (options.multiple) {
@@ -179,9 +179,9 @@ const FilePicker: Record<string, any> = {
         onclick="FilePicker.pickImage(function(result) {
           FilePicker._showPreview(result, '${callback.toString().replace(/'/g, "\\'")}');
         }, ${JSON.stringify(options).replace(/'/g, "\\'")})"
-        ondragover="event.preventDefault(); this.style.borderColor='rgba(255,92,77,0.5)'; this.style.background='rgba(255,92,77,0.08)'"
-        ondragleave="this.style.borderColor='rgba(255,92,77,0.2)'; this.style.background='rgba(255,92,77,0.03)'"
-        ondrop="event.preventDefault(); this.style.borderColor='rgba(255,92,77,0.2)'; FilePicker._handleDrop(event, '${callback.toString().replace(/'/g, "\\'")}')">
+        ondragover="event.preventDefault(); (this as HTMLElement).style.borderColor ='rgba(255,92,77,0.5)'; (this as HTMLElement).style.background ='rgba(255,92,77,0.08)'"
+        ondragleave="(this as HTMLElement).style.borderColor ='rgba(255,92,77,0.2)'; (this as HTMLElement).style.background ='rgba(255,92,77,0.03)'"
+        ondrop="event.preventDefault(); (this as HTMLElement).style.borderColor ='rgba(255,92,77,0.2)'; FilePicker._handleDrop(event, '${callback.toString().replace(/'/g, "\\'")}')">
 
           <div style="width: 80px; height: 80px; border-radius: 24px; background: rgba(255,92,77,0.08); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
             <i class="ph ph-image-square" style="font-size: 36px; color: rgba(255,92,77,0.3);"></i>

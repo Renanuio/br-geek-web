@@ -541,8 +541,8 @@ const AdminPage: Record<string, any> = {
 
     document.querySelectorAll(".admin-tab").forEach((btn) => {
       const isActive = btn.dataset.tab === tab;
-      btn.style.borderBottomColor = isActive ? "var(--accent)" : "transparent";
-      btn.style.color = isActive ? "var(--accent)" : "var(--text-muted)";
+      (btn as HTMLElement).style.borderBottomColor = isActive ? "var(--accent)" : "transparent";
+      (btn as HTMLElement).style.color = isActive ? "var(--accent)" : "var(--text-muted)";
     });
 
     if (tab === "dashboard") this.loadDashboard();
@@ -621,7 +621,7 @@ const AdminPage: Record<string, any> = {
     const rows = document.querySelectorAll("#admin-users-table tr");
     rows.forEach((row) => {
       const text = row.textContent.toLowerCase();
-      row.style.display = text.includes(query.toLowerCase()) ? "" : "none";
+      (row as HTMLElement).style.display = text.includes(query.toLowerCase()) ? "" : "none";
     });
   },
 

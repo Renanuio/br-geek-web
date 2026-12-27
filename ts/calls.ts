@@ -2,7 +2,7 @@
 //  BR-GEEK — calls (TypeScript)
 //  Convertido automaticamente de calls.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════
 //  BR-GEEK — CALLS SYSTEM (WebRTC)
@@ -59,8 +59,8 @@ const Calls: Record<string, any> = {
           background: rgba(46,204,113,0.12); color: #2ECC71;
           cursor: pointer; display: flex; align-items: center; justify-content: center;
           transition: all 0.2s;
-        " onmouseover="this.style.background='rgba(46,204,113,0.22)'"
-           onmouseout="this.style.background='rgba(46,204,113,0.12)'">
+        " onmouseover="(this as HTMLElement).style.background ='rgba(46,204,113,0.22)'"
+           onmouseout="(this as HTMLElement).style.background ='rgba(46,204,113,0.12)'">
           <i class="ph ph-phone" style="font-size: 20px;"></i>
         </button>
         <button onclick="Calls.startCall('${userId}', 'video', '${userName}')" title="Chamada de vídeo" style="
@@ -68,8 +68,8 @@ const Calls: Record<string, any> = {
           background: rgba(59,130,246,0.12); color: #3B82F6;
           cursor: pointer; display: flex; align-items: center; justify-content: center;
           transition: all 0.2s;
-        " onmouseover="this.style.background='rgba(59,130,246,0.22)'"
-           onmouseout="this.style.background='rgba(59,130,246,0.12)'">
+        " onmouseover="(this as HTMLElement).style.background ='rgba(59,130,246,0.22)'"
+           onmouseout="(this as HTMLElement).style.background ='rgba(59,130,246,0.12)'">
           <i class="ph ph-video-camera" style="font-size: 20px;"></i>
         </button>
       </div>
@@ -364,7 +364,7 @@ const Calls: Record<string, any> = {
 
     var overlay = document.createElement("div");
     overlay.id = "incoming-call-ui";
-    overlay.style.cssText = "position: fixed; inset: 0; z-index: 999999; display: flex; align-items: center; justify-content: center;";
+    (overlay as HTMLElement).style.cssText = "position: fixed; inset: 0; z-index: 999999; display: flex; align-items: center; justify-content: center;";
 
     var isVideo = callType === "video";
 
@@ -419,8 +419,8 @@ const Calls: Record<string, any> = {
               cursor: pointer; display: flex; align-items: center; justify-content: center;
               box-shadow: 0 8px 32px rgba(255,68,68,0.4);
               transition: transform 0.2s;
-            " onmouseover="this.style.transform='scale(1.1)'"
-               onmouseout="this.style.transform='scale(1)'">
+            " onmouseover="(this as HTMLElement).style.transform ='scale(1.1)'"
+               onmouseout="(this as HTMLElement).style.transform ='scale(1)'">
               <i class="ph ph-phone-slash" style="font-size: 28px;"></i>
             </button>
             <div style="font-size: 13px; color: rgba(255,255,255,0.3); margin-top: 10px;">Recusar</div>
@@ -435,8 +435,8 @@ const Calls: Record<string, any> = {
               box-shadow: 0 8px 32px rgba(46,204,113,0.4);
               animation: ringBounce 1.5s ease-in-out infinite;
               transition: transform 0.2s;
-            " onmouseover="this.style.transform='scale(1.1)'"
-               onmouseout="this.style.transform='scale(1)'">
+            " onmouseover="(this as HTMLElement).style.transform ='scale(1.1)'"
+               onmouseout="(this as HTMLElement).style.transform ='scale(1)'">
               <i class="ph ph-phone-call" style="font-size: 28px;"></i>
             </button>
             <div style="font-size: 13px; color: rgba(255,255,255,0.3); margin-top: 10px;">Aceitar</div>
@@ -479,7 +479,7 @@ const Calls: Record<string, any> = {
 
     var overlay = document.createElement("div");
     overlay.id = "outgoing-call-ui";
-    overlay.style.cssText = "position: fixed; inset: 0; z-index: 999999; display: flex; align-items: center; justify-content: center;";
+    (overlay as HTMLElement).style.cssText = "position: fixed; inset: 0; z-index: 999999; display: flex; align-items: center; justify-content: center;";
 
     overlay.innerHTML = `
       <div style="
@@ -536,8 +536,8 @@ const Calls: Record<string, any> = {
               cursor: pointer; display: flex; align-items: center; justify-content: center;
               box-shadow: 0 8px 32px rgba(255,68,68,0.4);
               transition: transform 0.2s;
-            " onmouseover="this.style.transform='scale(1.1)'"
-               onmouseout="this.style.transform='scale(1)'">
+            " onmouseover="(this as HTMLElement).style.transform ='scale(1.1)'"
+               onmouseout="(this as HTMLElement).style.transform ='scale(1)'">
               <i class="ph ph-phone-slash" style="font-size: 28px;"></i>
             </button>
             <div style="font-size: 13px; color: rgba(255,255,255,0.3); margin-top: 10px;">Cancelar</div>
@@ -591,7 +591,7 @@ const Calls: Record<string, any> = {
 
     var overlay = document.createElement("div");
     overlay.id = "active-call-ui";
-    overlay.style.cssText = "position: fixed; inset: 0; z-index: 999999;";
+    (overlay as HTMLElement).style.cssText = "position: fixed; inset: 0; z-index: 999999;";
 
     overlay.innerHTML = `
       <div style="
@@ -718,8 +718,8 @@ const Calls: Record<string, any> = {
             cursor: pointer; display: flex; align-items: center; justify-content: center;
             box-shadow: 0 8px 32px rgba(255,68,68,0.4);
             transition: transform 0.2s;
-          " onmouseover="this.style.transform='scale(1.1)'"
-             onmouseout="this.style.transform='scale(1)'"
+          " onmouseover="(this as HTMLElement).style.transform ='scale(1.1)'"
+             onmouseout="(this as HTMLElement).style.transform ='scale(1)'"
              title="Encerrar">
             <i class="ph ph-phone-slash" style="font-size: 28px;"></i>
           </button>
@@ -927,12 +927,12 @@ const Calls: Record<string, any> = {
       icon.className = Calls.isMuted ? "ph ph-microphone-slash" : "ph ph-microphone";
       var btn = document.getElementById("call-mute-btn");
       if (btn) {
-        btn.style.background = Calls.isMuted ? "rgba(255,82,82,0.2)" : "rgba(255,255,255,0.12)";
+        (btn as HTMLElement).style.background = Calls.isMuted ? "rgba(255,82,82,0.2)" : "rgba(255,255,255,0.12)";
       }
     }
 
     if (outIcon) {
-      outIcon.style.background = this.isMuted ? "rgba(255,82,82,0.2)" : "rgba(255,255,255,0.08)";
+      (outIcon as HTMLElement).style.background = this.isMuted ? "rgba(255,82,82,0.2)" : "rgba(255,255,255,0.08)";
       var oIcon = outIcon.querySelector("i");
       if (oIcon) oIcon.className = this.isMuted ? "ph ph-microphone-slash" : "ph ph-microphone";
     }
@@ -960,18 +960,18 @@ const Calls: Record<string, any> = {
 
     var btn = document.getElementById("call-video-btn");
     if (btn) {
-      btn.style.background = Calls.isVideoOff ? "rgba(255,82,82,0.2)" : "rgba(255,255,255,0.12)";
+      (btn as HTMLElement).style.background = Calls.isVideoOff ? "rgba(255,82,82,0.2)" : "rgba(255,255,255,0.12)";
     }
 
     // Mostra/esconde indicador de vídeo off
     var offIndicator = document.getElementById("call-video-off-indicator");
     if (offIndicator) {
-      offIndicator.style.display = this.isVideoOff ? "flex" : "none";
+      (offIndicator as HTMLElement).style.display = this.isVideoOff ? "flex" : "none";
     }
 
     var localVideo = document.getElementById("call-local-video");
     if (localVideo) {
-      localVideo.style.opacity = this.isVideoOff ? "0" : "1";
+      (localVideo as HTMLElement).style.opacity = this.isVideoOff ? "0" : "1";
     }
   },
 
@@ -1061,9 +1061,9 @@ const Calls: Record<string, any> = {
         var gain = ctx.createGain();
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.frequency.value = 440;
+        osc.(frequency as HTMLInputElement).value = 440;
         osc.type = "sine";
-        gain.gain.value = 0.1;
+        gain.(gain as HTMLInputElement).value = 0.1;
 
         osc.start();
         osc.stop(ctx.currentTime + 0.15);
@@ -1073,9 +1073,9 @@ const Calls: Record<string, any> = {
           var gain2 = ctx.createGain();
           osc2.connect(gain2);
           gain2.connect(ctx.destination);
-          osc2.frequency.value = 523;
+          osc2.(frequency as HTMLInputElement).value = 523;
           osc2.type = "sine";
-          gain2.gain.value = 0.1;
+          gain2.(gain as HTMLInputElement).value = 0.1;
           osc2.start();
           osc2.stop(ctx.currentTime + 0.15);
         }, 200);
@@ -1119,8 +1119,8 @@ const Calls: Record<string, any> = {
 
     return `
       <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; transition: background 0.2s;"
-           onmouseover="this.style.background='rgba(255,255,255,0.03)'"
-           onmouseout="this.style.background='transparent'">
+           onmouseover="(this as HTMLElement).style.background ='rgba(255,255,255,0.03)'"
+           onmouseout="(this as HTMLElement).style.background ='transparent'">
         <div style="width: 42px; height: 42px; border-radius: 14px; background: ${si.color}12; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <i class="ph ph-${si.icon}" style="font-size: 18px; color: ${si.color};"></i>
         </div>

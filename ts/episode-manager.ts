@@ -2,7 +2,7 @@
 //  BR-GEEK — episode-manager (TypeScript)
 //  Convertido automaticamente de episode-manager.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════
 //  BR-GEEK — EPISODES MANAGER
@@ -253,8 +253,8 @@ const EpisodesManager: Record<string, any> = {
             padding: 20px 24px; cursor: pointer;
             display: flex; align-items: center; gap: 16px;
             transition: background 0.2s;
-          " onmouseover="this.style.background='rgba(255,255,255,0.02)'"
-             onmouseout="this.style.background='transparent'">
+          " onmouseover="(this as HTMLElement).style.background ='rgba(255,255,255,0.02)'"
+             onmouseout="(this as HTMLElement).style.background ='transparent'">
 
             <!-- Ícone -->
             <div style="width: 52px; height: 52px; border-radius: 16px; background: ${typeColor}12; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
@@ -368,8 +368,8 @@ const EpisodesManager: Record<string, any> = {
         background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);
         border-radius: 14px; margin-bottom: 8px;
         transition: all 0.2s;
-      " onmouseover="this.style.background='rgba(255,255,255,0.04)'"
-         onmouseout="this.style.background='rgba(255,255,255,0.02)'">
+      " onmouseover="(this as HTMLElement).style.background ='rgba(255,255,255,0.04)'"
+         onmouseout="(this as HTMLElement).style.background ='rgba(255,255,255,0.02)'">
 
         <!-- Número do episódio -->
         <div style="
@@ -577,15 +577,15 @@ const EpisodesManager: Record<string, any> = {
     var numberGroup = document.getElementById("sf-number-group");
 
     if (seasonBtn) {
-      seasonBtn.style.borderColor = type === "season" ? "rgba(255,92,77,0.4)" : "rgba(255,255,255,0.08)";
-      seasonBtn.style.background = type === "season" ? "rgba(255,92,77,0.06)" : "transparent";
+      (seasonBtn as HTMLElement).style.borderColor = type === "season" ? "rgba(255,92,77,0.4)" : "rgba(255,255,255,0.08)";
+      (seasonBtn as HTMLElement).style.background = type === "season" ? "rgba(255,92,77,0.06)" : "transparent";
     }
     if (arcBtn) {
-      arcBtn.style.borderColor = type === "arc" ? "rgba(168,85,247,0.4)" : "rgba(255,255,255,0.08)";
-      arcBtn.style.background = type === "arc" ? "rgba(168,85,247,0.06)" : "transparent";
+      (arcBtn as HTMLElement).style.borderColor = type === "arc" ? "rgba(168,85,247,0.4)" : "rgba(255,255,255,0.08)";
+      (arcBtn as HTMLElement).style.background = type === "arc" ? "rgba(168,85,247,0.06)" : "transparent";
     }
     if (numberGroup) {
-      numberGroup.style.display = type === "arc" ? "none" : "block";
+      (numberGroup as HTMLElement).style.display = type === "arc" ? "none" : "block";
     }
   },
 
@@ -598,9 +598,9 @@ const EpisodesManager: Record<string, any> = {
       var isActive = btnStatus === status;
       var color = colors[btnStatus];
 
-      btn.style.borderColor = isActive ? color + "40" : "rgba(255,255,255,0.08)";
-      btn.style.background = isActive ? color + "12" : "transparent";
-      btn.style.color = isActive ? color : "rgba(255,255,255,0.35)";
+      (btn as HTMLElement).style.borderColor = isActive ? color + "40" : "rgba(255,255,255,0.08)";
+      (btn as HTMLElement).style.background = isActive ? color + "12" : "transparent";
+      (btn as HTMLElement).style.color = isActive ? color : "rgba(255,255,255,0.35)";
     });
   },
 
@@ -866,9 +866,9 @@ const EpisodesManager: Record<string, any> = {
     this._epContentType = type;
     document.querySelectorAll(".ep-type-btn").forEach(function(btn) {
       var isActive = btn.getAttribute("data-type") === type;
-      btn.style.borderColor = isActive ? "rgba(59,130,246,0.3)" : "rgba(255,255,255,0.08)";
-      btn.style.background = isActive ? "rgba(59,130,246,0.08)" : "transparent";
-      btn.style.color = isActive ? "#3B82F6" : "rgba(255,255,255,0.35)";
+      (btn as HTMLElement).style.borderColor = isActive ? "rgba(59,130,246,0.3)" : "rgba(255,255,255,0.08)";
+      (btn as HTMLElement).style.background = isActive ? "rgba(59,130,246,0.08)" : "transparent";
+      (btn as HTMLElement).style.color = isActive ? "#3B82F6" : "rgba(255,255,255,0.35)";
     });
   },
 
@@ -881,9 +881,9 @@ const EpisodesManager: Record<string, any> = {
       var isActive = btnStatus === status;
       var color = colors[btnStatus];
 
-      btn.style.borderColor = isActive ? color + "40" : "rgba(255,255,255,0.08)";
-      btn.style.background = isActive ? color + "12" : "transparent";
-      btn.style.color = isActive ? color : "rgba(255,255,255,0.35)";
+      (btn as HTMLElement).style.borderColor = isActive ? color + "40" : "rgba(255,255,255,0.08)";
+      (btn as HTMLElement).style.background = isActive ? color + "12" : "transparent";
+      (btn as HTMLElement).style.color = isActive ? color : "rgba(255,255,255,0.35)";
     });
   },
 

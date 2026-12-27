@@ -65,8 +65,8 @@ const FeedPage: Record<string, any> = {
                 id="feed-compose"
                 placeholder="O que você está pensando? Cole um link de vídeo (YouTube, TikTok, mp4) para postar vídeo!"
                 style="width: 100%; min-height: 60px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; color: var(--text-primary); font-family: var(--font-display); font-size: var(--fs-sm); resize: none; outline: none; transition: border-color 0.2s;"
-                onfocus="this.style.borderColor='var(--accent)'"
-                onblur="this.style.borderColor='var(--border)'"
+                onfocus="(this as HTMLElement).style.borderColor ='var(--accent)'"
+                onblur="(this as HTMLElement).style.borderColor ='var(--border)'"
               ></textarea>
               <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px;">
                 <button class="btn btn-ghost btn-sm" onclick="FeedPage.attachImage()">
@@ -127,20 +127,20 @@ const FeedPage: Record<string, any> = {
 
     document.querySelectorAll(".feed-tab").forEach((btn) => {
       const isActive = btn.dataset.tab === tab;
-      btn.style.borderBottomColor = isActive ? "var(--accent)" : "transparent";
-      btn.style.color = isActive ? "var(--accent)" : "var(--text-muted)";
+      (btn as HTMLElement).style.borderBottomColor = isActive ? "var(--accent)" : "transparent";
+      (btn as HTMLElement).style.color = isActive ? "var(--accent)" : "var(--text-muted)";
     });
 
     const composer = document.getElementById("feed-composer");
     const filters = document.getElementById("feed-filters");
 
     if (tab === "videos") {
-      if (composer) composer.style.display = "none";
-      if (filters) filters.style.display = "none";
+      if (composer) (composer as HTMLElement).style.display = "none";
+      if (filters) (filters as HTMLElement).style.display = "none";
       this.loadVideos();
     } else {
-      if (composer) composer.style.display = "block";
-      if (filters) filters.style.display = "flex";
+      if (composer) (composer as HTMLElement).style.display = "block";
+      if (filters) (filters as HTMLElement).style.display = "flex";
       this.loadPosts();
     }
   },
@@ -724,7 +724,7 @@ const commentsMap: Record<string, any> = {};
       container.appendChild(newComment);
     }
 
-    input.value = "";
+    (input as HTMLInputElement).value = "";
 
     try {
       const { error } = await _sb.from("post_comments").insert({
@@ -804,7 +804,7 @@ const commentsMap: Record<string, any> = {};
         return;
       }
 
-      textarea.value = "";
+      (textarea as HTMLInputElement).value = "";
 
       if (videoUrl) {
         App.toast("success", "Post publicado!", "Vídeo detectado! Veja na aba Vídeos.");
@@ -846,9 +846,9 @@ const commentsMap: Record<string, any> = {};
     this.activeFilter = filter;
     document.querySelectorAll(".feed-filter-btn").forEach((btn) => {
       const isActive = btn.dataset.filter === filter;
-      btn.style.borderColor = isActive ? "var(--accent)" : "var(--border)";
-      btn.style.background = isActive ? "var(--accent-light)" : "var(--bg-surface)";
-      btn.style.color = isActive ? "var(--accent)" : "var(--text-muted)";
+      (btn as HTMLElement).style.borderColor = isActive ? "var(--accent)" : "var(--border)";
+      (btn as HTMLElement).style.background = isActive ? "var(--accent-light)" : "var(--bg-surface)";
+      (btn as HTMLElement).style.color = isActive ? "var(--accent)" : "var(--text-muted)";
     });
   },
 

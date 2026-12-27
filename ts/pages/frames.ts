@@ -243,8 +243,8 @@ const rarityInfo: Record<string, any> = {
               <button
                 onclick="event.stopPropagation(); FramesPage.applyFrame('${frame.id}', '${frame.color}')"
                 style="width: 100%; height: 38px; border-radius: var(--radius-md); background: ${frame.color}20; color: ${frame.color}; font-family: var(--font-display); font-size: var(--fs-xs); font-weight: 800; border: 1.5px solid ${frame.color}40; cursor: pointer; transition: all 0.2s;"
-                onmouseover="this.style.background='${frame.color}30'"
-                onmouseout="this.style.background='${frame.color}20'"
+                onmouseover="(this as HTMLElement).style.background ='${frame.color}30'"
+                onmouseout="(this as HTMLElement).style.background ='${frame.color}20'"
               >
                 Usar moldura
               </button>
@@ -327,9 +327,9 @@ const rarityInfo: Record<string, any> = {
 
     document.querySelectorAll(".frame-cat-btn").forEach((btn) => {
       const isActive = btn.dataset.cat === cat;
-      btn.style.borderColor = isActive ? "var(--accent)" : "var(--border)";
-      btn.style.background = isActive ? "var(--accent-light)" : "var(--bg-surface)";
-      btn.style.color = isActive ? "var(--accent)" : "var(--text-muted)";
+      (btn as HTMLElement).style.borderColor = isActive ? "var(--accent)" : "var(--border)";
+      (btn as HTMLElement).style.background = isActive ? "var(--accent-light)" : "var(--bg-surface)";
+      (btn as HTMLElement).style.color = isActive ? "var(--accent)" : "var(--text-muted)";
     });
 
     this.renderFrames();

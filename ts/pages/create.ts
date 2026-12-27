@@ -197,7 +197,7 @@ const CreatePage: Record<string, any> = {
         display: flex; align-items: center; justify-content: center; gap: 10px;
         box-shadow: 0 8px 30px rgba(255,92,77,0.3);
         transition: transform 0.2s;
-      " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+      " onmouseover="(this as HTMLElement).style.transform ='translateY(-2px)'" onmouseout="(this as HTMLElement).style.transform ='translateY(0)'">
         <i class="ph ph-rocket-launch" style="font-size: 22px;"></i>
         Publicar
       </button>
@@ -227,8 +227,8 @@ const CreatePage: Record<string, any> = {
       if (!card) return;
       var t = self.contentTypes[key];
       var active = key === type;
-      card.style.borderColor = active ? t.color : "rgba(255,255,255,0.06)";
-      card.style.background = active ? t.color + "15" : "rgba(255,255,255,0.02)";
+      (card as HTMLElement).style.borderColor = active ? t.color : "rgba(255,255,255,0.06)";
+      (card as HTMLElement).style.background = active ? t.color + "15" : "rgba(255,255,255,0.02)";
     });
 
     var fieldsContainer = document.getElementById("create-dynamic-fields");
@@ -485,9 +485,9 @@ const CreatePage: Record<string, any> = {
       var btn = document.getElementById("genre-" + i);
       if (!btn) return;
       var active = self.selectedGenres.indexOf(g) >= 0;
-      btn.style.borderColor = active ? "#FF5C4D" : "rgba(255,255,255,0.08)";
-      btn.style.background = active ? "rgba(255,92,77,0.15)" : "rgba(255,255,255,0.03)";
-      btn.style.color = active ? "#FF5C4D" : "rgba(255,255,255,0.5)";
+      (btn as HTMLElement).style.borderColor = active ? "#FF5C4D" : "rgba(255,255,255,0.08)";
+      (btn as HTMLElement).style.background = active ? "rgba(255,92,77,0.15)" : "rgba(255,255,255,0.03)";
+      (btn as HTMLElement).style.color = active ? "#FF5C4D" : "rgba(255,255,255,0.5)";
     });
   },
 

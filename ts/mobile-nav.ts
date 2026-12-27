@@ -2,7 +2,7 @@
 //  BR-GEEK — mobile-nav (TypeScript)
 //  Convertido automaticamente de mobile-nav.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════
 //  BR-GEEK — MOBILE NAV

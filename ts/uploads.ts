@@ -2,7 +2,7 @@
 //  BR-GEEK — uploads (TypeScript)
 //  Convertido automaticamente de uploads.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════
 //  BR-GEEK — UPLOAD SYSTEM (PC / Web)
@@ -44,11 +44,11 @@ const Upload: Record<string, any> = {
           background: rgba(255,255,255,0.02);
           transition: all 0.3s;
           position: relative;
-        " onmouseover="this.style.borderColor='rgba(255,92,77,0.5)'; this.style.background='rgba(255,92,77,0.04)'"
-           onmouseout="this.style.borderColor='rgba(255,255,255,0.12)'; this.style.background='rgba(255,255,255,0.02)'"
-           ondragover="event.preventDefault(); event.stopPropagation(); this.style.borderColor='#FF5C4D'; this.style.background='rgba(255,92,77,0.08)'"
-           ondragleave="this.style.borderColor='rgba(255,255,255,0.12)'; this.style.background='rgba(255,255,255,0.02)'"
-           ondrop="event.preventDefault(); event.stopPropagation(); this.style.borderColor='rgba(255,255,255,0.12)'; this.style.background='rgba(255,255,255,0.02)'; Upload.handleDrop(event, '${id}')">
+        " onmouseover="(this as HTMLElement).style.borderColor ='rgba(255,92,77,0.5)'; (this as HTMLElement).style.background ='rgba(255,92,77,0.04)'"
+           onmouseout="(this as HTMLElement).style.borderColor ='rgba(255,255,255,0.12)'; (this as HTMLElement).style.background ='rgba(255,255,255,0.02)'"
+           ondragover="event.preventDefault(); event.stopPropagation(); (this as HTMLElement).style.borderColor ='#FF5C4D'; (this as HTMLElement).style.background ='rgba(255,92,77,0.08)'"
+           ondragleave="(this as HTMLElement).style.borderColor ='rgba(255,255,255,0.12)'; (this as HTMLElement).style.background ='rgba(255,255,255,0.02)'"
+           ondrop="event.preventDefault(); event.stopPropagation(); (this as HTMLElement).style.borderColor ='rgba(255,255,255,0.12)'; (this as HTMLElement).style.background ='rgba(255,255,255,0.02)'; Upload.handleDrop(event, '${id}')">
 
           <!-- Conteúdo quando vazio -->
           <div id="${id}-placeholder" style="text-align: center; padding: 20px;">
@@ -72,8 +72,8 @@ const Upload: Record<string, any> = {
               background: rgba(255,92,77,0.15); border: 1px solid rgba(255,92,77,0.3);
               color: #FF5C4D; font-size: 12px; font-weight: 700; cursor: pointer;
               transition: all 0.2s;
-            " onmouseover="this.style.background='rgba(255,92,77,0.25)'"
-               onmouseout="this.style.background='rgba(255,92,77,0.15)'">
+            " onmouseover="(this as HTMLElement).style.background ='rgba(255,92,77,0.25)'"
+               onmouseout="(this as HTMLElement).style.background ='rgba(255,92,77,0.15)'">
               <i class="ph ph-magnifying-glass-plus" style="font-size: 16px;"></i>
               Procurar Arquivos
             </div>
@@ -168,7 +168,7 @@ const Upload: Record<string, any> = {
       var dropzone = document.getElementById(id + "-dropzone");
       if (!dropzone) return;
 
-      var items = (e.clipboardData || e.originalEvent && e.originalEvent.clipboardData || {}).items;
+      var items = (e.clipboardData || (e as any).originalEvent && (e as any).originalEvent.clipboardData || {}).items;
       if (!items) return;
 
       for (var i = 0; i < items.length; i++) {
@@ -208,7 +208,7 @@ const Upload: Record<string, any> = {
 
     // Loading
     var loading = document.getElementById(id + "-loading");
-    if (loading) loading.style.display = "flex";
+    if (loading) (loading as HTMLElement).style.display = "flex";
 
     var progressText = document.getElementById(id + "-progress-text");
     if (progressText) progressText.textContent = "Lendo imagem...";
@@ -315,7 +315,7 @@ const Upload: Record<string, any> = {
 
     // Esconde placeholder
     var placeholder = document.getElementById(id + "-placeholder");
-    if (placeholder) placeholder.style.display = "none";
+    if (placeholder) (placeholder as HTMLElement).style.display = "none";
 
     // Remove preview antigo
     var oldPreview = document.getElementById(id + "-preview");
@@ -331,21 +331,21 @@ const Upload: Record<string, any> = {
     var img = document.createElement("img");
     img.id = id + "-preview";
     img.src = src;
-    img.style.cssText = "width: 100%; height: 100%; object-fit: cover; border-radius: 14px;";
+    (img as HTMLElement).style.cssText = "width: 100%; height: 100%; object-fit: cover; border-radius: 14px;";
     dropzone.appendChild(img);
 
     // Overlay com botões
     var overlay = document.createElement("div");
     overlay.id = id + "-overlay";
-    overlay.style.cssText = "position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; z-index: 5;";
+    (overlay as HTMLElement).style.cssText = "position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; z-index: 5;";
 
     // Botão trocar (lápis)
     var changeBtn = document.createElement("button");
     changeBtn.innerHTML = '<i class="ph ph-pencil-simple" style="font-size: 14px;"></i>';
     changeBtn.title = "Trocar imagem";
-    changeBtn.style.cssText = "width: 32px; height: 32px; border-radius: 10px; border: none; background: rgba(0,0,0,0.6); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); transition: background 0.2s;";
-    changeBtn.onmouseover = function() { this.style.background = "rgba(59,130,246,0.7)"; };
-    changeBtn.onmouseout = function() { this.style.background = "rgba(0,0,0,0.6)"; };
+    (changeBtn as HTMLElement).style.cssText = "width: 32px; height: 32px; border-radius: 10px; border: none; background: rgba(0,0,0,0.6); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); transition: background 0.2s;";
+    changeBtn.onmouseover = function() { (this as HTMLElement).style.background = "rgba(59,130,246,0.7)"; };
+    changeBtn.onmouseout = function() { (this as HTMLElement).style.background = "rgba(0,0,0,0.6)"; };
     changeBtn.onclick = function(e) {
       e.stopPropagation();
       Upload.clearFile(id);
@@ -356,9 +356,9 @@ const Upload: Record<string, any> = {
     var removeBtn = document.createElement("button");
     removeBtn.innerHTML = '<i class="ph ph-x" style="font-size: 14px;"></i>';
     removeBtn.title = "Remover imagem";
-    removeBtn.style.cssText = "width: 32px; height: 32px; border-radius: 10px; border: none; background: rgba(255,82,82,0.7); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); transition: background 0.2s;";
-    removeBtn.onmouseover = function() { this.style.background = "rgba(255,82,82,0.9)"; };
-    removeBtn.onmouseout = function() { this.style.background = "rgba(255,82,82,0.7)"; };
+    (removeBtn as HTMLElement).style.cssText = "width: 32px; height: 32px; border-radius: 10px; border: none; background: rgba(255,82,82,0.7); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); transition: background 0.2s;";
+    removeBtn.onmouseover = function() { (this as HTMLElement).style.background = "rgba(255,82,82,0.9)"; };
+    removeBtn.onmouseout = function() { (this as HTMLElement).style.background = "rgba(255,82,82,0.7)"; };
     removeBtn.onclick = function(e) {
       e.stopPropagation();
       Upload.clearFile(id);
@@ -371,7 +371,7 @@ const Upload: Record<string, any> = {
     // Info
     var info = document.createElement("div");
     info.id = id + "-info";
-    info.style.cssText = "position: absolute; bottom: 8px; left: 8px; padding: 5px 12px; border-radius: 8px; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 5;";
+    (info as HTMLElement).style.cssText = "position: absolute; bottom: 8px; left: 8px; padding: 5px 12px; border-radius: 8px; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 5;";
     info.innerHTML = '<span style="font-size: 10px; color: rgba(255,255,255,0.8); font-weight: 700; display: flex; align-items: center; gap: 4px;"><i class="ph ph-check-circle-fill" style="font-size: 12px; color: #2ECC71;"></i> Imagem selecionada</span>';
     dropzone.appendChild(info);
   },
@@ -395,7 +395,7 @@ const Upload: Record<string, any> = {
 
   setValue: function(id, value) {
     var field = document.getElementById(id + "-value");
-    if (field) field.value = value;
+    if (field) (field as HTMLInputElement).value = value;
   },
 
   getValue: function(id) {
@@ -421,15 +421,15 @@ const Upload: Record<string, any> = {
     if (info) info.remove();
 
     var placeholder = document.getElementById(id + "-placeholder");
-    if (placeholder) placeholder.style.display = "block";
+    if (placeholder) (placeholder as HTMLElement).style.display = "block";
 
     this.setValue(id, "");
 
     var input = document.getElementById(id + "-input");
-    if (input) input.value = "";
+    if (input) (input as HTMLInputElement).value = "";
 
     var urlInput = document.getElementById(id + "-url");
-    if (urlInput) urlInput.value = "";
+    if (urlInput) (urlInput as HTMLInputElement).value = "";
   },
 
   // ═══════════════════════════════════════
@@ -438,7 +438,7 @@ const Upload: Record<string, any> = {
 
   hideLoading: function(id) {
     var loading = document.getElementById(id + "-loading");
-    if (loading) loading.style.display = "none";
+    if (loading) (loading as HTMLElement).style.display = "none";
   },
 
   // ═══════════════════════════════════════

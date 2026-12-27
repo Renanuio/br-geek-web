@@ -2,7 +2,7 @@
 //  BR-GEEK — utils (TypeScript)
 //  Convertido automaticamente de utils.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+// Utils implementation (declared in global.d.ts)
 
 // ═══════════════════════════════════════════
 //  BR-GEEK — UTILS

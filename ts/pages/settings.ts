@@ -297,8 +297,8 @@ const SettingsPage: Record<string, any> = {
             return `
               <button onclick="SettingsPage.applyTheme('${key}')"
                 style="padding: 20px 16px; border-radius: 16px; border: 2px solid ${isActive ? "#FF5C4D" : "rgba(244,237,224,0.08)"}; background: ${isActive ? "rgba(255,92,77,0.08)" : "rgba(244,237,224,0.02)"}; cursor: pointer; text-align: center; transition: all 0.3s; position: relative; overflow: hidden;"
-                onmouseover="this.style.transform='translateY(-4px)'"
-                onmouseout="this.style.transform=''"
+                onmouseover="(this as HTMLElement).style.transform ='translateY(-4px)'"
+                onmouseout="(this as HTMLElement).style.transform =''"
               >
                 <div style="display: flex; gap: 4px; justify-content: center; margin-bottom: 12px;">
                   ${(t.colors || []).slice(0, 4).map(function(c) {
@@ -584,14 +584,14 @@ const SettingsPage: Record<string, any> = {
       var el = document.createElement("div");
       el.className = "brgeek-particle";
       el.textContent = t.particles[i % t.particles.length];
-      el.style.color = t.colors[i % t.colors.length];
-      el.style.left = (Math.random() * 100) + "%";
-      el.style.fontSize = (12 + Math.random() * 22) + "px";
+      (el as HTMLElement).style.color = t.colors[i % t.colors.length];
+      (el as HTMLElement).style.left = (Math.random() * 100) + "%";
+      (el as HTMLElement).style.fontSize = (12 + Math.random() * 22) + "px";
       el.style.setProperty("--po", (0.15 + Math.random() * 0.25));
 
       var anim = anims[Math.floor(Math.random() * anims.length)];
       var dur = t.pspeed * (0.6 + Math.random() * 0.8);
-      el.style.animation = anim + " " + dur + "s linear " + (Math.random() * dur * 0.8) + "s infinite";
+      (el as HTMLElement).style.animation = anim + " " + dur + "s linear " + (Math.random() * dur * 0.8) + "s infinite";
 
       el.style.setProperty("--pr", (Math.random() * 720 - 360) + "deg");
       el.style.setProperty("--pdx", (Math.random() * 400 - 200) + "px");
@@ -599,7 +599,7 @@ const SettingsPage: Record<string, any> = {
       el.style.setProperty("--py", (Math.random() * 80 + 10) + "vh");
 
       if (Math.random() > 0.7) {
-        el.style.filter = "blur(" + (1 + Math.random() * 2) + "px)";
+        (el as HTMLElement).style.filter = "blur(" + (1 + Math.random() * 2) + "px)";
       }
 
       container.appendChild(el);
@@ -798,8 +798,8 @@ ${[
           ${["instagram-logo","twitter-logo","discord-logo","youtube-logo","tiktok-logo"].map((icon) => `
             <button onclick="App.toast('info', 'Rede social', 'Abrindo...')"
               style="width: 52px; height: 52px; border-radius: 16px; background: rgba(244,237,224,0.04); border: 1px solid rgba(244,237,224,0.06); color: rgba(244,237,224,0.4); cursor: pointer; display: flex; align-items: center; justify-content: center;"
-              onmouseover="this.style.borderColor='#FF5C4D'; this.style.color='#FF5C4D'; this.style.transform='translateY(-3px)'"
-              onmouseout="this.style.borderColor='rgba(244,237,224,0.06)'; this.style.color='rgba(244,237,224,0.4)'; this.style.transform=''">
+              onmouseover="(this as HTMLElement).style.borderColor ='#FF5C4D'; (this as HTMLElement).style.color ='#FF5C4D'; (this as HTMLElement).style.transform ='translateY(-3px)'"
+              onmouseout="(this as HTMLElement).style.borderColor ='rgba(244,237,224,0.06)'; (this as HTMLElement).style.color ='rgba(244,237,224,0.4)'; (this as HTMLElement).style.transform =''">
               <i class="ph ph-${icon}" style="font-size: 24px;"></i>
             </button>
           `).join("")}
@@ -830,20 +830,20 @@ ${[
 
     document.querySelectorAll(".set-nav-btn").forEach((btn) => {
       var isActive = btn.dataset.section === section;
-      btn.style.borderColor = isActive ? "#FF5C4D" : "rgba(244,237,224,0.08)";
-      btn.style.background = isActive ? "rgba(255,92,77,0.1)" : "rgba(244,237,224,0.03)";
-      btn.style.color = isActive ? "#FF5C4D" : "rgba(244,237,224,0.4)";
+      (btn as HTMLElement).style.borderColor = isActive ? "#FF5C4D" : "rgba(244,237,224,0.08)";
+      (btn as HTMLElement).style.background = isActive ? "rgba(255,92,77,0.1)" : "rgba(244,237,224,0.03)";
+      (btn as HTMLElement).style.color = isActive ? "#FF5C4D" : "rgba(244,237,224,0.4)";
     });
 
     var container = document.getElementById("settings-content");
     if (container) {
-      container.style.opacity = "0";
-      container.style.transform = "translateY(10px)";
+      (container as HTMLElement).style.opacity = "0";
+      (container as HTMLElement).style.transform = "translateY(10px)";
       var self = this;
       setTimeout(function() {
         container.innerHTML = self.renderSection();
-        container.style.opacity = "1";
-        container.style.transform = "translateY(0)";
+        (container as HTMLElement).style.opacity = "1";
+        (container as HTMLElement).style.transform = "translateY(0)";
         if (section === "profile") self.loadProfileData();
         if (section === "account") self.loadAccountData();
       }, 150);
@@ -897,7 +897,7 @@ ${[
 
     Object.keys(fields).forEach(function(id) {
       var el = document.getElementById(id);
-      if (el) el.value = fields[id];
+      if (el) (el as HTMLInputElement).value = fields[id];
     });
 
     var bioCount = document.getElementById("set-bio-count");
@@ -910,8 +910,8 @@ ${[
     var bannerPh = document.getElementById("set-banner-ph");
     if (banner && p.banner) {
       banner.src = Utils.safeImage(p.banner);
-      banner.style.display = "block";
-      if (bannerPh) bannerPh.style.display = "none";
+      (banner as HTMLElement).style.display = "block";
+      if (bannerPh) (bannerPh as HTMLElement).style.display = "none";
     }
   },
 
@@ -988,12 +988,12 @@ ${[
     input.type = "file";
     input.accept = "image/*";
     input.onchange = async function(e) {
-      var file = e.target.files[0];
+      var file = (e.target as HTMLInputElement).files[0];
       if (!file) return;
       if (file.size > 2 * 1024 * 1024) { App.toast("error", "Imagem muito grande", "Máximo 2MB"); return; }
       var reader = new FileReader();
       reader.onload = async function(ev) {
-        var dataUrl = ev.target.result;
+        var dataUrl = (ev.target as FileReader).result;
         var avatar = document.getElementById("set-avatar");
         var preview = document.getElementById("set-preview-avatar");
         if (avatar) avatar.src = dataUrl;
@@ -1015,16 +1015,16 @@ ${[
     input.type = "file";
     input.accept = "image/*";
     input.onchange = async function(e) {
-      var file = e.target.files[0];
+      var file = (e.target as HTMLInputElement).files[0];
       if (!file) return;
       if (file.size > 5 * 1024 * 1024) { App.toast("error", "Imagem muito grande", "Máximo 5MB"); return; }
       var reader = new FileReader();
       reader.onload = async function(ev) {
-        var dataUrl = ev.target.result;
+        var dataUrl = (ev.target as FileReader).result;
         var banner = document.getElementById("set-banner");
         var ph = document.getElementById("set-banner-ph");
-        if (banner) { banner.src = dataUrl; banner.style.display = "block"; }
-        if (ph) ph.style.display = "none";
+        if (banner) { banner.src = dataUrl; (banner as HTMLElement).style.display = "block"; }
+        if (ph) (ph as HTMLElement).style.display = "none";
         var userId = Api.getUserId();
         if (userId) {
           await Api.updateProfile(userId, { banner: dataUrl });

@@ -2,7 +2,7 @@
 //  BR-GEEK — components (TypeScript)
 //  Convertido automaticamente de components.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════
 //  BR-GEEK — COMPONENTS

@@ -2,7 +2,7 @@
 //  BR-GEEK — payment (TypeScript)
 //  Convertido automaticamente de payment.js
 // ═══════════════════════════════════════════
-/// <reference path="../types/global.d.ts" />
+/// <reference path="./types/global.d.ts" />
 
 // ═══════════════════════════════════════════════════════════════
 //  BR-GEEK — PAYMENT SYSTEM (Mercado Pago)
@@ -17,14 +17,14 @@ const Payment: Record<string, any> = {
    // ═══ INICIALIZAÇÃO ═══
   init() {
     return new Promise((resolve, reject) => {
-      if (window.mp) {
-        resolve(window.mp);
+      if ((window as any).mp) {
+        resolve((window as any).mp);
         return;
       }
 
-      if (window.MercadoPago) {
-        window.mp = new MercadoPago(this.PUBLIC_KEY, { locale: "pt-BR" });
-        resolve(window.mp);
+      if ((window as any).MercadoPago) {
+        (window as any).mp = new MercadoPago(this.PUBLIC_KEY, { locale: "pt-BR" });
+        resolve((window as any).mp);
         return;
       }
 
@@ -33,8 +33,8 @@ const Payment: Record<string, any> = {
       script.src = "https://sdk.mercadopago.com/js/v2";
       script.onload = () => {
         console.log("[PAYMENT] SDK carregado!");
-        window.mp = new MercadoPago(this.PUBLIC_KEY, { locale: "pt-BR" });
-        resolve(window.mp);
+        (window as any).mp = new MercadoPago(this.PUBLIC_KEY, { locale: "pt-BR" });
+        resolve((window as any).mp);
       };
       script.onerror = () => {
         console.error("[PAYMENT] Erro ao carregar SDK!");
@@ -366,7 +366,7 @@ const Payment: Record<string, any> = {
     v = v.substring(0, 16);
     // Adiciona espaços a cada 4 dígitos
     v = v.replace(/(\d{4})(?=\d)/g, "$1 ");
-    input.value = v;
+    (input as HTMLInputElement).value = v;
     this.updateCardDisplay();
   },
 
@@ -376,7 +376,7 @@ const Payment: Record<string, any> = {
     if (v.length >= 2) {
       v = v.substring(0, 2) + "/" + v.substring(2);
     }
-    input.value = v;
+    (input as HTMLInputElement).value = v;
     this.updateCardDisplay();
   },
 
@@ -457,26 +457,26 @@ const Payment: Record<string, any> = {
 
     if (btn) {
       btn.innerHTML = '<div style="width:22px;height:22px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Gerando token seguro...';
-      btn.disabled = true;
+      (btn as HTMLButtonElement).disabled = true;
     }
 
        try {
       console.log("[PAYMENT] Criando token via SDK...");
 
       // ═══ ESPERA O SDK CARREGAR ═══
-      if (!window.mp) {
+      if (!(window as any).mp) {
         btn && (btn.innerHTML = '<div style="width:22px;height:22px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Carregando sistema seguro...');
         await this.init();
       }
 
-      if (!window.mp) {
+      if (!(window as any).mp) {
         throw new Error("Mercado Pago não carregou. Verifique sua conexão.");
       }
 
       console.log("[PAYMENT] SDK pronto, criando token...");
 
       // ═══ USA O SDK DO MERCADO PAGO ═══
-      const cardToken = await window.mp.createCardToken({
+      const cardToken = await (window as any).mp.createCardToken({
         cardNumber: cardNumber,
         cardholderName: cardName,
         cardExpirationMonth: expMonth,
@@ -513,7 +513,7 @@ const Payment: Record<string, any> = {
       App.toast("error", "Erro no cartão", e.message || "Verifique os dados do cartão");
       if (btn) {
         btn.innerHTML = '<i class="ph ph-warning-circle" style="font-size: 22px;"></i> Tentar novamente';
-        btn.disabled = false;
+        (btn as HTMLButtonElement).disabled = false;
       }
     }
   },
@@ -571,7 +571,7 @@ const Payment: Record<string, any> = {
         const btn = document.getElementById("btn-pay-card");
         if (btn) {
           btn.innerHTML = '<i class="ph ph-warning-circle" style="font-size: 22px;"></i> Tentar novamente';
-          btn.disabled = false;
+          (btn as HTMLButtonElement).disabled = false;
         }
 
       } else {
@@ -580,7 +580,7 @@ const Payment: Record<string, any> = {
         const btn = document.getElementById("btn-pay-card");
         if (btn) {
           btn.innerHTML = '<i class="ph ph-lock-key" style="font-size: 22px;"></i> Tentar novamente';
-          btn.disabled = false;
+          (btn as HTMLButtonElement).disabled = false;
         }
       }
 
@@ -590,7 +590,7 @@ const Payment: Record<string, any> = {
       const btn = document.getElementById("btn-pay-card");
       if (btn) {
         btn.innerHTML = `<i class="ph ph-warning-circle" style="font-size: 22px;"></i> Tentar novamente`;
-        btn.disabled = false;
+        (btn as HTMLButtonElement).disabled = false;
       }
     }
   },

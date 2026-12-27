@@ -112,7 +112,7 @@ const AuthPage: Record<string, any> = {
       const maxScale = Math.random() * 0.5 + 1;
       const glow = Math.random() * 3 + 1;
 
-      star.style.cssText = `
+      (star as HTMLElement).style.cssText = `
         left: ${x}%;
         top: ${y}%;
         width: ${size}px;
@@ -138,7 +138,7 @@ const AuthPage: Record<string, any> = {
       const y = Math.random() * 100;
       const delay = Math.random() * 4;
 
-      bigStar.style.cssText = `
+      (bigStar as HTMLElement).style.cssText = `
         left: ${x}%;
         top: ${y}%;
         animation-delay: ${delay}s;
@@ -158,7 +158,7 @@ const AuthPage: Record<string, any> = {
         const duration = 2.5 + Math.random() * 2;
         const delay = Math.random() * 12;
 
-        shootingStar.style.cssText = `
+        (shootingStar as HTMLElement).style.cssText = `
           left: ${x}%;
           top: ${y}%;
           --shooting-duration: ${duration}s;
@@ -503,7 +503,7 @@ const AuthPage: Record<string, any> = {
 
     if (btn) {
       btn.textContent = "Salvando...";
-      btn.disabled = true;
+      (btn as HTMLButtonElement).disabled = true;
     }
 
     try {
@@ -521,7 +521,7 @@ const AuthPage: Record<string, any> = {
         }
         if (btn) {
           btn.textContent = "Salvar Nova Senha";
-          btn.disabled = false;
+          (btn as HTMLButtonElement).disabled = false;
         }
         return;
       }
@@ -553,7 +553,7 @@ const AuthPage: Record<string, any> = {
       this.showError("Algo deu errado. Tente novamente.");
       if (btn) {
         btn.textContent = "Salvar Nova Senha";
-        btn.disabled = false;
+        (btn as HTMLButtonElement).disabled = false;
       }
     }
   },
@@ -598,13 +598,13 @@ const AuthPage: Record<string, any> = {
 
     const container = document.getElementById("auth-form-container");
     if (container) {
-      container.style.opacity = "0";
-      container.style.transform = "translateY(10px)";
+      (container as HTMLElement).style.opacity = "0";
+      (container as HTMLElement).style.transform = "translateY(10px)";
 
       setTimeout(() => {
         container.innerHTML = this.renderForm();
-        container.style.opacity = "1";
-        container.style.transform = "translateY(0)";
+        (container as HTMLElement).style.opacity = "1";
+        (container as HTMLElement).style.transform = "translateY(0)";
       }, 150);
     }
   },
@@ -626,7 +626,7 @@ const AuthPage: Record<string, any> = {
       const btn = document.querySelector(".auth-submit");
       if (btn) {
         btn.textContent = "Criando conta...";
-        btn.disabled = true;
+        (btn as HTMLButtonElement).disabled = true;
       }
 
       const result = await Api.register(email, password, name, username);
@@ -635,7 +635,7 @@ const AuthPage: Record<string, any> = {
         this.showError(result.error);
         if (btn) {
           btn.textContent = "Continuar →";
-          btn.disabled = false;
+          (btn as HTMLButtonElement).disabled = false;
         }
         return;
       }
@@ -656,10 +656,10 @@ const AuthPage: Record<string, any> = {
     this.step++;
     const container = document.getElementById("auth-form-container");
     if (container) {
-      container.style.opacity = "0";
+      (container as HTMLElement).style.opacity = "0";
       setTimeout(() => {
         container.innerHTML = this.renderForm();
-        container.style.opacity = "1";
+        (container as HTMLElement).style.opacity = "1";
       }, 150);
     }
   },
@@ -668,10 +668,10 @@ const AuthPage: Record<string, any> = {
     this.step--;
     const container = document.getElementById("auth-form-container");
     if (container) {
-      container.style.opacity = "0";
+      (container as HTMLElement).style.opacity = "0";
       setTimeout(() => {
         container.innerHTML = this.renderForm();
-        container.style.opacity = "1";
+        (container as HTMLElement).style.opacity = "1";
       }, 150);
     }
   },
@@ -694,7 +694,7 @@ const AuthPage: Record<string, any> = {
     const btn = document.querySelector(".auth-submit");
     if (btn) {
       btn.textContent = "Entrando...";
-      btn.disabled = true;
+      (btn as HTMLButtonElement).disabled = true;
     }
 
     try {
@@ -709,7 +709,7 @@ const AuthPage: Record<string, any> = {
         this.showError(result?.error || "Email ou senha incorretos");
         if (btn) {
           btn.textContent = "Entrar";
-          btn.disabled = false;
+          (btn as HTMLButtonElement).disabled = false;
         }
       }
     } catch (e) {
@@ -717,7 +717,7 @@ const AuthPage: Record<string, any> = {
       this.showError("Erro de conexão. Tente novamente.");
       if (btn) {
         btn.textContent = "Entrar";
-        btn.disabled = false;
+        (btn as HTMLButtonElement).disabled = false;
       }
     }
   },
@@ -732,7 +732,7 @@ const AuthPage: Record<string, any> = {
 
     if (btn) {
       btn.textContent = "Enviando...";
-      btn.disabled = true;
+      (btn as HTMLButtonElement).disabled = true;
     }
 
     try {
@@ -743,7 +743,7 @@ const AuthPage: Record<string, any> = {
       if (error) {
         if (error.message?.includes("rate limit") || error.status === 429) {
           this.showError("Muitas tentativas. Aguarde alguns minutos.");
-          if (btn) { btn.textContent = "Enviar link de recuperação"; btn.disabled = false; }
+          if (btn) { btn.textContent = "Enviar link de recuperação"; (btn as HTMLButtonElement).disabled = false; }
           return;
         }
         this.showRecoverSuccess();
@@ -755,7 +755,7 @@ const AuthPage: Record<string, any> = {
     } catch (e) {
       console.error("[RECOVER] Erro:", e);
       this.showError("Erro de conexão. Tente novamente.");
-      if (btn) { btn.textContent = "Enviar link de recuperação"; btn.disabled = false; }
+      if (btn) { btn.textContent = "Enviar link de recuperação"; (btn as HTMLButtonElement).disabled = false; }
     }
   },
 
@@ -844,7 +844,7 @@ const AuthPage: Record<string, any> = {
     });
 
     label.textContent = strength <= 1 ? "Fraca" : strength <= 2 ? "Média" : "Forte";
-    label.style.color =
+    (label as HTMLElement).style.color =
       strength <= 1 ? "#e74c3c" : strength <= 2 ? "var(--yellow)" : "var(--green)";
   },
 
@@ -855,9 +855,9 @@ const AuthPage: Record<string, any> = {
     if (errorEl && errorText) {
       errorText.textContent = message;
       errorEl.classList.remove("hidden");
-      errorEl.style.animation = "none";
+      (errorEl as HTMLElement).style.animation = "none";
       errorEl.offsetHeight;
-      errorEl.style.animation = "shake 0.4s ease";
+      (errorEl as HTMLElement).style.animation = "shake 0.4s ease";
 
       setTimeout(() => errorEl.classList.add("hidden"), 4000);
     }
