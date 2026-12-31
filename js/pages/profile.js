@@ -174,7 +174,7 @@ const ProfilePage = {
   //  LOAD PROFILE
   // ═══════════════════════════════════════
 
-  async loadProfile(userId) {
+   async loadProfile(userId) {
     try {
       const profile = await Api.getProfile(userId);
 
@@ -192,22 +192,18 @@ const ProfilePage = {
         return;
       }
 
-            this.user = profile;
+      // ═══ OVERRIDE: usa avatar/banner do localStorage se disponível ═══
+      var localAvatar = localStorage.getItem("brgeek_user_avatar");
+      var localBanner = localStorage.getItem("brgeek_user_banner");
 
-      // Se acabou de fazer upload, usa dados do localStorage (mais recentes)
-      var justUploaded = localStorage.getItem("brgeek_just_uploaded");
-      if (justUploaded) {
-        var uploadTime = parseInt(justUploaded);
-        if (Date.now() - uploadTime < 30000) {
-          // Usa avatar/banner do localStorage em vez do banco
-          var localAvatar = localStorage.getItem("brgeek_user_avatar");
-          var localBanner = localStorage.getItem("brgeek_user_banner");
-          if (localAvatar) profile.avatar = localAvatar;
-          if (localBanner) profile.banner = localBanner;
-          console.log("[PROFILE] Usando dados locais (upload recente)");
-        }
+      if (localAvatar && localAvatar.startsWith("data:")) {
+        profile.avatar = localAvatar;
+      }
+      if (localBanner && localBanner.startsWith("data:")) {
+        profile.banner = localBanner;
       }
 
+      this.user = profile;
       this.updateUI(profile);
     } catch (e) {
       console.error("[PROFILE] Erro:", e);

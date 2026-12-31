@@ -561,10 +561,10 @@ const App = {
     if (app) app.classList.add("loaded");
   },
 
-   syncEquippedItems: async function(userId) {
+    syncEquippedItems: async function(userId) {
     if (!userId || typeof _sb === "undefined") return;
     try {
-      // ═══ MOLDURA EQUIPADA ═══
+      // Só sincroniza MOLDURA e ITENS DA LOJA — NUNCA toca em avatar/banner
       var frameResult = await _sb.from("user_frames").select("frame_id").eq("user_id", userId).eq("is_equipped", true).maybeSingle();
       if (frameResult.data && frameResult.data.frame_id) {
         var frameInfo = await _sb.from("avatar_frames").select("css_class").eq("id", frameResult.data.frame_id).maybeSingle();
@@ -575,7 +575,6 @@ const App = {
         }
       }
 
-      // ═══ ITENS EQUIPADOS (loja) ═══
       var equippedResult = await _sb.from("user_equipped").select("*").eq("user_id", userId).maybeSingle();
       if (equippedResult.data) {
         var eq = equippedResult.data;
@@ -586,41 +585,8 @@ const App = {
         if (eq.theme_id) localStorage.setItem("brgeek_equipped_theme", eq.theme_id);
       }
 
-      // ═══ NÃO sobrescreve avatar/banner! Usa só se não tiver no localStorage ═══
-      var localAvatar = localStorage.getItem("brgeek_user_avatar");
-      var localBanner = localStorage.getItem("brgeek_user_banner");
-      var justUploaded = localStorage.getItem("brgeek_just_uploaded");
-
-      // Se acabou de fazer upload, NÃO sobrescreve!
-      if (justUploaded) {
-        var uploadTime = parseInt(justUploaded);
-        var now = Date.now();
-        // Protege por 30 segundos após upload
-        if (now - uploadTime < 30000) {
-          console.log("[SYNC] Upload recente detectado, mantendo dados locais");
-          if (App.updateTopbarAvatar) App.updateTopbarAvatar();
-          return;
-        } else {
-          // Limpa flag depois de 30s
-          localStorage.removeItem("brgeek_just_uploaded");
-        }
-      }
-
-      // Só busca do banco se NÃO tem no localStorage
-      if (!localAvatar || !localBanner) {
-        var profileResult = await _sb.from("profiles").select("avatar, banner").eq("id", userId).maybeSingle();
-        if (profileResult.data) {
-          if (!localAvatar && profileResult.data.avatar) {
-            localStorage.setItem("brgeek_user_avatar", profileResult.data.avatar);
-          }
-          if (!localBanner && profileResult.data.banner) {
-            localStorage.setItem("brgeek_user_banner", profileResult.data.banner);
-          }
-        }
-      }
-
       if (App.updateTopbarAvatar) App.updateTopbarAvatar();
-      console.log("[SYNC] Tudo sincronizado! ✅");
+      console.log("[SYNC] Itens sincronizados! ✅");
     } catch (e) {
       console.error("[SYNC] Erro:", e);
     }

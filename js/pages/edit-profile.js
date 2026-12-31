@@ -301,7 +301,7 @@ const EditProfilePage = {
   //  SAVE
   // ═══════════════════════════════════════
 
-  async save() {
+   async save() {
     var userId = Api.getUserId();
     if (!userId) return;
 
@@ -314,7 +314,6 @@ const EditProfilePage = {
     if (!name) { App.toast("error", "Erro", "Preencha seu nome"); return; }
     if (!username) { App.toast("error", "Erro", "Escolha um username"); return; }
 
-    // Botão loading
     var btn = document.getElementById("ep-save-btn");
     if (btn) {
       btn.disabled = true;
@@ -322,8 +321,8 @@ const EditProfilePage = {
     }
 
     try {
-      // Monta objeto de atualização
-      var updates = {
+      // ═══ DADOS DE TEXTO (sempre funciona) ═══
+      var textUpdates = {
         name: name,
         username: "@" + username,
         bio: bio,
@@ -331,58 +330,74 @@ const EditProfilePage = {
         country: country,
       };
 
-            // Marca que acabou de fazer upload (protege contra sync sobrescrever)
-      if (this.newAvatar !== null || this.newBanner !== null) {
-        localStorage.setItem("brgeek_just_uploaded", Date.now().toString());
-      }
+      console.log("[EDIT] Salvando dados de texto...");
+      var textResult = await Api.updateProfile(userId, textUpdates);
+      console.log("[EDIT] Texto resultado:", textResult);
 
-      // Avatar novo?
+      // ═══ AVATAR (salva no localStorage + tenta banco) ═══
       if (this.newAvatar !== null) {
-        updates.avatar = this.newAvatar;
-      }
+        console.log("[EDIT] Salvando avatar, tamanho:", this.newAvatar.length);
 
-      // Banner novo?
-      if (this.newBanner !== null) {
-        updates.banner = this.newBanner;
-      }
+        // Salva no localStorage PRIMEIRO (sempre funciona)
+        if (this.newAvatar === "") {
+          localStorage.removeItem("brgeek_user_avatar");
+        } else {
+          localStorage.setItem("brgeek_user_avatar", this.newAvatar);
+        }
 
-      console.log("[EDIT PROFILE] Salvando:", Object.keys(updates));
+        // Tenta salvar no banco (pode falhar se for muito grande)
+        try {
+          var avatarResult = await Api.updateProfile(userId, { avatar: this.newAvatar });
+          console.log("[EDIT] Avatar no banco resultado:", avatarResult);
+        } catch (avatarErr) {
+          console.warn("[EDIT] Avatar NÃO salvou no banco (usando localStorage):", avatarErr.message);
+        }
 
-      // Salva no banco
-      var result = await Api.updateProfile(userId, updates);
-      console.log("[EDIT PROFILE] Resultado:", result);
-
-      // Atualiza localStorage
-      if (this.newAvatar !== null && this.newAvatar !== "") {
-        localStorage.setItem("brgeek_user_avatar", this.newAvatar);
         if (typeof App !== "undefined" && App.updateTopbarAvatar) App.updateTopbarAvatar();
       }
-      if (this.newBanner !== null && this.newBanner !== "") {
-        localStorage.setItem("brgeek_user_banner", this.newBanner);
+
+      // ═══ BANNER (salva no localStorage + tenta banco) ═══
+      if (this.newBanner !== null) {
+        console.log("[EDIT] Salvando banner, tamanho:", this.newBanner.length);
+
+        // Salva no localStorage PRIMEIRO (sempre funciona)
+        if (this.newBanner === "") {
+          localStorage.removeItem("brgeek_user_banner");
+        } else {
+          localStorage.setItem("brgeek_user_banner", this.newBanner);
+        }
+
+        // Tenta salvar no banco (pode falhar se for muito grande)
+        try {
+          var bannerResult = await Api.updateProfile(userId, { banner: this.newBanner });
+          console.log("[EDIT] Banner no banco resultado:", bannerResult);
+        } catch (bannerErr) {
+          console.warn("[EDIT] Banner NÃO salvou no banco (usando localStorage):", bannerErr.message);
+        }
       }
 
-      // Limpa cache do EquippedRenderer
+      // ═══ MARCA UPLOAD RECENTE ═══
+      localStorage.setItem("brgeek_just_uploaded", Date.now().toString());
+
+      // Limpa cache
       if (typeof EquippedRenderer !== "undefined") {
         EquippedRenderer.clear();
       }
 
-      // Reseta flags
       this.newAvatar = null;
       this.newBanner = null;
 
-      App.toast("success", "Perfil salvo! ✅", "Todas as alterações foram aplicadas");
+      App.toast("success", "Perfil salvo! ✅", "");
 
-      // Volta pro perfil depois de 1s
       setTimeout(function() {
         window.location.hash = "#/profile";
-      }, 1000);
+      }, 800);
 
     } catch (e) {
       console.error("[EDIT PROFILE] Erro:", e);
       App.toast("error", "Erro ao salvar", e.message || "Tente novamente");
     }
 
-    // Restaura botão
     if (btn) {
       btn.disabled = false;
       btn.innerHTML = '<i class="ph ph-check-circle" style="font-size: 20px;"></i> Salvar Alterações';

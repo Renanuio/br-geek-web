@@ -275,16 +275,18 @@ const EquippedRenderer = {
   //  RENDERIZAÇÃO COMPLETA DO PERFIL
   // ═══════════════════════════════════════
 
-   renderFullProfile: function(profile) {
+    renderFullProfile: function(profile) {
     var self = this;
-           var avatarUrl;
-    if (profile.avatar) {
-      // Se é data URL (base64 do upload), usa direto
-      if (profile.avatar.startsWith("data:")) {
-        avatarUrl = profile.avatar;
-      } else {
-        avatarUrl = (typeof Utils !== "undefined" && Utils.safeImage) ? Utils.safeImage(profile.avatar) : profile.avatar;
-      }
+
+    // ═══ AVATAR: localStorage > banco > default ═══
+    var avatarUrl;
+    var localAvatar = localStorage.getItem("brgeek_user_avatar");
+    if (localAvatar && localAvatar.startsWith("data:")) {
+      avatarUrl = localAvatar;
+    } else if (profile.avatar && profile.avatar.startsWith("data:")) {
+      avatarUrl = profile.avatar;
+    } else if (profile.avatar) {
+      avatarUrl = (typeof Utils !== "undefined" && Utils.safeImage) ? Utils.safeImage(profile.avatar) : profile.avatar;
     } else {
       avatarUrl = "https://api.dicebear.com/9.x/adventurer/svg?seed=geek";
     }
@@ -293,30 +295,29 @@ const EquippedRenderer = {
     var themeClass = this.getThemeClass();
     var effectClass = this.getEffectClass();
 
-         // ═══ BANNER: loja > upload custom > default ═══
+    // ═══ BANNER: loja > localStorage > banco > default ═══
     var bannerHTML = "";
     var hasBanner = false;
 
     if (this.equipped.banner) {
       bannerHTML = this.renderBanner(profile);
       hasBanner = true;
-    } else if (profile && profile.banner) {
-      // Banner customizado (upload) — aceita data URL direto
-      var bUrl = profile.banner.startsWith("data:") ? profile.banner : ((typeof Utils !== "undefined" && Utils.safeImage) ? Utils.safeImage(profile.banner) : profile.banner);
-      bannerHTML = '<img src="' + bUrl + '" alt="Banner" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\';">';
-      hasBanner = true;
+    } else {
+      var localBanner = localStorage.getItem("brgeek_user_banner");
+      if (localBanner && localBanner.startsWith("data:")) {
+        bannerHTML = '<img src="' + localBanner + '" alt="Banner" style="width:100%;height:100%;object-fit:cover;">';
+        hasBanner = true;
+      } else if (profile && profile.banner) {
+        var bUrl = profile.banner.startsWith("data:") ? profile.banner : ((typeof Utils !== "undefined" && Utils.safeImage) ? Utils.safeImage(profile.banner) : profile.banner);
+        bannerHTML = '<img src="' + bUrl + '" alt="Banner" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\';">';
+        hasBanner = true;
+      }
     }
 
     return `
       <div class="profile-equipped-wrapper ${themeClass} ${this.equipped.aura ? 'has-aura' : ''}" style="position:relative;">
-
-        <!-- Aura -->
         ${this.renderAura()}
-
-        <!-- Partículas -->
         ${this.renderParticles()}
-
-        <!-- Banner -->
         <div class="animate-fade-up" style="position: relative; margin: calc(-1 * var(--space-xl)); margin-bottom: 0; height: 220px; overflow: hidden; border-radius: 0 0 var(--radius-xl) var(--radius-xl);">
           ${hasBanner
             ? '<div id="profile-banner" style="width:100%;height:100%;">' + bannerHTML + '</div>'
@@ -324,15 +325,9 @@ const EquippedRenderer = {
           }
           <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 100px; background: linear-gradient(to top, var(--bg-primary), transparent);"></div>
         </div>
-
-        <!-- Profile Info -->
         <div class="animate-fade-up stagger-1" style="margin-top: -60px; display: flex; align-items: flex-end; gap: 20px; position: relative; z-index: 2;">
-
-          <!-- Avatar com TODOS os itens -->
           <div style="position: relative;">
-            <!-- Costas (atrás do avatar) -->
             ${this.renderBack()}
-
             <div style="width: 110px; height: 110px; position: relative;">
               <div class="frame-container frame-lg ${frameClass} ${effectClass}"
                    style="width:110px;height:110px;display:flex;align-items:center;justify-content:center;">
@@ -344,11 +339,8 @@ const EquippedRenderer = {
               ${this.renderFace()}
               ${this.renderPet()}
             </div>
-
             <div style="position: absolute; bottom: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--green); border: 3px solid var(--bg-primary); z-index: 5;"></div>
           </div>
-
-          <!-- Name + Title + Badge -->
           <div style="flex: 1; padding-bottom: 8px;">
             <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
               <h1 id="profile-name" style="font-size: var(--fs-xl); font-weight: 900; letter-spacing: -0.5px; margin: 0;">
