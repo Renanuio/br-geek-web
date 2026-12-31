@@ -108,6 +108,10 @@ const App = {
         <a href="#/shop" class="nav-item"><i class="ph ph-shopping-cart"></i><span>Loja</span></a>
         ${isAdmin ? `<a href="#/admin" class="nav-item"><i class="ph ph-shield-check"></i><span>Admin</span></a>` : ""}
         <a href="#/profile" class="nav-item"><i class="ph ph-user"></i><span>Perfil</span></a>
+            case "#/edit-profile":
+      pageContent.innerHTML = EditProfilePage.render();
+      EditProfilePage.init();
+      break;
       `;
     } catch (e) {
       console.error("[NAV] Erro:", e);

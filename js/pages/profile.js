@@ -37,9 +37,9 @@ const ProfilePage = {
 
         <!-- BOTÕES -->
         <div style="display: flex; gap: 10px; padding-bottom: 8px; margin-top: 12px;">
-          <button class="btn btn-secondary btn-sm" onclick="window.location.hash='#/edit-profile'">
-            <i class="ph ph-pencil-simple"></i> Editar
-          </button>
+         <button class="btn btn-secondary btn-sm" onclick="window.location.hash='#/edit-profile'">
+  <i class="ph ph-pencil-simple"></i> Editar
+</button>
           <button class="btn btn-ghost btn-icon" onclick="Api.logout()">
             <i class="ph ph-sign-out"></i>
           </button>
