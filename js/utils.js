@@ -31,12 +31,13 @@ const Utils = {
   },
 
   safeImage(url) {
-    const fallback = "assets/images/placeholder.svg";
-    if (!url) return fallback;
-    if (url.startsWith("file://") || url.startsWith("blob:")) return fallback;
-    if (url.length < 10) return fallback;
-    return url;
-  },
+  if (!url) return "assets/images/placeholder.svg";
+  // Data URLs (base64) - aceita direto
+  if (url.startsWith("data:")) return url;
+  // URLs normais
+  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("assets/") || url.startsWith("/")) return url;
+  return "assets/images/placeholder.svg";
+},
 
   // Sanitize HTML
   escapeHtml(str) {

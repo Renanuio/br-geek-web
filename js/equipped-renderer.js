@@ -277,9 +277,17 @@ const EquippedRenderer = {
 
    renderFullProfile: function(profile) {
     var self = this;
-    var avatarUrl = profile.avatar
-      ? Utils.safeImage(profile.avatar)
-      : "https://api.dicebear.com/9.x/adventurer/svg?seed=geek";
+           var avatarUrl;
+    if (profile.avatar) {
+      // Se é data URL (base64 do upload), usa direto
+      if (profile.avatar.startsWith("data:")) {
+        avatarUrl = profile.avatar;
+      } else {
+        avatarUrl = (typeof Utils !== "undefined" && Utils.safeImage) ? Utils.safeImage(profile.avatar) : profile.avatar;
+      }
+    } else {
+      avatarUrl = "https://api.dicebear.com/9.x/adventurer/svg?seed=geek";
+    }
 
     var frameClass = this.getFrameClass() || (typeof getEquippedFrame === "function" ? getEquippedFrame() : "");
     var themeClass = this.getThemeClass();

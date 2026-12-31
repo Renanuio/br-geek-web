@@ -1000,6 +1000,11 @@ ${[
           await Api.updateProfile(userId, { avatar: dataUrl });
           SettingsPage.userProfile = await Api.getProfile(userId);
           App.toast("success", "Avatar atualizado! ✅", "");
+                  // Limpa cache pra recarregar com avatar novo
+        if (typeof EquippedRenderer !== "undefined") {
+          EquippedRenderer.clear();
+        }
+        localStorage.setItem("brgeek_user_avatar", dataUrl);
         }
       };
       reader.readAsDataURL(file);

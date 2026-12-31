@@ -225,8 +225,10 @@ const ProfilePage = {
 
   updateUI(profile) {
     // Sincroniza avatar
-    if (profile.avatar) {
-      localStorage.setItem("brgeek_user_avatar", profile.avatar);
+        if (profile.avatar) {
+      // Salva no localStorage pra topbar usar
+      var avatarSrc = profile.avatar.startsWith("data:") ? profile.avatar : profile.avatar;
+      localStorage.setItem("brgeek_user_avatar", avatarSrc);
       if (typeof App !== "undefined" && App.updateTopbarAvatar) App.updateTopbarAvatar();
     }
         // Sincroniza banner do banco
