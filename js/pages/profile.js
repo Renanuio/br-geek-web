@@ -192,7 +192,22 @@ const ProfilePage = {
         return;
       }
 
-      this.user = profile;
+            this.user = profile;
+
+      // Se acabou de fazer upload, usa dados do localStorage (mais recentes)
+      var justUploaded = localStorage.getItem("brgeek_just_uploaded");
+      if (justUploaded) {
+        var uploadTime = parseInt(justUploaded);
+        if (Date.now() - uploadTime < 30000) {
+          // Usa avatar/banner do localStorage em vez do banco
+          var localAvatar = localStorage.getItem("brgeek_user_avatar");
+          var localBanner = localStorage.getItem("brgeek_user_banner");
+          if (localAvatar) profile.avatar = localAvatar;
+          if (localBanner) profile.banner = localBanner;
+          console.log("[PROFILE] Usando dados locais (upload recente)");
+        }
+      }
+
       this.updateUI(profile);
     } catch (e) {
       console.error("[PROFILE] Erro:", e);
@@ -226,9 +241,12 @@ const ProfilePage = {
   updateUI(profile) {
     // Sincroniza avatar
         if (profile.avatar) {
-      // Salva no localStorage pra topbar usar
-      var avatarSrc = profile.avatar.startsWith("data:") ? profile.avatar : profile.avatar;
-      localStorage.setItem("brgeek_user_avatar", avatarSrc);
+      // Só salva no localStorage se NÃO tem upload recente
+      var ju = localStorage.getItem("brgeek_just_uploaded");
+      var isRecentUpload = ju && (Date.now() - parseInt(ju) < 30000);
+      if (!isRecentUpload) {
+        localStorage.setItem("brgeek_user_avatar", profile.avatar);
+      }
       if (typeof App !== "undefined" && App.updateTopbarAvatar) App.updateTopbarAvatar();
     }
         // Sincroniza banner do banco

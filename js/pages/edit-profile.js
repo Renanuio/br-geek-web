@@ -331,6 +331,11 @@ const EditProfilePage = {
         country: country,
       };
 
+            // Marca que acabou de fazer upload (protege contra sync sobrescrever)
+      if (this.newAvatar !== null || this.newBanner !== null) {
+        localStorage.setItem("brgeek_just_uploaded", Date.now().toString());
+      }
+
       // Avatar novo?
       if (this.newAvatar !== null) {
         updates.avatar = this.newAvatar;
