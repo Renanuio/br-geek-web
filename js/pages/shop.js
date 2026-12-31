@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════
-//  BR-GEEK — SHOP PAGE (atualizado com todas as categorias)
+//  BR-GEEK — SHOP PAGE (atualizado + admin grátis)
 // ═══════════════════════════════════════════════════════════
 
 const ShopPage = {
@@ -9,6 +9,9 @@ const ShopPage = {
   inventory: [],
   userVip: false,
   vipExpires: null,
+  _isAdmin: false,
+  _searchQuery: "",
+  _selectedPayment: "pix",
 
   // ═══ HELPERS ═══
 
@@ -40,8 +43,6 @@ const ShopPage = {
     legendary: { color: "#F59E0B", bg: "rgba(245,158,11,0.1)",   label: "Lendário" },
   },
 
-  // ═══ TODAS AS CATEGORIAS (nosso site + mobile) ═══
-
   categories: {
     all:        { label: "Tudo",         icon: "squares-four" },
     frame:      { label: "Molduras",     icon: "circle-notch" },
@@ -59,19 +60,11 @@ const ShopPage = {
     vip:        { label: "VIP",          icon: "star" },
   },
 
-  // Ícones para itens sem imagem (por tipo)
   typeIcons: {
-    frame:      "circle-notch",
-    banner:     "image",
-    badge:      "medal",
-    theme:      "paint-brush",
-    title:      "crown",
-    effect:     "sparkle",
-    aura:       "fire",
-    particles:  "confetti",
-    pet:        "cat",
-    accessory:  "sunglasses",
-    mascotes:   "cat",
+    frame: "circle-notch", banner: "image", badge: "medal",
+    theme: "paint-brush", title: "crown", effect: "sparkle",
+    aura: "fire", particles: "confetti", pet: "cat",
+    accessory: "sunglasses", mascotes: "cat",
   },
 
   // ═══════════════════════════════════════
@@ -94,7 +87,7 @@ const ShopPage = {
           <div style="font-size: 14px; color: rgba(255,255,255,0.4); margin-top: 4px;">Personalize seu perfil com itens exclusivos</div>
         </div>
 
-        <!-- VIP Status -->
+        <!-- VIP / Admin Status -->
         <div id="vip-status-badge">
           <div style="padding: 12px 20px; border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 10px;">
             <i class="ph ph-star" style="font-size: 20px; color: rgba(255,255,255,0.3);"></i>
@@ -149,7 +142,6 @@ const ShopPage = {
 
     App.renderInMain(html);
     this.loadShop();
-    this.loadVipStatus();
   },
 
   switchCategory: function(cat) {
@@ -163,7 +155,7 @@ const ShopPage = {
   },
 
   // ═══════════════════════════════════════
-  //  LOAD SHOP DATA
+  //  LOAD SHOP DATA + ADMIN CHECK
   // ═══════════════════════════════════════
 
   loadShop: function() {
@@ -172,17 +164,83 @@ const ShopPage = {
     var container = document.getElementById("shop-content");
     if (!container) return;
 
+    // Carrega tudo em paralelo
     Promise.all([
       _sb.from("shop_items").select("*").eq("active", true).order("price", { ascending: true }),
       _sb.from("user_inventory").select("*").eq("user_id", user.id),
+      _sb.from("profiles").select("is_admin, role, is_premium").eq("id", user.id).maybeSingle(),
+      _sb.from("vip_subscriptions").select("*").eq("user_id", user.id).eq("status", "active").maybeSingle()
     ]).then(function(results) {
       self.items = results[0].data || [];
       self.inventory = results[1].data || [];
 
-      self.loadVipStatus();
+      var profile = results[2].data;
+      var vipSub = results[3].data;
+
+      // ═══ DETECTA ADMIN ═══
+      self._isAdmin = !!(profile && (profile.is_admin === true || profile.role === "admin"));
+      localStorage.setItem("brgeek_is_admin", self._isAdmin ? "true" : "false");
+
+      // ═══ VIP: admin é sempre VIP ═══
+      if (self._isAdmin) {
+        self.userVip = true;
+        self.vipExpires = null;
+      } else if (vipSub && new Date(vipSub.expires_at) > new Date()) {
+        self.userVip = true;
+        self.vipExpires = vipSub.expires_at;
+      } else {
+        self.userVip = false;
+        self.vipExpires = null;
+      }
+
+      localStorage.setItem("brgeek_is_vip", self.userVip ? "true" : "false");
+
+      self.updateVipBadge();
       self.filterAndRender();
     });
   },
+
+  // ═══════════════════════════════════════
+  //  VIP / ADMIN BADGE
+  // ═══════════════════════════════════════
+
+  updateVipBadge: function() {
+    var badge = document.getElementById("vip-status-badge");
+    if (!badge) return;
+
+    if (this._isAdmin) {
+      badge.innerHTML = `
+        <div style="padding: 12px 20px; border-radius: 14px; background: rgba(255,92,77,0.12); border: 1px solid rgba(255,92,77,0.2); display: flex; align-items: center; gap: 10px;">
+          <i class="ph ph-shield-check" style="font-size: 20px; color: #FF5C4D;"></i>
+          <div>
+            <div style="font-size: 12px; color: rgba(255,92,77,0.6);">Status</div>
+            <div style="font-size: 14px; font-weight: 700; color: #FF5C4D;">Admin VIP ✨</div>
+          </div>
+        </div>`;
+    } else if (this.userVip) {
+      badge.innerHTML = `
+        <div style="padding: 12px 20px; border-radius: 14px; background: rgba(255,184,77,0.12); border: 1px solid rgba(255,184,77,0.2); display: flex; align-items: center; gap: 10px;">
+          <i class="ph ph-crown-fill" style="font-size: 20px; color: #FFB84D;"></i>
+          <div>
+            <div style="font-size: 12px; color: rgba(255,184,77,0.6);">Status</div>
+            <div style="font-size: 14px; font-weight: 700; color: #FFB84D;">VIP Ativo</div>
+          </div>
+        </div>`;
+    } else {
+      badge.innerHTML = `
+        <div style="padding: 12px 20px; border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 10px;">
+          <i class="ph ph-star" style="font-size: 20px; color: rgba(255,255,255,0.3);"></i>
+          <div>
+            <div style="font-size: 12px; color: rgba(255,255,255,0.3);">Status</div>
+            <div style="font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.5);">Sem VIP</div>
+          </div>
+        </div>`;
+    }
+  },
+
+  // ═══════════════════════════════════════
+  //  FILTER & RENDER
+  // ═══════════════════════════════════════
 
   filterAndRender: function() {
     var self = this;
@@ -196,14 +254,12 @@ const ShopPage = {
 
     var filtered = this.items;
 
-    // Filtra por categoria (type OU category)
     if (this.activeCategory !== "all") {
       filtered = filtered.filter(function(item) {
         return item.type === self.activeCategory || item.category === self.activeCategory;
       });
     }
 
-    // Filtra por busca
     if (this._searchQuery) {
       var q = this._searchQuery.toLowerCase();
       filtered = filtered.filter(function(item) {
@@ -222,7 +278,20 @@ const ShopPage = {
       return;
     }
 
-    container.innerHTML = `
+    // Banner admin
+    var adminBanner = "";
+    if (this._isAdmin) {
+      adminBanner = `
+        <div style="padding: 14px 20px; border-radius: 14px; background: rgba(255,92,77,0.08); border: 1px solid rgba(255,92,77,0.15); margin-bottom: 16px; display: flex; align-items: center; gap: 10px;">
+          <i class="ph ph-shield-check" style="font-size: 20px; color: #FF5C4D;"></i>
+          <div>
+            <div style="font-size: 14px; font-weight: 700; color: #FF5C4D;">Modo Admin</div>
+            <div style="font-size: 12px; color: rgba(255,255,255,0.35);">Todos os itens são grátis para você!</div>
+          </div>
+        </div>`;
+    }
+
+    container.innerHTML = adminBanner + `
       <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
         <div style="font-size: 13px; color: rgba(255,255,255,0.3);">${filtered.length} itens</div>
       </div>
@@ -259,8 +328,16 @@ const ShopPage = {
           <span style="font-size: 10px; font-weight: 800; color: ${rarity.color}; text-transform: uppercase; letter-spacing: 0.5px;">${rarity.label}</span>
         </div>
 
+        <!-- Admin free tag -->
+        ${this._isAdmin && !owned ? `
+          <div style="position: absolute; top: 10px; right: 10px; z-index: 2;
+            padding: 4px 10px; border-radius: 8px; background: rgba(255,92,77,0.15);">
+            <span style="font-size: 10px; font-weight: 800; color: #FF5C4D;">GRÁTIS</span>
+          </div>
+        ` : ""}
+
         <!-- VIP tag -->
-        ${item.is_vip ? `
+        ${item.is_vip && !this._isAdmin ? `
           <div style="position: absolute; top: 10px; right: 10px; z-index: 2;
             padding: 4px 10px; border-radius: 8px; background: rgba(255,184,77,0.15);">
             <span style="font-size: 10px; font-weight: 800; color: #FFB84D;">VIP</span>
@@ -269,7 +346,7 @@ const ShopPage = {
 
         <!-- Owned tag -->
         ${owned ? `
-          <div style="position: absolute; top: ${item.is_vip ? "40px" : "10px"}; right: 10px; z-index: 2;
+          <div style="position: absolute; top: ${item.is_vip && !this._isAdmin ? "40px" : "10px"}; right: 10px; z-index: 2;
             padding: 4px 10px; border-radius: 8px; background: rgba(46,204,113,0.15);">
             <span style="font-size: 10px; font-weight: 800; color: #2ECC71;">Possui</span>
           </div>
@@ -293,19 +370,23 @@ const ShopPage = {
           <!-- Price -->
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <div>
-              ${item.original_price && item.original_price > item.price ? `
-                <div style="font-size: 11px; color: rgba(255,255,255,0.25); text-decoration: line-through;">
-                  ${this.formatPriceShort(item.original_price)}
-                </div>
-              ` : ""}
-              <div style="font-size: 18px; font-weight: 900; color: ${owned ? "#2ECC71" : "#FF5C4D"};">
-                ${owned ? "Na carteira" : this.formatPrice(item.price)}
-              </div>
+              ${this._isAdmin && !owned ? `
+                <div style="font-size: 18px; font-weight: 900; color: #FF5C4D;">Grátis (Admin)</div>
+              ` : owned ? `
+                <div style="font-size: 18px; font-weight: 900; color: #2ECC71;">Na carteira</div>
+              ` : `
+                ${item.original_price && item.original_price > item.price ? `
+                  <div style="font-size: 11px; color: rgba(255,255,255,0.25); text-decoration: line-through;">
+                    ${this.formatPriceShort(item.original_price)}
+                  </div>
+                ` : ""}
+                <div style="font-size: 18px; font-weight: 900; color: #FF5C4D;">${this.formatPrice(item.price)}</div>
+              `}
             </div>
 
             ${!owned ? `
-              <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255,92,77,0.15); display: flex; align-items: center; justify-content: center;">
-                <i class="ph ph-${vipLocked ? "lock" : "shopping-cart-simple"}" style="font-size: 18px; color: ${vipLocked ? "#FFB84D" : "#FF5C4D"};"></i>
+              <div style="width: 36px; height: 36px; border-radius: 10px; background: ${this._isAdmin ? "rgba(46,204,113,0.15)" : "rgba(255,92,77,0.15)"}; display: flex; align-items: center; justify-content: center;">
+                <i class="ph ph-${this._isAdmin ? "plus-circle" : (vipLocked ? "lock" : "shopping-cart-simple")}" style="font-size: 18px; color: ${this._isAdmin ? "#2ECC71" : (vipLocked ? "#FFB84D" : "#FF5C4D")};"></i>
               </div>
             ` : ""}
           </div>
@@ -324,7 +405,7 @@ const ShopPage = {
 
     var rarity = this.rarityColors[item.rarity] || this.rarityColors.common;
     var owned = this.inventory.some(function(inv) { return inv.item_id === item.id; });
-    var vipLocked = item.is_vip && !this.userVip;
+    var vipLocked = item.is_vip && !this.userVip && !this._isAdmin;
     var icon = this.typeIcons[item.type] || this.typeIcons[item.category] || "gift";
 
     App.openModal(item.name, `
@@ -341,6 +422,7 @@ const ShopPage = {
         <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
           <span style="padding: 4px 12px; border-radius: 8px; background: ${rarity.bg}; color: ${rarity.color}; font-size: 11px; font-weight: 800;">${rarity.label}</span>
           <span style="padding: 4px 12px; border-radius: 8px; background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.4); font-size: 11px; font-weight: 700;">${item.type || item.category || ""}</span>
+          ${this._isAdmin ? '<span style="padding: 4px 12px; border-radius: 8px; background: rgba(255,92,77,0.12); color: #FF5C4D; font-size: 11px; font-weight: 800;">ADMIN GRÁTIS</span>' : ""}
           ${item.is_vip ? '<span style="padding: 4px 12px; border-radius: 8px; background: rgba(255,184,77,0.12); color: #FFB84D; font-size: 11px; font-weight: 800;">VIP EXCLUSIVO</span>' : ""}
           ${item.is_limited ? '<span style="padding: 4px 12px; border-radius: 8px; background: rgba(255,92,77,0.12); color: #FF5C4D; font-size: 11px; font-weight: 800;">LIMITADO</span>' : ""}
           ${owned ? '<span style="padding: 4px 12px; border-radius: 8px; background: rgba(46,204,113,0.12); color: #2ECC71; font-size: 11px; font-weight: 800;">JÁ POSSUI</span>' : ""}
@@ -351,7 +433,7 @@ const ShopPage = {
           ${item.description || "Sem descrição."}
         </div>
 
-        <!-- Price + Buy -->
+        <!-- Action -->
         ${owned ? `
           <button onclick="App.closeModal(); ShopPage.equipItem('${item.id}')" style="
             width: 100%; padding: 16px; border: none; border-radius: 14px;
@@ -359,6 +441,18 @@ const ShopPage = {
             color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
           ">
             <i class="ph ph-check-circle" style="margin-right: 8px;"></i>Equipar Item
+          </button>
+        ` : this._isAdmin ? `
+          <div style="text-align: center; padding: 16px; background: rgba(255,92,77,0.08); border: 1px solid rgba(255,92,77,0.15); border-radius: 14px; margin-bottom: 12px;">
+            <i class="ph ph-shield-check" style="font-size: 24px; color: #FF5C4D;"></i>
+            <div style="font-size: 14px; color: #FF5C4D; font-weight: 700; margin-top: 8px;">Grátis para Admin</div>
+          </div>
+          <button onclick="App.closeModal(); ShopPage.adminGetItem('${item.id}')" style="
+            width: 100%; padding: 16px; border: none; border-radius: 14px;
+            background: linear-gradient(135deg, #FF5C4D, #E04030);
+            color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
+          ">
+            <i class="ph ph-plus-circle" style="margin-right: 8px;"></i>Desbloquear Grátis (Admin)
           </button>
         ` : vipLocked ? `
           <div style="text-align: center; padding: 16px; background: rgba(255,184,77,0.08); border: 1px solid rgba(255,184,77,0.15); border-radius: 14px; margin-bottom: 12px;">
@@ -403,6 +497,51 @@ const ShopPage = {
   },
 
   // ═══════════════════════════════════════
+  //  ADMIN: PEGAR ITEM GRÁTIS
+  // ═══════════════════════════════════════
+
+  adminGetItem: function(itemId) {
+    var self = this;
+    var user = this.getUser();
+    var item = this.items.find(function(i) { return i.id === itemId; });
+    if (!item) return;
+
+    _sb.from("user_inventory").insert({
+      id: this.uid(),
+      user_id: user.id,
+      item_id: item.id,
+      item_name: item.name,
+      item_category: item.type || item.category || "",
+      item_image: item.image_url || "",
+      equipped: false,
+      purchased_at: new Date().toISOString(),
+      price_paid: 0
+    }).then(function(result) {
+      if (result.error) {
+        App.toast("error", "Erro", result.error.message);
+        return;
+      }
+
+      // Registra transação zerada
+      _sb.from("transactions").insert({
+        id: "tx-" + Date.now(),
+        user_id: user.id,
+        item_id: item.id,
+        item_name: item.name,
+        amount: 0,
+        currency: "BRL",
+        payment_method: "admin",
+        status: "approved",
+        payment_id: "admin-free-" + Date.now(),
+        created_at: new Date().toISOString()
+      }).then(function(){}).catch(function(){});
+
+      App.toast("success", "Admin!", item.name + " desbloqueado (grátis)");
+      self.loadShop();
+    });
+  },
+
+  // ═══════════════════════════════════════
   //  VIP SECTION
   // ═══════════════════════════════════════
 
@@ -428,7 +567,12 @@ const ShopPage = {
             Desbloqueie todos os benefícios e tenha a melhor experiência geek
           </div>
 
-          ${isVip ? `
+          ${this._isAdmin ? `
+            <div style="margin-top: 20px; padding: 12px 24px; border-radius: 12px; background: rgba(255,92,77,0.15); display: inline-flex; align-items: center; gap: 10px; position: relative; z-index: 1;">
+              <i class="ph ph-shield-check" style="font-size: 20px; color: #FF5C4D;"></i>
+              <span style="font-size: 14px; font-weight: 700; color: #FF5C4D;">Admin — VIP Automático!</span>
+            </div>
+          ` : isVip ? `
             <div style="margin-top: 20px; padding: 12px 24px; border-radius: 12px; background: rgba(46,204,113,0.15); display: inline-flex; align-items: center; gap: 10px; position: relative; z-index: 1;">
               <i class="ph ph-check-circle-fill" style="font-size: 20px; color: #2ECC71;"></i>
               <span style="font-size: 14px; font-weight: 700; color: #2ECC71;">VIP Ativo!</span>
@@ -442,7 +586,6 @@ const ShopPage = {
             <i class="ph ph-sparkle" style="color: #FFB84D;"></i>
             Benefícios VIP
           </div>
-
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
             ${[
               { icon: "eye-slash",   title: "Sem Anúncios",        desc: "Navegue sem interrupções" },
@@ -469,101 +612,86 @@ const ShopPage = {
           </div>
         </div>
 
-               <!-- Plans (preços do Pricing) -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        ${this._isAdmin ? `
+          <!-- Admin: não precisa comprar VIP -->
+          <div style="text-align: center; padding: 24px; background: rgba(255,92,77,0.05); border: 1px solid rgba(255,92,77,0.1); border-radius: 16px;">
+            <i class="ph ph-shield-check" style="font-size: 32px; color: #FF5C4D;"></i>
+            <div style="font-size: 16px; font-weight: 800; color: #FF5C4D; margin-top: 8px;">Você é Admin!</div>
+            <div style="font-size: 13px; color: rgba(255,255,255,0.35); margin-top: 4px;">VIP e todos os itens desbloqueados automaticamente.</div>
+          </div>
+        ` : `
+          <!-- Plans -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
 
-          <!-- Premium Mensal -->
-          <div style="background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 28px; text-align: center; transition: all 0.3s;"
-               onmouseover="this.style.borderColor='rgba(255,184,77,0.3)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'">
-            <div style="font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px;">Premium Mensal</div>
-            <div style="font-size: 40px; font-weight: 900; color: #FFB84D; margin-bottom: 4px;">
-              ${typeof Pricing !== "undefined" ? Pricing.format(Pricing.plans.premium.price) : "R$ 8,99"}
+            <!-- Mensal -->
+            <div style="background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 28px; text-align: center; transition: all 0.3s;"
+                 onmouseover="this.style.borderColor='rgba(255,184,77,0.3)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'">
+              <div style="font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px;">Premium Mensal</div>
+              <div style="font-size: 40px; font-weight: 900; color: #FFB84D; margin-bottom: 4px;">
+                ${typeof Pricing !== "undefined" ? Pricing.format(Pricing.plans.premium.price) : "R$ 8,99"}
+              </div>
+              <div style="font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 24px;">por mês · cancele quando quiser</div>
+              <button onclick="ShopPage.startVipPurchase('monthly')" style="
+                width: 100%; padding: 14px; border: 2px solid rgba(255,184,77,0.3); border-radius: 14px;
+                background: transparent; color: #FFB84D; font-size: 15px; font-weight: 800; cursor: pointer;
+                transition: all 0.3s;
+              " onmouseover="this.style.background='rgba(255,184,77,0.1)'" onmouseout="this.style.background='transparent'">
+                Assinar Mensal
+              </button>
             </div>
-            <div style="font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 24px;">por mês · cancele quando quiser</div>
 
-            <button onclick="ShopPage.startVipPurchase('monthly')" style="
-              width: 100%; padding: 14px; border: 2px solid rgba(255,184,77,0.3); border-radius: 14px;
-              background: transparent; color: #FFB84D; font-size: 15px; font-weight: 800; cursor: pointer;
-              transition: all 0.3s;
-            " onmouseover="this.style.background='rgba(255,184,77,0.1)'" onmouseout="this.style.background='transparent'">
-              Assinar Mensal
-            </button>
+            <!-- Anual -->
+            <div style="background: rgba(255,184,77,0.08); border: 2px solid rgba(255,184,77,0.3); border-radius: 20px; padding: 28px; text-align: center; position: relative;">
+              <div style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 4px 16px; border-radius: 10px; background: linear-gradient(135deg, #FFB84D, #F59E0B); font-size: 11px; font-weight: 800; color: #fff; letter-spacing: 0.5px;">
+                MELHOR VALOR
+              </div>
+              <div style="font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px;">Premium Anual</div>
+              <div style="font-size: 40px; font-weight: 900; color: #FFB84D; margin-bottom: 4px;">
+                ${typeof Pricing !== "undefined" ? Pricing.format(Pricing.plans.annual.price) : "R$ 149,99"}
+              </div>
+              <div style="font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 6px;">por ano · 2 meses grátis</div>
+              <div style="font-size: 12px; color: #2ECC71; font-weight: 700; margin-bottom: 24px;">
+                Equivale a ${typeof Pricing !== "undefined" ? Pricing.format(Pricing.plans.annual.price / 12) : "R$ 12,50"}/mês
+              </div>
+              <button onclick="ShopPage.startVipPurchase('yearly')" style="
+                width: 100%; padding: 14px; border: none; border-radius: 14px;
+                background: linear-gradient(135deg, #FFB84D, #F59E0B);
+                color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+                box-shadow: 0 8px 25px rgba(255,184,77,0.25);
+              ">
+                Assinar Anual
+              </button>
+            </div>
           </div>
 
-          <!-- Premium Anual -->
-          <div style="background: rgba(255,184,77,0.08); border: 2px solid rgba(255,184,77,0.3); border-radius: 20px; padding: 28px; text-align: center; position: relative;">
-            <div style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 4px 16px; border-radius: 10px; background: linear-gradient(135deg, #FFB84D, #F59E0B); font-size: 11px; font-weight: 800; color: #fff; letter-spacing: 0.5px;">
-              MELHOR VALOR
+          <!-- Payment methods -->
+          <div style="text-align: center; padding: 20px;">
+            <div style="font-size: 13px; color: rgba(255,255,255,0.25); margin-bottom: 12px;">Formas de pagamento aceitas</div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;">
+              ${[
+                { icon: "qr-code", label: "PIX" },
+                { icon: "credit-card", label: "Cartão" },
+                { icon: "barcode", label: "Boleto" },
+              ].map(function(p) {
+                return `
+                  <div style="display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);">
+                    <i class="ph ph-${p.icon}" style="font-size: 20px; color: rgba(255,255,255,0.4);"></i>
+                    <span style="font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.5);">${p.label}</span>
+                  </div>
+                `;
+              }).join("")}
             </div>
-            <div style="font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px;">Premium Anual</div>
-            <div style="font-size: 40px; font-weight: 900; color: #FFB84D; margin-bottom: 4px;">
-              ${typeof Pricing !== "undefined" ? Pricing.format(Pricing.plans.annual.price) : "R$ 149,99"}
+            <div style="font-size: 11px; color: rgba(255,255,255,0.15); margin-top: 12px;">
+              Pagamento processado com segurança pelo Mercado Pago
             </div>
-            <div style="font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 6px;">por ano · 2 meses grátis</div>
-            <div style="font-size: 12px; color: #2ECC71; font-weight: 700; margin-bottom: 24px;">
-              Equivale a ${typeof Pricing !== "undefined" ? Pricing.format(Pricing.plans.annual.price / 12) : "R$ 12,50"}/mês
-            </div>
-
-            <button onclick="ShopPage.startVipPurchase('yearly')" style="
-              width: 100%; padding: 14px; border: none; border-radius: 14px;
-              background: linear-gradient(135deg, #FFB84D, #F59E0B);
-              color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
-              box-shadow: 0 8px 25px rgba(255,184,77,0.25);
-            ">
-              Assinar Anual
-            </button>
           </div>
-        </div>
-          <!-- Yearly -->
-          <div style="background: rgba(255,184,77,0.08); border: 2px solid rgba(255,184,77,0.3); border-radius: 20px; padding: 28px; text-align: center; position: relative;">
-            <div style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 4px 16px; border-radius: 10px; background: linear-gradient(135deg, #FFB84D, #F59E0B); font-size: 11px; font-weight: 800; color: #fff; letter-spacing: 0.5px;">
-              MELHOR VALOR
-            </div>
-            <div style="font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px;">Anual</div>
-            <div style="font-size: 40px; font-weight: 900; color: #FFB84D; margin-bottom: 4px;">
-              R$ 79,<span style="font-size: 24px;">99</span>
-            </div>
-            <div style="font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 6px;">por ano · economize 33%</div>
-            <div style="font-size: 12px; color: #2ECC71; font-weight: 700; margin-bottom: 24px;">Equivale a R$ 6,67/mês</div>
-
-            <button onclick="ShopPage.startVipPurchase('yearly')" style="
-              width: 100%; padding: 14px; border: none; border-radius: 14px;
-              background: linear-gradient(135deg, #FFB84D, #F59E0B);
-              color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
-              box-shadow: 0 8px 25px rgba(255,184,77,0.25);
-            ">
-              Assinar Anual
-            </button>
-          </div>
-        </div>
-
-        <!-- Payment methods -->
-        <div style="text-align: center; padding: 20px;">
-          <div style="font-size: 13px; color: rgba(255,255,255,0.25); margin-bottom: 12px;">Formas de pagamento aceitas</div>
-          <div style="display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;">
-            ${[
-              { icon: "qr-code", label: "PIX" },
-              { icon: "credit-card", label: "Cartão" },
-              { icon: "barcode", label: "Boleto" },
-            ].map(function(p) {
-              return `
-                <div style="display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);">
-                  <i class="ph ph-${p.icon}" style="font-size: 20px; color: rgba(255,255,255,0.4);"></i>
-                  <span style="font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.5);">${p.label}</span>
-                </div>
-              `;
-            }).join("")}
-          </div>
-          <div style="font-size: 11px; color: rgba(255,255,255,0.15); margin-top: 12px;">
-            Pagamento processado com segurança pelo Mercado Pago
-          </div>
-        </div>
+        `}
       </div>
     `;
   },
 
   // ═══════════════════════════════════════
-  //  PURCHASE FLOW
+  //  PURCHASE FLOW (usuário normal)
   // ═══════════════════════════════════════
 
   startPurchase: function(itemId) {
@@ -592,7 +720,6 @@ const ShopPage = {
 
         <!-- Payment methods -->
         <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 12px; letter-spacing: 0.5px;">FORMA DE PAGAMENTO</div>
-
         <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;">
           ${[
             { id: "pix", icon: "qr-code", title: "PIX", desc: "Aprovação instantânea", color: "#2ECC71" },
@@ -628,7 +755,6 @@ const ShopPage = {
           <div style="font-size: 28px; font-weight: 900; color: #FF5C4D;">${this.formatPrice(item.price)}</div>
         </div>
 
-        <!-- Buy button -->
         <button onclick="ShopPage.confirmPurchase('${item.id}')" style="
           width: 100%; padding: 18px; border: none; border-radius: 16px;
           background: linear-gradient(135deg, #2ECC71, #27AE60);
@@ -639,7 +765,6 @@ const ShopPage = {
           <i class="ph ph-lock-key" style="font-size: 22px;"></i>
           Confirmar Pagamento
         </button>
-
         <div style="text-align: center; margin-top: 12px; font-size: 11px; color: rgba(255,255,255,0.2);">
           <i class="ph ph-shield-check" style="margin-right: 4px;"></i>
           Pagamento 100% seguro · Processado pelo Mercado Pago
@@ -648,22 +773,16 @@ const ShopPage = {
     `);
   },
 
-    // Adicione no ShopPage, antes do confirmPurchase:
-  isAdmin: function() {
-    return localStorage.getItem("brgeek_is_admin") === "true";
-  },
-
-  // Substitua confirmPurchase:
   confirmPurchase: function(itemId) {
     var self = this;
     var user = this.getUser();
     var item = this.items.find(function(i) { return i.id === itemId; });
     if (!item) return;
 
-    // ★ ADMIN: compra grátis
-    if (this.isAdmin()) {
-      this.completePurchase(item.id, "admin-free-" + Date.now());
-      App.toast("success", "Grátis!", "Admin não paga nada! Item adicionado.");
+    // Admin = grátis
+    if (this._isAdmin) {
+      this.adminGetItem(itemId);
+      App.closeModal();
       return;
     }
 
@@ -749,13 +868,17 @@ const ShopPage = {
   //  VIP PURCHASE
   // ═══════════════════════════════════════
 
-    startVipPurchase: function(plan) {
+  startVipPurchase: function(plan) {
     var self = this;
 
-    // ═══ PREÇOS VIA PRICING (fonte única) ═══
+    // Admin já é VIP
+    if (this._isAdmin) {
+      App.toast("info", "Admin!", "Você já é VIP automaticamente!");
+      return;
+    }
+
     var monthlyPrice = (typeof Pricing !== "undefined") ? Math.round(Pricing.plans.premium.price * 100) : 899;
     var yearlyPrice  = (typeof Pricing !== "undefined") ? Math.round(Pricing.plans.annual.price * 100)  : 14999;
-
     var prices = { monthly: monthlyPrice, yearly: yearlyPrice };
     var labels = { monthly: "Premium Mensal", yearly: "Premium Anual" };
     var price = prices[plan] || monthlyPrice;
@@ -769,21 +892,13 @@ const ShopPage = {
             <i class="ph ph-crown" style="font-size: 28px; color: #FFB84D;"></i>
             <div style="font-size: 20px; font-weight: 900; color: #fff;">VIP ${labels[plan]}</div>
           </div>
-                    <div style="font-size: 36px; font-weight: 900; color: #FFB84D; margin-bottom: 4px;">
-            ${this.formatPrice(price)}
-          </div>
+          <div style="font-size: 36px; font-weight: 900; color: #FFB84D; margin-bottom: 4px;">${this.formatPrice(price)}</div>
           <div style="font-size: 13px; color: rgba(255,255,255,0.35);">
-            ${plan === "monthly"
-              ? "R$ " + (price / 100).toFixed(2).replace(".", ",") + "/mês · cancele quando quiser"
-              : "R$ " + (price / 100).toFixed(2).replace(".", ",") + "/ano · 2 meses grátis"}
-          </div>
-          <div style="font-size: 13px; color: rgba(255,255,255,0.35);">
-            ${plan === "monthly" ? "Cobrança mensal · cancele quando quiser" : "Cobrança anual · economize 33%"}
+            ${plan === "monthly" ? "Cobrança mensal · cancele quando quiser" : "Cobrança anual · 2 meses grátis"}
           </div>
         </div>
 
         <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 12px; letter-spacing: 0.5px;">FORMA DE PAGAMENTO</div>
-
         <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;">
           ${[
             { id: "pix", icon: "qr-code", title: "PIX", desc: "Aprovação instantânea", color: "#2ECC71" },
@@ -823,7 +938,6 @@ const ShopPage = {
           <i class="ph ph-crown" style="font-size: 22px;"></i>
           Assinar VIP Agora
         </button>
-
         <div style="text-align: center; margin-top: 12px; font-size: 11px; color: rgba(255,255,255,0.2);">
           <i class="ph ph-shield-check" style="margin-right: 4px;"></i>
           Pagamento seguro pelo Mercado Pago · Cancele quando quiser
@@ -838,7 +952,6 @@ const ShopPage = {
     var paymentMethod = this._selectedPayment || "pix";
 
     App.toast("info", "Processando...", "Ativando seu VIP");
-
     var transactionId = this.uid();
 
     _sb.from("transactions").insert({
@@ -854,12 +967,8 @@ const ShopPage = {
     }).then(function() {
       if (typeof Payment !== "undefined") {
         Payment.process({
-          type: "vip",
-          plan: plan,
-          transactionId: transactionId,
-          amount: price,
-          paymentMethod: paymentMethod,
-          userId: user.id
+          type: "vip", plan: plan, transactionId: transactionId,
+          amount: price, paymentMethod: paymentMethod, userId: user.id
         });
       } else {
         self.demoVipPurchase(plan, price, transactionId);
@@ -868,16 +977,13 @@ const ShopPage = {
   },
 
   demoVipPurchase: function(plan, price, transactionId) {
-    var self = this;
     App.openModal("Pagamento Demo", `
       <div style="text-align: center; padding: 20px;">
         <div style="width: 80px; height: 80px; border-radius: 24px; background: rgba(255,184,77,0.12); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
           <i class="ph ph-crown" style="font-size: 40px; color: #FFB84D;"></i>
         </div>
         <div style="font-size: 22px; font-weight: 900; color: #fff; margin-bottom: 8px;">Modo Demonstração</div>
-        <div style="font-size: 14px; color: rgba(255,255,255,0.4); line-height: 1.7; margin-bottom: 24px;">
-          Em modo demo, o VIP será ativado automaticamente.
-        </div>
+        <div style="font-size: 14px; color: rgba(255,255,255,0.4); line-height: 1.7; margin-bottom: 24px;">Em modo demo, o VIP será ativado automaticamente.</div>
         <button onclick="ShopPage.completeVipPurchase('${plan}', ${price}, '${transactionId}')" style="
           width: 100%; padding: 16px; border: none; border-radius: 14px;
           background: linear-gradient(135deg, #FFB84D, #F59E0B);
@@ -912,7 +1018,6 @@ const ShopPage = {
         _sb.from("profiles").update({ is_premium: true }).eq("id", user.id).then(function() {
           localStorage.setItem("brgeek_is_vip", "true");
           localStorage.setItem("brgeek_vip_expires", expiresAt.toISOString());
-
           App.closeModal();
           App.toast("success", "VIP Ativado!", "Bem-vindo ao BR-GEEK VIP!");
           self.userVip = true;
@@ -923,71 +1028,18 @@ const ShopPage = {
   },
 
   // ═══════════════════════════════════════
-  //  VIP STATUS
-  // ═══════════════════════════════════════
-
-  loadVipStatus: function() {
-    var self = this;
-    var user = this.getUser();
-
-    _sb.from("vip_subscriptions")
-      .select("*")
-      .eq("user_id", user.id)
-      .eq("status", "active")
-      .maybeSingle()
-      .then(function(result) {
-        var sub = result.data;
-        if (sub && new Date(sub.expires_at) > new Date()) {
-          self.userVip = true;
-          self.vipExpires = sub.expires_at;
-        } else {
-          self.userVip = false;
-          self.vipExpires = null;
-        }
-
-        var badge = document.getElementById("vip-status-badge");
-        if (badge) {
-          if (self.userVip) {
-            badge.innerHTML = `
-              <div style="padding: 12px 20px; border-radius: 14px; background: rgba(255,184,77,0.12); border: 1px solid rgba(255,184,77,0.2); display: flex; align-items: center; gap: 10px;">
-                <i class="ph ph-crown-fill" style="font-size: 20px; color: #FFB84D;"></i>
-                <div>
-                  <div style="font-size: 12px; color: rgba(255,184,77,0.6);">Status</div>
-                  <div style="font-size: 14px; font-weight: 700; color: #FFB84D;">VIP Ativo</div>
-                </div>
-              </div>`;
-          } else {
-            badge.innerHTML = `
-              <div style="padding: 12px 20px; border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 10px;">
-                <i class="ph ph-star" style="font-size: 20px; color: rgba(255,255,255,0.3);"></i>
-                <div>
-                  <div style="font-size: 12px; color: rgba(255,255,255,0.3);">Status</div>
-                  <div style="font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.5);">Sem VIP</div>
-                </div>
-              </div>`;
-          }
-        }
-      });
-  },
-
-  // ═══════════════════════════════════════
   //  EQUIP ITEM
   // ═══════════════════════════════════════
 
-   equipItem: function(itemId) {
+  equipItem: function(itemId) {
     var self = this;
     var user = this.getUser();
     var item = this.items.find(function(i) { return i.id === itemId; });
     if (!item) return;
 
-    // Mapeia categoria pra coluna válida
     var category = (item.type || item.category || "effect").toLowerCase().replace(/[^a-z]/g, "");
     var colunasValidas = ["pet", "accessory", "effect", "frame", "theme", "badge", "title", "cursor", "sticker"];
-
-    if (colunasValidas.indexOf(category) === -1) {
-      category = "effect"; // fallback
-    }
-
+    if (colunasValidas.indexOf(category) === -1) category = "effect";
     var coluna = category + "_id";
 
     _sb.from("user_equipped").select("*").eq("user_id", user.id).maybeSingle().then(function(result) {
@@ -997,7 +1049,6 @@ const ShopPage = {
       if (result.data) {
         _sb.from("user_equipped").update(update).eq("user_id", user.id).then(function(resp) {
           if (resp.error) {
-            console.error("[SHOP] Erro equipar:", resp.error);
             App.toast("error", "Erro", "Não foi possível equipar");
           } else {
             App.toast("success", "Equipado!", item.name + " foi equipado");
@@ -1007,7 +1058,6 @@ const ShopPage = {
         update.id = self.uid();
         _sb.from("user_equipped").insert(update).then(function(resp) {
           if (resp.error) {
-            console.error("[SHOP] Erro equipar:", resp.error);
             App.toast("error", "Erro", "Não foi possível equipar");
           } else {
             App.toast("success", "Equipado!", item.name + " foi equipado");
@@ -1018,6 +1068,6 @@ const ShopPage = {
   },
 
   init: function() {
-    this.loadVipStatus();
+    this.loadShop();
   },
 };

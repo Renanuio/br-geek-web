@@ -33,8 +33,8 @@ const FramesPage = {
             <span style="font-size: 11px; font-weight: 700; color: #A855F7; letter-spacing: 0.5px;">MOLDURAS ANIMADAS</span>
           </div>
           <h1 style="font-size: 32px; font-weight: 900; color: #F4EDE0; margin: 0;">Molduras do Avatar</h1>
-          <p style="color: rgba(244,237,224,0.3); font-size: 15px; margin: 10px auto 0; max-width: 500px; line-height: 1.6;">
-            Escolha uma moldura incrível pro seu avatar.<br>Todas são <strong style="color: #2ECC71;">grátis</strong> e animadas!
+                   <p style="color: rgba(244,237,224,0.3); font-size: 15px; margin: 10px auto 0; max-width: 500px; line-height: 1.6;">
+            Suas molduras compradas aparecem aqui.<br>Visite a <a href="#/shop" style="color: #FF5C4D; text-decoration: none;">loja</a> para comprar novas!
           </p>
         </div>
 
@@ -110,98 +110,108 @@ const FramesPage = {
     setTimeout(function() { self.loadFrames(); }, 200);
   },
 
-    loadFrames: function() {
+     loadFrames: function() {
     var self = this;
     var userId = this.getUserId();
 
-    // 1. Carrega molduras grátis (avatar_frames)
-    _sb.from("avatar_frames").select("*")
-      .order("sort_order", { ascending: true })
-      .then(function(result) {
-        var freeFrames = result.data && result.data.length > 0 ? result.data : self._defaults();
+    if (!userId) {
+      this.frames = [];
+      this.renderEmptyGallery();
+      return;
+    }
 
-        // 2. Carrega molduras compradas na loja (user_inventory + shop_items)
-        if (userId) {
-          Promise.all([
-            _sb.from("user_inventory").select("*").eq("user_id", userId),
-            _sb.from("shop_items").select("*").eq("type", "frame").eq("active", true)
-          ]).then(function(results) {
-            var inventory = results[0].data || [];
-            var shopFrames = results[1].data || [];
+    // 1. Busca itens comprados do usuário
+    _sb.from("user_inventory").select("*").eq("user_id", userId)
+      .then(function(invResult) {
+        var inventory = invResult.data || [];
+        var ownedIds = inventory.map(function(item) { return item.item_id; });
 
-            // IDs que o usuário comprou
-            var ownedIds = inventory.map(function(item) { return item.item_id; });
+        if (ownedIds.length === 0) {
+          self.frames = [];
+          self.renderEmptyGallery();
+          return;
+        }
 
-            // Filtra só as molduras da loja que ele possui
-            var ownedShopFrames = shopFrames.filter(function(item) {
+        // 2. Busca as molduras da loja
+        _sb.from("shop_items").select("*").eq("type", "frame").eq("active", true)
+          .then(function(shopResult) {
+            var shopFrames = shopResult.data || [];
+
+            // 3. Filtra só as que o usuário comprou
+            var myFrames = shopFrames.filter(function(item) {
               return ownedIds.indexOf(item.id) !== -1;
             });
 
-            // Converte pro formato da galeria
-            var shopFramesFormatted = ownedShopFrames.map(function(item, i) {
+            self.frames = myFrames.map(function(item, i) {
               return {
                 id: item.id,
                 name: item.name,
                 description: item.description || "",
-                rarity: item.rarity || "rare",
+                rarity: item.rarity || "common",
                 css_class: item.css_class || item.id,
-                sort_order: 100 + i,
+                sort_order: i,
                 from_shop: true,
-                price: item.price,
-                icon: item.icon || "🖼️"
+                icon: item.icon || "🖼️",
+                animated: item.animated || false
               };
             });
 
-            // 3. Junta grátis + compradas
-            self.frames = freeFrames.concat(shopFramesFormatted);
-
-            // 4. Busca o que tá equipado
-            _sb.from("user_frames").select("*")
-              .eq("user_id", userId)
-              .then(function(uf) {
-                self.userFrames = uf.data || [];
-
-                var eq = self.userFrames.find(function(u) { return u.is_equipped; });
-                if (eq) {
-                  var f = self.frames.find(function(x) { return x.id === eq.frame_id; });
-                  self.equippedFrame = f ? f.css_class : "";
-                }
-
-                // Também verifica o que foi equipado pela loja (user_equipped)
-                _sb.from("user_equipped").select("frame_id").eq("user_id", userId).maybeSingle()
-                  .then(function(eqResult) {
-                    if (eqResult.data && eqResult.data.frame_id) {
-                      var shopFrame = self.frames.find(function(x) { return x.id === eqResult.data.frame_id; });
-                      if (shopFrame) {
-                        self.equippedFrame = shopFrame.css_class;
-                      }
-                    }
-                    self.renderGrid(self.frames);
-                  }).catch(function() {
-                    self.renderGrid(self.frames);
+            // 4. Busca moldura equipada
+            _sb.from("user_equipped").select("frame_id").eq("user_id", userId).maybeSingle()
+              .then(function(eqResult) {
+                if (eqResult.data && eqResult.data.frame_id) {
+                  var equipped = self.frames.find(function(f) {
+                    return f.id === eqResult.data.frame_id;
                   });
-
-                if (self.userFrames.length === 0 && userId) {
-                  self._unlockAll(userId);
+                  if (equipped) {
+                    self.equippedFrame = equipped.css_class;
+                  } else {
+                    // Busca o css_class direto do shop_items
+                    _sb.from("shop_items").select("css_class").eq("id", eqResult.data.frame_id).maybeSingle()
+                      .then(function(r) {
+                        if (r.data && r.data.css_class) {
+                          self.equippedFrame = r.data.css_class;
+                        }
+                        self.renderGrid(self.frames);
+                      });
+                    return;
+                  }
                 }
-
+                self.renderGrid(self.frames);
               }).catch(function() {
                 self.renderGrid(self.frames);
               });
 
           }).catch(function() {
-            self.frames = freeFrames;
-            self.renderGrid(self.frames);
+            self.frames = [];
+            self.renderEmptyGallery();
           });
-        } else {
-          self.frames = freeFrames;
-          self.renderGrid(self.frames);
-        }
 
       }).catch(function() {
-        self.frames = self._defaults();
-        self.renderGrid(self.frames);
+        self.frames = [];
+        self.renderEmptyGallery();
       });
+  },
+
+  renderEmptyGallery: function() {
+    var container = document.getElementById("ff-frames-grid");
+    if (!container) return;
+
+    container.innerHTML = `
+      <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
+        <div style="font-size: 64px; margin-bottom: 16px;">🖼️</div>
+        <h2 style="font-size: 22px; font-weight: 900; color: #F4EDE0; margin-bottom: 8px;">
+          Nenhuma moldura ainda
+        </h2>
+        <p style="color: rgba(244,237,224,0.3); font-size: 14px; margin-bottom: 24px; max-width: 400px; margin-left: auto; margin-right: auto; line-height: 1.6;">
+          Visite a loja para comprar molduras incríveis e personalizar seu avatar!
+        </p>
+        <a href="#/shop" style="display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; border-radius: 14px; background: linear-gradient(135deg, #FF5C4D, #E04030); color: #fff; font-weight: 800; font-size: 14px; text-decoration: none; box-shadow: 0 8px 24px rgba(255,92,77,0.3); transition: all 0.2s;">
+          <i class="ph ph-shopping-cart" style="font-size: 18px;"></i>
+          Ir para a Loja
+        </a>
+      </div>
+    `;
   },
 
   _defaults: function() {
