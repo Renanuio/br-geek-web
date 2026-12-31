@@ -110,22 +110,36 @@ const EquippedRenderer = {
   // ═══════════════════════════════════════
 
   // ── Banner ──
+    // ── Banner ──
   renderBanner: function(profile) {
     var item = this.equipped.banner;
-    if (!item) return "";
 
-    // Se tem CSS class (gradiente)
-    if (item.css_class && item.css_class.startsWith("banner-gradient-")) {
-      return '<div class="' + item.css_class + '" style="width:100%;height:100%;"></div>';
+    // 1. Se tem banner da loja equipado
+    if (item) {
+      // Gradiente CSS
+      if (item.css_class && item.css_class.startsWith("banner-gradient-")) {
+        return '<div class="' + item.css_class + '" style="width:100%;height:100%;"></div>';
+      }
+      // Imagem da loja
+      if (item.image_url) {
+        return '<img src="' + item.image_url + '" alt="Banner" style="width:100%;height:100%;object-fit:cover;">';
+      }
+      // Cor sólida
+      if (item.color) {
+        return '<div style="width:100%;height:100%;background:' + item.color + ';"></div>';
+      }
     }
 
-    // Se tem imagem
-    if (item.image_url) {
-      return '<img src="' + item.image_url + '" alt="Banner" style="width:100%;height:100%;object-fit:cover;">';
+    // 2. Se tem banner customizado pelo usuário (upload)
+    if (profile && profile.banner) {
+      var bannerUrl = (typeof Utils !== "undefined" && Utils.safeImage)
+        ? Utils.safeImage(profile.banner)
+        : profile.banner;
+      return '<img src="' + bannerUrl + '" alt="Banner" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\'; if(this.nextElementSibling) this.nextElementSibling.style.display=\'block\';">';
     }
 
-    // Fallback: cor sólida
-    return '<div style="width:100%;height:100%;background:' + (item.color || '#2a1a4a') + ';"></div>';
+    // 3. Sem banner — retorna vazio (vai mostrar o gradiente default)
+    return "";
   },
     // ═══ SELOS ADMIN EXCLUSIVOS ═══
   renderAdminBadges: function(profile) {
@@ -261,7 +275,7 @@ const EquippedRenderer = {
   //  RENDERIZAÇÃO COMPLETA DO PERFIL
   // ═══════════════════════════════════════
 
-  renderFullProfile: function(profile) {
+   renderFullProfile: function(profile) {
     var self = this;
     var avatarUrl = profile.avatar
       ? Utils.safeImage(profile.avatar)
@@ -270,6 +284,21 @@ const EquippedRenderer = {
     var frameClass = this.getFrameClass() || (typeof getEquippedFrame === "function" ? getEquippedFrame() : "");
     var themeClass = this.getThemeClass();
     var effectClass = this.getEffectClass();
+
+    // ═══ BANNER: loja > upload custom > default ═══
+    var bannerHTML = "";
+    var hasBanner = false;
+
+    if (this.equipped.banner) {
+      // Banner da loja
+      bannerHTML = this.renderBanner(profile);
+      hasBanner = true;
+    } else if (profile && profile.banner) {
+      // Banner customizado (upload do usuário)
+      var bUrl = (typeof Utils !== "undefined" && Utils.safeImage) ? Utils.safeImage(profile.banner) : profile.banner;
+      bannerHTML = '<img src="' + bUrl + '" alt="Banner" style="width:100%;height:100%;object-fit:cover;">';
+      hasBanner = true;
+    }
 
     return `
       <div class="profile-equipped-wrapper ${themeClass} ${this.equipped.aura ? 'has-aura' : ''}" style="position:relative;">
@@ -282,10 +311,10 @@ const EquippedRenderer = {
 
         <!-- Banner -->
         <div class="animate-fade-up" style="position: relative; margin: calc(-1 * var(--space-xl)); margin-bottom: 0; height: 220px; overflow: hidden; border-radius: 0 0 var(--radius-xl) var(--radius-xl);">
-          <div id="profile-banner" style="width: 100%; height: 100%;">
-            ${this.renderBanner(profile)}
-          </div>
-          <div id="profile-banner-default" style="width: 100%; height: 100%; background: linear-gradient(135deg, var(--accent) 0%, #2a1a4a 50%, var(--bg-secondary) 100%); ${this.equipped.banner ? 'display:none;' : ''}"></div>
+          ${hasBanner
+            ? '<div id="profile-banner" style="width:100%;height:100%;">' + bannerHTML + '</div>'
+            : '<div id="profile-banner-default" style="width:100%;height:100%;background:linear-gradient(135deg, var(--accent) 0%, #2a1a4a 50%, var(--bg-secondary) 100%);"></div>'
+          }
           <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 100px; background: linear-gradient(to top, var(--bg-primary), transparent);"></div>
         </div>
 
@@ -298,41 +327,35 @@ const EquippedRenderer = {
             ${this.renderBack()}
 
             <div style="width: 110px; height: 110px; position: relative;">
-              <!-- Container do avatar com moldura e efeito -->
               <div class="frame-container frame-lg ${frameClass} ${effectClass}"
                    style="width:110px;height:110px;display:flex;align-items:center;justify-content:center;">
                 <img class="frame-avatar" src="${avatarUrl}"
                      style="width:110px;height:110px;border-radius:50%;object-fit:cover;position:relative;z-index:2;">
                 <div class="frame-overlay"></div>
               </div>
-
-              <!-- Cabeça (acima do avatar) -->
               ${this.renderHead()}
-
-              <!-- Rosto (sobre o avatar) -->
               ${this.renderFace()}
-
-              <!-- Mascote (canto inferior direito) -->
               ${this.renderPet()}
             </div>
 
-            <!-- Online dot -->
             <div style="position: absolute; bottom: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--green); border: 3px solid var(--bg-primary); z-index: 5;"></div>
           </div>
 
           <!-- Name + Title + Badge -->
           <div style="flex: 1; padding-bottom: 8px;">
             <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
-                            <h1 id="profile-name" style="font-size: var(--fs-xl); font-weight: 900; letter-spacing: -0.5px; margin: 0;">
+              <h1 id="profile-name" style="font-size: var(--fs-xl); font-weight: 900; letter-spacing: -0.5px; margin: 0;">
                 ${Utils.escapeHtml(profile.name || "Usuário")}
               </h1>
               ${this.renderAdminBadges(profile)}
-              ${this.renderBadge()}
               ${this.renderBadge()}
             </div>
             ${this.renderTitle()}
             <div id="profile-username" style="color: var(--text-muted); font-size: var(--fs-sm); margin-top: 2px;">
               @${Utils.escapeHtml(profile.username || "usuario")}
+            </div>
+            <div id="profile-bio" style="color: var(--text-secondary); font-size: var(--fs-sm); margin-top: 6px; line-height: 1.5;">
+              ${Utils.escapeHtml(profile.bio || "")}
             </div>
           </div>
         </div>

@@ -229,6 +229,10 @@ const ProfilePage = {
       localStorage.setItem("brgeek_user_avatar", profile.avatar);
       if (typeof App !== "undefined" && App.updateTopbarAvatar) App.updateTopbarAvatar();
     }
+        // Sincroniza banner do banco
+    if (profile.banner) {
+      localStorage.setItem("brgeek_user_banner", profile.banner);
+    }
 
     // Se EquippedRenderer não existir, usa fallback manual
     if (typeof EquippedRenderer === "undefined" || !EquippedRenderer.equipped) {

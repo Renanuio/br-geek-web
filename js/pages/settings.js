@@ -602,6 +602,10 @@ const SettingsPage = {
     if (typeof App !== "undefined" && App.toast) {
       App.toast("success", "Tema aplicado!", key);
     }
+            // Limpa cache do EquippedRenderer pra recarregar com banner novo
+        if (typeof EquippedRenderer !== "undefined") {
+          EquippedRenderer.equipped.banner = null;
+        }
 
     // Re-renderiza a seção
     var self = this;
