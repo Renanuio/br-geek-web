@@ -21,9 +21,12 @@ const ProfilePage = {
         <!-- PROFILE INFO -->
         <div class="animate-fade-up stagger-1" style="margin-top: -60px; display: flex; align-items: flex-end; gap: 20px; position: relative; z-index: 2;">
           <div style="position: relative;">
-            <div style="width: 110px; height: 110px; border-radius: 50%; overflow: hidden; border: 4px solid var(--bg-primary); background: var(--bg-surface); box-shadow: var(--shadow-lg);">
-             <div id="profile-avatar" style="width: 100%; height: 100%;"></div>
+                      <div style="position: relative;">
+            <div style="width: 110px; height: 110px; border-radius: 50%; overflow: visible; background: var(--bg-surface); box-shadow: var(--shadow-lg);">
+             <div id="profile-avatar" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"></div>
             </div>
+            <div style="position: absolute; bottom: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--green); border: 3px solid var(--bg-primary); z-index: 5;"></div>
+          </div>
             <div style="position: absolute; bottom: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--green); border: 3px solid var(--bg-primary);"></div>
           </div>
 
@@ -331,7 +334,7 @@ const ProfilePage = {
 
    updateUI(profile) {
     // Avatar
-     const avatarEl = document.getElementById("profile-avatar");
+      const avatarEl = document.getElementById("profile-avatar");
     if (avatarEl) {
       var userAvatar = profile.avatar
         ? Utils.safeImage(profile.avatar)
