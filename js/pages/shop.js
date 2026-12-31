@@ -259,6 +259,12 @@ const ShopPage = {
         return item.type === self.activeCategory || item.category === self.activeCategory;
       });
     }
+        // Esconde selos admin de quem não é admin
+    if (!this._isAdmin) {
+      filtered = filtered.filter(function(item) {
+        return item.id !== "badge-developer" && item.id !== "badge-designer";
+      });
+    }
 
     if (this._searchQuery) {
       var q = this._searchQuery.toLowerCase();
@@ -417,7 +423,32 @@ const ShopPage = {
     }
 
     // ═══ BADGE: mostra selo ═══
-    if (type === "badge") {
+        if (type === "badge") {
+      // ═══ SELOS ADMIN EXCLUSIVOS ═══
+      if (css === "badge-developer") {
+        return `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div style="font-size:36px;">👨‍💻</div>
+            <span class="admin-badge-profile admin-badge-dev" style="font-size:11px;padding:5px 14px;">
+              <span class="dev-icon">&lt;/&gt;</span>
+              DEV
+            </span>
+            <div style="font-size:9px;color:rgba(0,212,255,0.5);font-weight:700;letter-spacing:1px;">EXCLUSIVO ADMIN</div>
+          </div>`;
+      }
+      if (css === "badge-designer") {
+        return `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div style="font-size:36px;">🎨</div>
+            <span class="admin-badge-profile admin-badge-designer" style="font-size:11px;padding:5px 14px;">
+              <span class="des-icon">✦</span>
+              DESIGNER
+            </span>
+            <div style="font-size:9px;color:rgba(217,70,239,0.5);font-weight:700;letter-spacing:1px;">EXCLUSIVO ADMIN</div>
+          </div>`;
+      }
+
+      // Badges normais
       return `
         <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
           <div style="font-size:40px;">${item.icon || "🏅"}</div>

@@ -127,6 +127,32 @@ const EquippedRenderer = {
     // Fallback: cor sólida
     return '<div style="width:100%;height:100%;background:' + (item.color || '#2a1a4a') + ';"></div>';
   },
+    // ═══ SELOS ADMIN EXCLUSIVOS ═══
+  renderAdminBadges: function(profile) {
+    if (!profile) return "";
+    var isAdmin = profile.is_admin === true || profile.role === "admin";
+    if (!isAdmin) return "";
+
+    var html = "";
+
+    // Badge Desenvolvedor
+    html += `
+      <span class="admin-badge-profile admin-badge-dev">
+        <span class="dev-icon">&lt;/&gt;</span>
+        DEV
+      </span>
+    `;
+
+    // Badge Designer
+    html += `
+      <span class="admin-badge-profile admin-badge-designer">
+        <span class="des-icon">✦</span>
+        DESIGNER
+      </span>
+    `;
+
+    return html;
+  },
 
   // ── Badge ──
   renderBadge: function() {
@@ -297,9 +323,11 @@ const EquippedRenderer = {
           <!-- Name + Title + Badge -->
           <div style="flex: 1; padding-bottom: 8px;">
             <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
-              <h1 id="profile-name" style="font-size: var(--fs-xl); font-weight: 900; letter-spacing: -0.5px; margin: 0;">
+                            <h1 id="profile-name" style="font-size: var(--fs-xl); font-weight: 900; letter-spacing: -0.5px; margin: 0;">
                 ${Utils.escapeHtml(profile.name || "Usuário")}
               </h1>
+              ${this.renderAdminBadges(profile)}
+              ${this.renderBadge()}
               ${this.renderBadge()}
             </div>
             ${this.renderTitle()}
