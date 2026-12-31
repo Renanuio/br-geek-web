@@ -236,16 +236,3 @@
 }
 .profile-tab.active { color: var(--text-accent); border-bottom-color: var(--accent); }
 .profile-tab:hover:not(.active) { color: var(--text-primary); background: var(--bg-surface); }
-
-/* ── RESPONSIVE ── */
-@media (max-width: 1024px) {
-  .reader-topbar { left: 0; }
-  .reader-bottombar { left: 0; }
-}
-@media (max-width: 768px) {
-  .reader-page-image { max-width: 100%; max-height: 100%; border-radius: 0; }
-  .reader-arrow { display: none; }
-  .reader-topbar { padding: 0 var(--space-md); }
-  .reader-bottombar { padding: var(--space-md) var(--space-md) calc(var(--space-md) + var(--bottomnav-height) + env(safe-area-inset-bottom)); }
-  .reader-vertical { padding: var(--space-md) 0; }
-}

@@ -115,18 +115,3 @@ input::placeholder, textarea::placeholder {
 }
 
 .hidden { display: none !important; }
-
-@media (max-width: 768px) {
-  html { font-size: 15px; }
-}
-
-@media (max-width: 480px) {
-  html { font-size: 14px; }
-}
-
-/* evita o zoom automático do iPhone ao focar um campo */
-@media (pointer: coarse) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  textarea,
-  select { font-size: 16px !important; }
-}

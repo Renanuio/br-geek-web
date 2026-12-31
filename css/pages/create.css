@@ -215,10 +215,3 @@
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
-
-/* ── RESPONSIVE ── */
-@media (max-width: 768px) {
-  .create-types { flex-direction: column; }
-  .create-type-card { min-width: unset; display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px 16px; }
-  .create-type-icon { margin: 0; width: 46px; height: 46px; flex-shrink: 0; }
-}

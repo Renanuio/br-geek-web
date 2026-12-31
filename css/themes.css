@@ -573,12 +573,6 @@ input[type="tel"]:focus, input[type="date"]:focus,
   }
 }
 
-@media (max-width: 768px) {
-  .theme-particle {
-    font-size: 16px !important;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .theme-particle {
     display: none;
