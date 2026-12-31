@@ -30,11 +30,9 @@ const Utils = {
     return `assets/images/placeholder.svg`;
   },
 
-  safeImage(url) {
+ safeImage(url) {
   if (!url) return "assets/images/placeholder.svg";
-  // Data URLs (base64) - aceita direto
   if (url.startsWith("data:")) return url;
-  // URLs normais
   if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("assets/") || url.startsWith("/")) return url;
   return "assets/images/placeholder.svg";
 },

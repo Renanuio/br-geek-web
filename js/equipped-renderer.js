@@ -293,18 +293,17 @@ const EquippedRenderer = {
     var themeClass = this.getThemeClass();
     var effectClass = this.getEffectClass();
 
-    // ═══ BANNER: loja > upload custom > default ═══
+         // ═══ BANNER: loja > upload custom > default ═══
     var bannerHTML = "";
     var hasBanner = false;
 
     if (this.equipped.banner) {
-      // Banner da loja
       bannerHTML = this.renderBanner(profile);
       hasBanner = true;
     } else if (profile && profile.banner) {
-      // Banner customizado (upload do usuário)
-      var bUrl = (typeof Utils !== "undefined" && Utils.safeImage) ? Utils.safeImage(profile.banner) : profile.banner;
-      bannerHTML = '<img src="' + bUrl + '" alt="Banner" style="width:100%;height:100%;object-fit:cover;">';
+      // Banner customizado (upload) — aceita data URL direto
+      var bUrl = profile.banner.startsWith("data:") ? profile.banner : ((typeof Utils !== "undefined" && Utils.safeImage) ? Utils.safeImage(profile.banner) : profile.banner);
+      bannerHTML = '<img src="' + bUrl + '" alt="Banner" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\';">';
       hasBanner = true;
     }
 

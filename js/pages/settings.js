@@ -1012,26 +1012,43 @@ ${[
     input.click();
   },
 
-  pickBanner() {
+    pickBanner() {
+    var self = this;
     var input = document.createElement("input");
     input.type = "file";
     input.accept = "image/*";
     input.onchange = async function(e) {
       var file = e.target.files[0];
       if (!file) return;
-      if (file.size > 5 * 1024 * 1024) { App.toast("error", "Imagem muito grande", "Máximo 5MB"); return; }
+      if (file.size > 5 * 1024 * 1024) {
+        App.toast("error", "Muito grande", "Máximo 5MB");
+        return;
+      }
+
+      App.toast("info", "Enviando...", "Aguarde");
+
       var reader = new FileReader();
       reader.onload = async function(ev) {
         var dataUrl = ev.target.result;
+
+        // Mostra preview imediato
         var banner = document.getElementById("set-banner");
         var ph = document.getElementById("set-banner-ph");
         if (banner) { banner.src = dataUrl; banner.style.display = "block"; }
         if (ph) ph.style.display = "none";
-        var userId = Api.getUserId();
-        if (userId) {
-          await Api.updateProfile(userId, { banner: dataUrl });
-          SettingsPage.userProfile = await Api.getProfile(userId);
-          App.toast("success", "Banner atualizado! ✅", "");
+
+        // Salva no banco
+        try {
+          var userId = Api.getUserId();
+          if (userId) {
+            await Api.updateProfile(userId, { banner: dataUrl });
+            SettingsPage.userProfile = await Api.getProfile(userId);
+            localStorage.setItem("brgeek_user_banner", dataUrl);
+            App.toast("success", "Banner salvo! ✅", "Vá ao perfil ver");
+          }
+        } catch (err) {
+          console.error("[BANNER] Erro ao salvar:", err);
+          App.toast("error", "Erro", "Não foi possível salvar o banner");
         }
       };
       reader.readAsDataURL(file);

@@ -232,9 +232,10 @@ const ProfilePage = {
       if (typeof App !== "undefined" && App.updateTopbarAvatar) App.updateTopbarAvatar();
     }
         // Sincroniza banner do banco
-    if (profile.banner) {
-      localStorage.setItem("brgeek_user_banner", profile.banner);
-    }
+          // Atualiza banner no localStorage
+      if (profile.banner) {
+        localStorage.setItem("brgeek_user_banner", profile.banner);
+      }
 
     // Se EquippedRenderer não existir, usa fallback manual
     if (typeof EquippedRenderer === "undefined" || !EquippedRenderer.equipped) {
