@@ -61,6 +61,14 @@ const App = {
 
       // ═══ RENDERIZA NAV ═══
       App.renderNav();
+            // ═══ NOTIFICAÇÕES ═══
+      if (typeof Notifications !== "undefined") {
+        var bellContainer = document.getElementById("notif-bell-container");
+        if (bellContainer) {
+          bellContainer.innerHTML = Notifications.renderBellHTML();
+        }
+        Notifications.init();
+      }
 
       console.log("[BR-GEEK] Páginas registradas:", Object.keys(this.pages));
 
@@ -348,7 +356,26 @@ const App = {
         if (typeof AdminPanel !== "undefined") AdminPanel.open();
         return;
       }
-
+            // Notificações
+      if (page === "notifications") {
+        if (!this.isLoggedIn()) { window.location.hash = "#/login"; return; }
+        this.handleAuthAndRender("notifications", false);
+        this.renderNav();
+        var container = document.getElementById("page-container");
+        if (container && typeof NotificationsPage !== "undefined") {
+          container.style.opacity = "0";
+          container.style.transform = "translateY(20px)";
+          setTimeout(function() {
+            container.innerHTML = NotificationsPage.render();
+            NotificationsPage.init();
+            container.style.opacity = "1";
+            container.style.transform = "translateY(0)";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }, 150);
+        }
+        this.currentPage = "notifications";
+        return;
+      }
       // Perfil de outro usuário
       if (page === "user") {
         if (!this.isLoggedIn()) { window.location.hash = "#/login"; return; }
