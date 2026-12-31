@@ -167,7 +167,7 @@ const ShopPage = {
     // Carrega tudo em paralelo
     Promise.all([
       _sb.from("shop_items").select("*").eq("active", true).order("price", { ascending: true }),
-      _sb.from("user_inventory").select("*").eq("user_id", user.id),
+     _sb.from("user_inventory").select("*").eq("user_id", user.id),
       _sb.from("profiles").select("is_admin, role, is_premium").eq("id", user.id).maybeSingle(),
       _sb.from("vip_subscriptions").select("*").eq("user_id", user.id).eq("status", "active").maybeSingle()
     ]).then(function(results) {
@@ -306,12 +306,14 @@ const ShopPage = {
   //  ITEM CARD
   // ═══════════════════════════════════════
 
-  renderItemCard: function(item) {
+    renderItemCard: function(item) {
     var self = this;
     var rarity = this.rarityColors[item.rarity] || this.rarityColors.common;
     var owned = this.inventory.some(function(inv) { return inv.item_id === item.id; });
-    var vipLocked = item.is_vip && !this.userVip;
-    var icon = this.typeIcons[item.type] || this.typeIcons[item.category] || "gift";
+    var vipLocked = item.is_vip && !this.userVip && !this._isAdmin;
+
+    // ═══ PREVIEW visual por tipo ═══
+    var previewHTML = this.renderItemPreview(item);
 
     return `
       <div onclick="ShopPage.showItemDetail('${item.id}')" style="
@@ -322,15 +324,15 @@ const ShopPage = {
          onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'; this.style.transform='translateY(0)'">
 
         <!-- Rarity tag -->
-        <div style="position: absolute; top: 10px; left: 10px; z-index: 2;
+        <div style="position: absolute; top: 10px; left: 10px; z-index: 3;
           padding: 4px 10px; border-radius: 8px; background: ${rarity.bg};
           border: 1px solid ${rarity.color}30;">
-          <span style="font-size: 10px; font-weight: 800; color: ${rarity.color}; text-transform: uppercase; letter-spacing: 0.5px;">${rarity.label}</span>
+          <span style="font-size: 10px; font-weight: 800; color: ${rarity.color}; text-transform: uppercase;">${rarity.label}</span>
         </div>
 
-        <!-- Admin free tag -->
+        <!-- Admin free -->
         ${this._isAdmin && !owned ? `
-          <div style="position: absolute; top: 10px; right: 10px; z-index: 2;
+          <div style="position: absolute; top: 10px; right: 10px; z-index: 3;
             padding: 4px 10px; border-radius: 8px; background: rgba(255,92,77,0.15);">
             <span style="font-size: 10px; font-weight: 800; color: #FF5C4D;">GRÁTIS</span>
           </div>
@@ -338,7 +340,7 @@ const ShopPage = {
 
         <!-- VIP tag -->
         ${item.is_vip && !this._isAdmin ? `
-          <div style="position: absolute; top: 10px; right: 10px; z-index: 2;
+          <div style="position: absolute; top: 10px; right: 10px; z-index: 3;
             padding: 4px 10px; border-radius: 8px; background: rgba(255,184,77,0.15);">
             <span style="font-size: 10px; font-weight: 800; color: #FFB84D;">VIP</span>
           </div>
@@ -346,28 +348,24 @@ const ShopPage = {
 
         <!-- Owned tag -->
         ${owned ? `
-          <div style="position: absolute; top: ${item.is_vip && !this._isAdmin ? "40px" : "10px"}; right: 10px; z-index: 2;
+          <div style="position: absolute; top: ${item.is_vip && !this._isAdmin ? "40px" : "10px"}; right: 10px; z-index: 3;
             padding: 4px 10px; border-radius: 8px; background: rgba(46,204,113,0.15);">
             <span style="font-size: 10px; font-weight: 800; color: #2ECC71;">Possui</span>
           </div>
         ` : ""}
 
-        <!-- Image -->
-        <div style="height: 160px; background: ${rarity.bg}; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-          ${item.image_url
-            ? `<img src="${item.image_url}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.parentElement.innerHTML='<i class=&quot;ph ph-${icon}&quot; style=&quot;font-size:48px;color:${rarity.color}40;&quot;></i>'">`
-            : `<i class="ph ph-${icon}" style="font-size: 48px; color: ${rarity.color}40;"></i>`
-          }
+        <!-- PREVIEW -->
+        <div style="height: 160px; background: ${rarity.bg}; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;">
+          ${previewHTML}
         </div>
 
         <!-- Info -->
         <div style="padding: 16px;">
           <div style="font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 4px;">${item.name}</div>
           <div style="font-size: 11px; color: rgba(255,255,255,0.25); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;">
-            ${item.type || item.category || ""}
+            ${this.categories[item.category]?.label || item.type || item.category || ""}
           </div>
 
-          <!-- Price -->
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <div>
               ${this._isAdmin && !owned ? `
@@ -375,15 +373,9 @@ const ShopPage = {
               ` : owned ? `
                 <div style="font-size: 18px; font-weight: 900; color: #2ECC71;">Na carteira</div>
               ` : `
-                ${item.original_price && item.original_price > item.price ? `
-                  <div style="font-size: 11px; color: rgba(255,255,255,0.25); text-decoration: line-through;">
-                    ${this.formatPriceShort(item.original_price)}
-                  </div>
-                ` : ""}
                 <div style="font-size: 18px; font-weight: 900; color: #FF5C4D;">${this.formatPrice(item.price)}</div>
               `}
             </div>
-
             ${!owned ? `
               <div style="width: 36px; height: 36px; border-radius: 10px; background: ${this._isAdmin ? "rgba(46,204,113,0.15)" : "rgba(255,92,77,0.15)"}; display: flex; align-items: center; justify-content: center;">
                 <i class="ph ph-${this._isAdmin ? "plus-circle" : (vipLocked ? "lock" : "shopping-cart-simple")}" style="font-size: 18px; color: ${this._isAdmin ? "#2ECC71" : (vipLocked ? "#FFB84D" : "#FF5C4D")};"></i>
@@ -392,6 +384,153 @@ const ShopPage = {
           </div>
         </div>
       </div>`;
+  },
+
+  // ═══════════════════════════════════════
+  //  PREVIEW VISUAL DE CADA ITEM
+  // ═══════════════════════════════════════
+
+  renderItemPreview: function(item) {
+    var type = (item.type || "").toLowerCase();
+    var css = item.css_class || "";
+    var avatarDemo = "https://api.dicebear.com/9.x/adventurer/svg?seed=preview";
+
+    // ═══ MOLDURA: mostra avatar com a moldura ═══
+    if (type === "frame") {
+      return `
+        <div style="position:relative; display:flex; align-items:center; justify-content:center;">
+          <div class="frame-container frame-md ${css}" style="width:72px;height:72px;">
+            <img class="frame-avatar" src="${avatarDemo}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;position:relative;z-index:2;">
+            <div class="frame-overlay"></div>
+          </div>
+        </div>`;
+    }
+
+    // ═══ BANNER: mostra gradiente/imagem ═══
+    if (type === "banner") {
+      if (css.startsWith("banner-gradient-")) {
+        return `<div class="${css}" style="width:100%;height:100%;"></div>`;
+      }
+      return `<div style="width:100%;height:100%;background:linear-gradient(135deg,#FF5C4D,#FF8C42);display:flex;align-items:center;justify-content:center;">
+        <i class="ph ph-image" style="font-size:40px;color:rgba(255,255,255,0.3);"></i>
+      </div>`;
+    }
+
+    // ═══ BADGE: mostra selo ═══
+    if (type === "badge") {
+      return `
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <div style="font-size:40px;">${item.icon || "🏅"}</div>
+          <span class="equipped-badge ${css}" style="font-size:11px;">${item.icon || "🏅"} ${item.name}</span>
+        </div>`;
+    }
+
+    // ═══ TÍTULO: mostra título estilizado ═══
+    if (type === "title") {
+      var rarityClass = "title-" + (item.rarity || "common");
+      var animated = item.animated ? " title-animated" : "";
+      return `
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <div style="font-size:28px;">${item.icon || "👑"}</div>
+          <div class="equipped-title ${rarityClass}${animated}" style="font-size:13px;">${item.icon || "👑"} ${item.description || item.name}</div>
+        </div>`;
+    }
+
+    // ═══ TEMA: mostra cores ═══
+    if (type === "theme") {
+      var colors = {
+        "theme-fire": ["#FF4500", "#FF6B00", "#FFD700"],
+        "theme-ocean": ["#006994", "#40E0D0", "#00CED1"],
+        "theme-galaxy": ["#6A0DAD", "#3498DB", "#1ABC9C"],
+        "theme-sakura": ["#FFB7C5", "#FF69B4", "#FFC0CB"],
+        "theme-emerald": ["#2ECC71", "#27AE60", "#50C878"],
+        "theme-gold": ["#FFD700", "#FFA500", "#DAA520"],
+        "theme-dark": ["#1a1a2e", "#16213e", "#A855F7"],
+        "theme-ice": ["#87CEEB", "#B0E0E6", "#4682B4"],
+        "theme-neon": ["#00FF88", "#00E5FF", "#FF0080"],
+        "theme-sunset": ["#FF5C4D", "#FF8C42", "#FFD700"],
+      };
+      var c = colors[css] || ["#FF5C4D", "#FF8C42", "#FFD700"];
+      return `
+        <div style="display:flex;gap:6px;">
+          ${c.map(function(color) {
+            return '<div style="width:32px;height:32px;border-radius:50%;background:' + color + ';box-shadow:0 0 12px ' + color + '40;"></div>';
+          }).join("")}
+        </div>`;
+    }
+
+    // ═══ EFEITO: mostra avatar com efeito ═══
+    if (type === "effect") {
+      return `
+        <div style="position:relative;display:flex;align-items:center;justify-content:center;">
+          <div class="frame-container frame-md ${css}" style="width:72px;height:72px;position:relative;">
+            <img class="frame-avatar" src="${avatarDemo}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;position:relative;z-index:2;">
+            <div class="frame-overlay"></div>
+          </div>
+        </div>`;
+    }
+
+    // ═══ AURA: mostra brilho ao redor ═══
+    if (type === "aura") {
+      var auraClass = css || "aura-fire";
+      return `
+        <div style="position:relative;display:flex;align-items:center;justify-content:center;width:80px;height:80px;">
+          <div class="aura-container ${auraClass}" style="position:absolute;inset:-10px;border-radius:50%;"></div>
+          <img src="${avatarDemo}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;position:relative;z-index:2;">
+        </div>`;
+    }
+
+    // ═══ PARTÍCULAS: mostra emoji flutuando ═══
+    if (type === "particles") {
+      var emojis = { "particles-fire": "🔥", "particles-snow": "❄", "particles-stars": "✦", "particles-hearts": "💜", "particles-leaves": "🍃" };
+      var emoji = emojis[css] || "✦";
+      var particles = "";
+      for (var i = 0; i < 6; i++) {
+        var left = 15 + (i * 14);
+        var delay = i * 0.5;
+        particles += '<span class="particle" style="left:' + left + '%;bottom:10px;animation-delay:' + delay + 's;font-size:18px;position:absolute;">' + emoji + '</span>';
+      }
+      return `
+        <div class="particles-container ${css}" style="position:relative;width:100%;height:100%;">
+          ${particles}
+          <div style="position:absolute;bottom:50%;left:50%;transform:translate(-50%,50%);">
+            <img src="${avatarDemo}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;opacity:0.5;">
+          </div>
+        </div>`;
+    }
+
+    // ═══ MASCOTE: mostra emoji animado ═══
+    if (type === "pet") {
+      return `
+        <div style="position:relative;display:flex;align-items:center;justify-content:center;width:80px;height:80px;">
+          <img src="${avatarDemo}" style="width:50px;height:50px;border-radius:50%;object-fit:cover;opacity:0.5;">
+          <span class="equipped-pet" style="position:absolute;bottom:-2px;right:-2px;font-size:32px;">${item.icon || "🐱"}</span>
+        </div>`;
+    }
+
+    // ═══ ACESSÓRIO: mostra avatar com acessório ═══
+    if (type === "accessory") {
+      var cat = (item.category || "").toLowerCase();
+      var accessoryPos = "";
+
+      if (cat === "cabeca" || cat === "head") {
+        accessoryPos = '<span style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:26px;z-index:5;">' + (item.icon || "👒") + '</span>';
+      } else if (cat === "rosto" || cat === "face") {
+        accessoryPos = '<span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;z-index:5;">' + (item.icon || "😎") + '</span>';
+      } else if (cat === "costas" || cat === "back") {
+        accessoryPos = '<span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:52px;z-index:0;opacity:0.6;">' + (item.icon || "🦋") + '</span>';
+      }
+
+      return `
+        <div style="position:relative;display:flex;align-items:center;justify-content:center;width:80px;height:80px;">
+          ${cat === "costas" || cat === "back" ? accessoryPos : ""}
+          <img src="${avatarDemo}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;position:relative;z-index:2;">
+          ${cat !== "costas" && cat !== "back" ? accessoryPos : ""}
+        </div>`;
+    }
+
+    // ═══ FALLBACK ═══
+    return `<i class="ph ph-gift" style="font-size: 48px; color: rgba(255,255,255,0.15);"></i>`;
   },
 
   // ═══════════════════════════════════════
@@ -506,16 +645,14 @@ const ShopPage = {
     var item = this.items.find(function(i) { return i.id === itemId; });
     if (!item) return;
 
-    _sb.from("user_inventory").insert({
+        _sb.from("user_inventory").insert({
       id: this.uid(),
       user_id: user.id,
       item_id: item.id,
-      item_name: item.name,
-      item_category: item.type || item.category || "",
-      item_image: item.image_url || "",
+      acquired_from: "admin",
+      acquired_at: new Date().toISOString(),
       equipped: false,
-      purchased_at: new Date().toISOString(),
-      price_paid: 0
+      created_at: new Date().toISOString()
     }).then(function(result) {
       if (result.error) {
         App.toast("error", "Erro", result.error.message);
@@ -843,15 +980,14 @@ const ShopPage = {
     if (!item) return;
 
     _sb.from("transactions").update({ status: "approved", payment_id: "demo-" + Date.now() }).eq("id", transactionId).then(function() {
-      _sb.from("user_inventory").insert({
+           _sb.from("user_inventory").insert({
         id: self.uid(),
         user_id: user.id,
         item_id: item.id,
-        item_name: item.name,
-        item_category: item.type || item.category || "",
-        item_image: item.image_url || "",
+        acquired_from: "shop",
+        acquired_at: new Date().toISOString(),
         equipped: false,
-        purchased_at: new Date().toISOString()
+        created_at: new Date().toISOString()
       }).then(function(result) {
         if (result.error) {
           App.toast("error", "Erro", result.error.message);
