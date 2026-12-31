@@ -1,0 +1,380 @@
+/* ═══════════════════════════════════════════════════
+   BR-GEEK — EQUIPPED ITEMS CSS
+   Todos os itens equipados no perfil
+   ═══════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════
+   🖼️ BANNER — Fundo do perfil
+   ═══════════════════════════════════════ */
+.equipped-banner {
+  position: relative;
+}
+.equipped-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Banner gradientes (por id do item) */
+.banner-gradient-fire { background: linear-gradient(135deg, #FF4500, #FF6B00, #FFD700) !important; }
+.banner-gradient-ocean { background: linear-gradient(135deg, #006994, #40E0D0, #00CED1) !important; }
+.banner-gradient-galaxy { background: linear-gradient(135deg, #0B0620, #6A0DAD, #3498DB) !important; }
+.banner-gradient-sunset { background: linear-gradient(135deg, #FF5C4D, #FF8C42, #FFD700) !important; }
+.banner-gradient-forest { background: linear-gradient(135deg, #1a4731, #2ECC71, #27AE60) !important; }
+.banner-gradient-cyber { background: linear-gradient(135deg, #0d0d0d, #00FF88, #00E5FF) !important; }
+.banner-gradient-sakura { background: linear-gradient(135deg, #FFB7C5, #FF69B4, #FFC0CB) !important; }
+.banner-gradient-ice { background: linear-gradient(135deg, #87CEEB, #B0E0E6, #4682B4) !important; }
+.banner-gradient-dark { background: linear-gradient(135deg, #0d0d0d, #1a1a2e, #16213e) !important; }
+.banner-gradient-rainbow {
+  background: linear-gradient(135deg, #FF0000, #FF7F00, #FFFF00, #00FF00, #0000FF, #4B0082, #9400D3) !important;
+  background-size: 400% 400% !important;
+  animation: bannerRainbow 8s ease infinite !important;
+}
+
+@keyframes bannerRainbow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ═══════════════════════════════════════
+   🏅 BADGE — Selo ao lado do nome
+   ═══════════════════════════════════════ */
+.equipped-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.badge-gold { background: rgba(255,215,0,0.15); color: #FFD700; border: 1px solid rgba(255,215,0,0.3); }
+.badge-fire { background: rgba(255,69,0,0.15); color: #FF4500; border: 1px solid rgba(255,69,0,0.3); }
+.badge-star { background: rgba(168,85,247,0.15); color: #A855F7; border: 1px solid rgba(168,85,247,0.3); }
+.badge-diamond { background: rgba(0,229,255,0.15); color: #00E5FF; border: 1px solid rgba(0,229,255,0.3); }
+.badge-crown { background: rgba(255,184,77,0.15); color: #FFB84D; border: 1px solid rgba(255,184,77,0.3); }
+.badge-lightning { background: rgba(255,215,0,0.15); color: #FFD700; border: 1px solid rgba(255,215,0,0.3); }
+.badge-hearts { background: rgba(255,105,180,0.15); color: #FF69B4; border: 1px solid rgba(255,105,180,0.3); }
+.badge-verified { background: rgba(59,130,246,0.15); color: #3B82F6; border: 1px solid rgba(59,130,246,0.3); }
+.badge-geek { background: rgba(46,204,113,0.15); color: #2ECC71; border: 1px solid rgba(46,204,113,0.3); }
+.badge-og { background: rgba(255,92,77,0.15); color: #FF5C4D; border: 1px solid rgba(255,92,77,0.3); }
+
+/* ═══════════════════════════════════════
+   👑 TÍTULO — Texto abaixo do nome
+   ═══════════════════════════════════════ */
+.equipped-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 14px;
+  border-radius: 20px;
+  margin-top: 4px;
+}
+.title-legendary {
+  background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,165,0,0.1));
+  color: #FFD700;
+  border: 1px solid rgba(255,215,0,0.2);
+  text-shadow: 0 0 8px rgba(255,215,0,0.3);
+}
+.title-epic {
+  background: linear-gradient(135deg, rgba(168,85,247,0.15), rgba(139,92,246,0.1));
+  color: #A855F7;
+  border: 1px solid rgba(168,85,247,0.2);
+}
+.title-rare {
+  background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(56,189,248,0.1));
+  color: #3B82F6;
+  border: 1px solid rgba(59,130,246,0.2);
+}
+.title-common {
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.5);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.title-animated {
+  animation: titleGlow 2s ease-in-out infinite;
+}
+@keyframes titleGlow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.3); }
+}
+
+/* ═══════════════════════════════════════
+   🎨 TEMA — Cores do perfil
+   ═══════════════════════════════════════ */
+.theme-fire {
+  --profile-accent: #FF4500;
+  --profile-accent-light: rgba(255,69,0,0.1);
+  --profile-border: rgba(255,69,0,0.2);
+}
+.theme-ocean {
+  --profile-accent: #00CED1;
+  --profile-accent-light: rgba(0,206,209,0.1);
+  --profile-border: rgba(0,206,209,0.2);
+}
+.theme-galaxy {
+  --profile-accent: #6A0DAD;
+  --profile-accent-light: rgba(106,13,173,0.1);
+  --profile-border: rgba(106,13,173,0.2);
+}
+.theme-sakura {
+  --profile-accent: #FF69B4;
+  --profile-accent-light: rgba(255,105,180,0.1);
+  --profile-border: rgba(255,105,180,0.2);
+}
+.theme-emerald {
+  --profile-accent: #2ECC71;
+  --profile-accent-light: rgba(46,204,113,0.1);
+  --profile-border: rgba(46,204,113,0.2);
+}
+.theme-gold {
+  --profile-accent: #FFD700;
+  --profile-accent-light: rgba(255,215,0,0.1);
+  --profile-border: rgba(255,215,0,0.2);
+}
+.theme-dark {
+  --profile-accent: #A855F7;
+  --profile-accent-light: rgba(168,85,247,0.1);
+  --profile-border: rgba(168,85,247,0.2);
+}
+.theme-ice {
+  --profile-accent: #87CEEB;
+  --profile-accent-light: rgba(135,206,235,0.1);
+  --profile-border: rgba(135,206,235,0.2);
+}
+.theme-neon {
+  --profile-accent: #00FF88;
+  --profile-accent-light: rgba(0,255,136,0.1);
+  --profile-border: rgba(0,255,136,0.2);
+}
+.theme-sunset {
+  --profile-accent: #FF8C42;
+  --profile-accent-light: rgba(255,140,66,0.1);
+  --profile-border: rgba(255,140,66,0.2);
+}
+
+/* ═══════════════════════════════════════
+   ✨ EFEITO — Brilho no avatar
+   ═══════════════════════════════════════ */
+.effect-glow::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  animation: effectGlow 2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+.effect-glow-fire::before { box-shadow: 0 0 20px rgba(255,69,0,0.6), 0 0 40px rgba(255,107,0,0.3); }
+.effect-glow-ice::before { box-shadow: 0 0 20px rgba(135,206,235,0.6), 0 0 40px rgba(176,224,230,0.3); }
+.effect-glow-purple::before { box-shadow: 0 0 20px rgba(168,85,247,0.6), 0 0 40px rgba(139,92,246,0.3); }
+.effect-glow-gold::before { box-shadow: 0 0 20px rgba(255,215,0,0.6), 0 0 40px rgba(255,165,0,0.3); }
+.effect-glow-green::before { box-shadow: 0 0 20px rgba(0,255,136,0.6), 0 0 40px rgba(46,204,113,0.3); }
+.effect-glow-pink::before { box-shadow: 0 0 20px rgba(255,105,180,0.6), 0 0 40px rgba(255,20,147,0.3); }
+
+@keyframes effectGlow {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+.effect-sparkle::after {
+  content: '✦';
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  font-size: 14px;
+  color: #FFD700;
+  animation: effectSparkle 1.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 10;
+}
+@keyframes effectSparkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.8) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+}
+
+.effect-pulse::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,92,77,0.4);
+  animation: effectPulse 2s ease-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes effectPulse {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+/* ═══════════════════════════════════════
+   🔥 AURA — Brilho ao redor do perfil
+   ═══════════════════════════════════════ */
+.equipped-aura {
+  position: relative;
+}
+.aura-container {
+  position: absolute;
+  inset: -20px;
+  border-radius: 24px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.6;
+  animation: auraPulse 3s ease-in-out infinite;
+}
+.aura-fire {
+  background: radial-gradient(ellipse at center, rgba(255,69,0,0.15) 0%, transparent 70%);
+  box-shadow: 0 0 40px rgba(255,69,0,0.15);
+}
+.aura-ice {
+  background: radial-gradient(ellipse at center, rgba(135,206,235,0.15) 0%, transparent 70%);
+  box-shadow: 0 0 40px rgba(135,206,235,0.15);
+}
+.aura-galaxy {
+  background: radial-gradient(ellipse at center, rgba(106,13,173,0.15) 0%, transparent 70%);
+  box-shadow: 0 0 40px rgba(106,13,173,0.15);
+}
+.aura-gold {
+  background: radial-gradient(ellipse at center, rgba(255,215,0,0.15) 0%, transparent 70%);
+  box-shadow: 0 0 40px rgba(255,215,0,0.15);
+}
+.aura-green {
+  background: radial-gradient(ellipse at center, rgba(0,255,136,0.15) 0%, transparent 70%);
+  box-shadow: 0 0 40px rgba(0,255,136,0.15);
+}
+.aura-pink {
+  background: radial-gradient(ellipse at center, rgba(255,105,180,0.15) 0%, transparent 70%);
+  box-shadow: 0 0 40px rgba(255,105,180,0.15);
+}
+
+@keyframes auraPulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.02); }
+}
+
+/* ═══════════════════════════════════════
+   🎊 PARTÍCULAS — Flutuando no perfil
+   ═══════════════════════════════════════ */
+.particles-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.particle {
+  position: absolute;
+  font-size: 14px;
+  opacity: 0;
+  animation: particleFloat 4s ease-in-out infinite;
+}
+.particles-fire .particle { content: '🔥'; }
+.particles-snow .particle { content: '❄'; }
+.particles-stars .particle { content: '✦'; color: #FFD700; }
+.particles-hearts .particle { content: '💜'; }
+.particles-leaves .particle { content: '🍃'; }
+
+@keyframes particleFloat {
+  0% { opacity: 0; transform: translateY(0) scale(0.5); }
+  20% { opacity: 0.8; }
+  80% { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-120px) scale(1); }
+}
+
+/* ═══════════════════════════════════════
+   🐱 MASCOTE — Bichinho animado
+   ═══════════════════════════════════════ */
+.equipped-pet {
+  position: absolute;
+  bottom: -10px;
+  right: -10px;
+  font-size: 28px;
+  z-index: 10;
+  animation: petBounce 2s ease-in-out infinite;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.equipped-pet:hover {
+  transform: scale(1.2);
+  animation: petExcited 0.3s ease-in-out infinite;
+}
+@keyframes petBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes petExcited {
+  0%, 100% { transform: translateY(0) rotate(-5deg) scale(1.2); }
+  50% { transform: translateY(-4px) rotate(5deg) scale(1.2); }
+}
+
+/* ═══════════════════════════════════════
+   👒 CABEÇA — Acessório na cabeça
+   ═══════════════════════════════════════ */
+.equipped-head {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 22px;
+  z-index: 10;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════
+   😎 ROSTO — Acessório no rosto
+   ═══════════════════════════════════════ */
+.equipped-face {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 26px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════
+   🦅 COSTAS — Acessório atrás (asas)
+   ═══════════════════════════════════════ */
+.equipped-back {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 48px;
+  z-index: 0;
+  opacity: 0.7;
+  animation: backFloat 3s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes backFloat {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -52%) scale(1.05); }
+}
+
+/* ═══════════════════════════════════════
+   PROFILE CONTAINER (com itens)
+   ═══════════════════════════════════════ */
+.profile-equipped-wrapper {
+  position: relative;
+}
+.profile-equipped-wrapper.has-aura {
+  overflow: visible;
+}
+
+/* Acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+  .aura-container, .particle, .equipped-pet, .equipped-back,
+  .effect-glow::before, .effect-sparkle::after, .effect-pulse::before {
+    animation: none !important;
+  }
+}
