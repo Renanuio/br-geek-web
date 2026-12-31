@@ -94,6 +94,10 @@ const Api = {
       if (data.password !== password) {
         return { success: false, error: "Senha incorreta" };
       }
+            // Sincroniza itens equipados do banco
+      if (typeof syncEquippedItems === "function") {
+        syncEquippedItems(data.id);
+      }
 
       console.log("[API] Login OK:", data.id);
       localStorage.setItem("brgeek_user_id", data.id);
@@ -171,6 +175,11 @@ const Api = {
       const { error } = await _sb
         .from("profiles")
         .insert(newProfile);
+
+              // Sincroniza itens equipados
+      if (typeof syncEquippedItems === "function") {
+        syncEquippedItems(userId);
+      }
 
       if (error) {
         console.error("[API] Register erro:", error.message);

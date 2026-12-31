@@ -542,6 +542,78 @@ const App = {
     if (app) app.classList.add("loaded");
   },
 
+    syncEquippedItems: async function(userId) {
+    if (!userId || typeof _sb === "undefined") return;
+
+    try {
+      // ═══ MOLDURA EQUIPADA ═══
+      var frameResult = await _sb
+        .from("user_frames")
+        .select("frame_id")
+        .eq("user_id", userId)
+        .eq("is_equipped", true)
+        .maybeSingle();
+
+      if (frameResult.data && frameResult.data.frame_id) {
+        // Busca a css_class da moldura
+        var frameInfo = await _sb
+          .from("avatar_frames")
+          .select("css_class")
+          .eq("id", frameResult.data.frame_id)
+          .maybeSingle();
+
+        if (frameInfo.data && frameInfo.data.css_class) {
+          localStorage.setItem("brgeek_equipped_frame", frameInfo.data.css_class);
+          console.log("[SYNC] Moldura sincronizada:", frameInfo.data.css_class);
+        } else {
+          // Fallback: usa o próprio id como css_class
+          localStorage.setItem("brgeek_equipped_frame", frameResult.data.frame_id);
+        }
+      }
+
+      // ═══ ITENS EQUIPADOS (loja) ═══
+      var equippedResult = await _sb
+        .from("user_equipped")
+        .select("*")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (equippedResult.data) {
+        var eq = equippedResult.data;
+        if (eq.frame_id) localStorage.setItem("brgeek_equipped_shop_frame", eq.frame_id);
+        if (eq.effect_id) localStorage.setItem("brgeek_equipped_effect", eq.effect_id);
+        if (eq.pet_id) localStorage.setItem("brgeek_equipped_pet", eq.pet_id);
+        if (eq.badge_id) localStorage.setItem("brgeek_equipped_badge", eq.badge_id);
+        if (eq.theme_id) localStorage.setItem("brgeek_equipped_theme", eq.theme_id);
+        console.log("[SYNC] Itens equipados sincronizados!");
+      }
+
+      // ═══ PERFIL (avatar) ═══
+      var profileResult = await _sb
+        .from("profiles")
+        .select("avatar, equipped_frame")
+        .eq("id", userId)
+        .maybeSingle();
+
+      if (profileResult.data) {
+        if (profileResult.data.avatar) {
+          localStorage.setItem("brgeek_user_avatar", profileResult.data.avatar);
+        }
+        if (profileResult.data.equipped_frame) {
+          localStorage.setItem("brgeek_equipped_frame", profileResult.data.equipped_frame);
+        }
+      }
+
+      // Atualiza UI
+      if (App.updateTopbarAvatar) App.updateTopbarAvatar();
+
+      console.log("[SYNC] Tudo sincronizado! ✅");
+
+    } catch (e) {
+      console.error("[SYNC] Erro:", e);
+    }
+  },
+
   // ═══════════════════════════════════════
   //  GLOBAL LISTENERS
   // ═══════════════════════════════════════
@@ -712,6 +784,33 @@ const App = {
     if (overlay) overlay.classList.add("hidden");
   },
 };
+
+// Função global de sincronização
+function syncEquippedItems(userId) {
+  if (typeof App !== "undefined" && App.syncEquippedItems) {
+    App.syncEquippedItems(userId);
+  }
+}
+
+// Sincroniza automaticamente ao carregar a página
+document.addEventListener("DOMContentLoaded", function() {
+  var userId = localStorage.getItem("brgeek_user_id");
+  if (userId) {
+    setTimeout(function() {
+      syncEquippedItems(userId);
+    }, 500);
+  }
+});
+
+// Sincroniza quando volta pra aba
+document.addEventListener("visibilitychange", function() {
+  if (!document.hidden) {
+    var userId = localStorage.getItem("brgeek_user_id");
+    if (userId) {
+      syncEquippedItems(userId);
+    }
+  }
+});
 
 
 // ═══ START ═══
