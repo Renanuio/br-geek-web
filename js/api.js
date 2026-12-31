@@ -18,6 +18,10 @@ const Api = {
     try {
       console.log("[API] Login:", email);
 
+        if (typeof App !== "undefined" && App.updateTopbarAvatar) {
+        setTimeout(function() { App.updateTopbarAvatar(); }, 100);
+      }
+
       // ═══ VERIFICA SE TUDO CARREGOU ═══
       if (typeof _sb === "undefined") {
         console.error("[API] _sb não definido! Supabase não carregou.");
@@ -94,6 +98,7 @@ const Api = {
       console.log("[API] Login OK:", data.id);
       localStorage.setItem("brgeek_user_id", data.id);
       localStorage.setItem("brgeek_user_name", data.name || "");
+      localStorage.setItem("brgeek_user_avatar", data.avatar || "");
       localStorage.setItem("brgeek_session_ts", Date.now().toString());
 
       return { success: true, user: data };
@@ -175,8 +180,8 @@ const Api = {
       console.log("[API] Register OK:", userId);
       localStorage.setItem("brgeek_user_id", userId);
       localStorage.setItem("brgeek_user_name", name);
+      localStorage.setItem("brgeek_user_avatar", "");
       localStorage.setItem("brgeek_session_ts", Date.now().toString());
-
       return { success: true, user: newProfile };
     } catch (e) {
       console.error("[API] Register exceção:", e);
@@ -187,6 +192,7 @@ const Api = {
   logout() {
     localStorage.removeItem("brgeek_user_id");
     localStorage.removeItem("brgeek_user_name");
+    localStorage.removeItem("brgeek_user_avatar");
     localStorage.removeItem("brgeek_token");
     localStorage.removeItem("brgeek_session_ts");
     window.location.hash = "#/login";

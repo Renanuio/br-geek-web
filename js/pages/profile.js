@@ -333,6 +333,13 @@ const ProfilePage = {
   },
 
    updateUI(profile) {
+
+    if (profile.avatar) {
+      localStorage.setItem("brgeek_user_avatar", profile.avatar);
+      if (typeof App !== "undefined" && App.updateTopbarAvatar) {
+        App.updateTopbarAvatar();
+      }
+    }
     // Avatar
       const avatarEl = document.getElementById("profile-avatar");
     if (avatarEl) {
