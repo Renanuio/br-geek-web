@@ -173,6 +173,29 @@ const FeedPage = {
 
       await this.loadPostInteractions();
 
+            // Busca equipped_frame dos autores
+      var authorIds = [...new Set(this.posts.map(function(p) { return p.user_id; }))];
+      if (authorIds.length > 0) {
+        try {
+          var profilesResult = await _sb
+            .from("profiles")
+            .select("id, equipped_frame")
+            .in("id", authorIds);
+
+          var frameMap = {};
+          (profilesResult.data || []).forEach(function(p) {
+            frameMap[p.id] = p.equipped_frame || "";
+          });
+
+          this.posts = this.posts.map(function(post) {
+            post.equipped_frame = frameMap[post.user_id] || "";
+            return post;
+          });
+        } catch (e) {
+          console.error("[FEED] Erro frames:", e);
+        }
+      }
+
       if (this.posts.length === 0) {
         this.renderEmptyFeed();
         return;

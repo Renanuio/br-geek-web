@@ -485,7 +485,14 @@ const MessagesPage = {
     const hdrStatus = document.getElementById("msg-hdr-status");
     const hdrOnline = document.getElementById("msg-hdr-online");
 
-    if (hdrImg) hdrImg.src = Utils.safeImage(user.avatar);
+            if (hdrImg) {
+      var hdrFrame = user.equipped_frame || "";
+      if (typeof renderFramedAvatar === "function" && hdrImg.parentElement) {
+        hdrImg.parentElement.innerHTML = renderFramedAvatar(Utils.safeImage(user.avatar), hdrFrame, 38);
+      } else {
+        hdrImg.src = Utils.safeImage(user.avatar);
+      }
+    }
     if (hdrName) hdrName.textContent = user.name || "Usuário";
     if (hdrStatus) {
       hdrStatus.textContent = conv.online ? "Online agora" : (user.username ? "@" + user.username : "Offline");

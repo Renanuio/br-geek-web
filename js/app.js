@@ -667,19 +667,34 @@ const App = {
       console.log("[TOAST]", type, title, message);
     }
   },
-    updateTopbarAvatar: function() {
+   updateTopbarAvatar: function() {
+    var container = document.getElementById("profile-btn");
     var img = document.getElementById("user-avatar");
-    if (!img) return;
+    if (!container) return;
     var avatar = localStorage.getItem("brgeek_user_avatar") || "https://api.dicebear.com/9.x/adventurer/svg?seed=geek";
-    img.src = avatar;
-    img.onerror = function() {
-      this.src = "https://api.dicebear.com/9.x/adventurer/svg?seed=geek";
-    };
-    img.style.width = "36px";
-    img.style.height = "36px";
-    img.style.borderRadius = "50%";
-    img.style.objectFit = "cover";
-    img.style.border = "2px solid rgba(255,92,77,0.4)";
+    var frameClass = (typeof getEquippedFrame === "function") ? getEquippedFrame() : "";
+
+    if (frameClass && typeof renderFramedAvatar === "function") {
+      // Usa moldura animada
+      container.innerHTML = renderFramedAvatar(avatar, frameClass, 36);
+      var newImg = container.querySelector("img");
+      if (newImg) {
+        newImg.onerror = function() {
+          this.src = "https://api.dicebear.com/9.x/adventurer/svg?seed=geek";
+        };
+      }
+    } else if (img) {
+      // Sem moldura — jeito simples
+      img.src = avatar;
+      img.onerror = function() {
+        this.src = "https://api.dicebear.com/9.x/adventurer/svg?seed=geek";
+      };
+      img.style.width = "36px";
+      img.style.height = "36px";
+      img.style.borderRadius = "50%";
+      img.style.objectFit = "cover";
+      img.style.border = "2px solid rgba(255,92,77,0.4)";
+    }
   },
 
   // ═══════════════════════════════════════

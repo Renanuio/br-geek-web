@@ -340,11 +340,15 @@ const ProfilePage = {
 
    updateUI(profile) {
     // Avatar
-    const avatar = document.getElementById("profile-avatar");
-    if (avatar && profile.avatar) {
-      avatar.src = Utils.safeImage(profile.avatar);
+   const avatarEl = document.getElementById("profile-avatar") || document.querySelector(".profile-avatar");
+    if (avatarEl && profile.avatar) {
+      var frameClass = getEquippedFrame();
+      avatarEl.innerHTML = renderFramedAvatar(
+        Utils.safeImage(profile.avatar),
+        frameClass,
+        110
+      );
     }
-
     // Banner
     const banner = document.getElementById("profile-banner");
     const bannerDefault = document.getElementById("profile-banner-default");
