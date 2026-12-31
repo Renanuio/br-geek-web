@@ -110,34 +110,93 @@ const FramesPage = {
     setTimeout(function() { self.loadFrames(); }, 200);
   },
 
-  loadFrames: function() {
+    loadFrames: function() {
     var self = this;
     var userId = this.getUserId();
 
+    // 1. Carrega molduras grátis (avatar_frames)
     _sb.from("avatar_frames").select("*")
       .order("sort_order", { ascending: true })
       .then(function(result) {
-        self.frames = result.data && result.data.length > 0 ? result.data : self._defaults();
+        var freeFrames = result.data && result.data.length > 0 ? result.data : self._defaults();
 
-        _sb.from("user_frames").select("*")
-          .eq("user_id", userId)
-          .then(function(uf) {
-            self.userFrames = uf.data || [];
+        // 2. Carrega molduras compradas na loja (user_inventory + shop_items)
+        if (userId) {
+          Promise.all([
+            _sb.from("user_inventory").select("*").eq("user_id", userId),
+            _sb.from("shop_items").select("*").eq("type", "frame").eq("active", true)
+          ]).then(function(results) {
+            var inventory = results[0].data || [];
+            var shopFrames = results[1].data || [];
 
-            var eq = self.userFrames.find(function(u) { return u.is_equipped; });
-            if (eq) {
-              var f = self.frames.find(function(x) { return x.id === eq.frame_id; });
-              self.equippedFrame = f ? f.css_class : "";
-            }
+            // IDs que o usuário comprou
+            var ownedIds = inventory.map(function(item) { return item.item_id; });
 
-            if (self.userFrames.length === 0 && userId) {
-              self._unlockAll(userId);
-            }
+            // Filtra só as molduras da loja que ele possui
+            var ownedShopFrames = shopFrames.filter(function(item) {
+              return ownedIds.indexOf(item.id) !== -1;
+            });
 
-            self.renderGrid(self.frames);
+            // Converte pro formato da galeria
+            var shopFramesFormatted = ownedShopFrames.map(function(item, i) {
+              return {
+                id: item.id,
+                name: item.name,
+                description: item.description || "",
+                rarity: item.rarity || "rare",
+                css_class: item.css_class || item.id,
+                sort_order: 100 + i,
+                from_shop: true,
+                price: item.price,
+                icon: item.icon || "🖼️"
+              };
+            });
+
+            // 3. Junta grátis + compradas
+            self.frames = freeFrames.concat(shopFramesFormatted);
+
+            // 4. Busca o que tá equipado
+            _sb.from("user_frames").select("*")
+              .eq("user_id", userId)
+              .then(function(uf) {
+                self.userFrames = uf.data || [];
+
+                var eq = self.userFrames.find(function(u) { return u.is_equipped; });
+                if (eq) {
+                  var f = self.frames.find(function(x) { return x.id === eq.frame_id; });
+                  self.equippedFrame = f ? f.css_class : "";
+                }
+
+                // Também verifica o que foi equipado pela loja (user_equipped)
+                _sb.from("user_equipped").select("frame_id").eq("user_id", userId).maybeSingle()
+                  .then(function(eqResult) {
+                    if (eqResult.data && eqResult.data.frame_id) {
+                      var shopFrame = self.frames.find(function(x) { return x.id === eqResult.data.frame_id; });
+                      if (shopFrame) {
+                        self.equippedFrame = shopFrame.css_class;
+                      }
+                    }
+                    self.renderGrid(self.frames);
+                  }).catch(function() {
+                    self.renderGrid(self.frames);
+                  });
+
+                if (self.userFrames.length === 0 && userId) {
+                  self._unlockAll(userId);
+                }
+
+              }).catch(function() {
+                self.renderGrid(self.frames);
+              });
+
           }).catch(function() {
+            self.frames = freeFrames;
             self.renderGrid(self.frames);
           });
+        } else {
+          self.frames = freeFrames;
+          self.renderGrid(self.frames);
+        }
 
       }).catch(function() {
         self.frames = self._defaults();
@@ -210,10 +269,18 @@ const FramesPage = {
           onclick="FramesPage.equipFrame('${frame.id}', '${frame.css_class}')"
           style="background: rgba(255,255,255,0.02); border: 1px solid ${isEquipped ? "rgba(255,92,77,0.4)" : "rgba(255,255,255,0.06)"}; border-radius: 22px; padding: 28px 20px; text-align: center; animation: ffFadeUp 0.4s ease ${i * 0.04}s both;">
 
-          <!-- Raridade -->
-          <div style="display: inline-flex; align-items: center; gap: 5px; padding: 5px 14px; border-radius: 10px; background: ${rc}12; border: 1px solid ${rc}25; margin-bottom: 18px;">
-            <i class="ph ph-${rarityIcons[r]}" style="font-size: 11px; color: ${rc};"></i>
-            <span style="font-size: 9px; font-weight: 800; color: ${rc}; text-transform: uppercase; letter-spacing: 0.5px;">${rarityLabels[r]}</span>
+                    <!-- Raridade + Loja badge -->
+          <div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 18px; flex-wrap: wrap;">
+            <div style="display: inline-flex; align-items: center; gap: 5px; padding: 5px 14px; border-radius: 10px; background: ${rc}12; border: 1px solid ${rc}25;">
+              <i class="ph ph-${rarityIcons[r]}" style="font-size: 11px; color: ${rc};"></i>
+              <span style="font-size: 9px; font-weight: 800; color: ${rc}; text-transform: uppercase; letter-spacing: 0.5px;">${rarityLabels[r]}</span>
+            </div>
+            ${frame.from_shop ? `
+              <div style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 10px; background: rgba(255,184,77,0.12); border: 1px solid rgba(255,184,77,0.2);">
+                <i class="ph ph-shopping-bag" style="font-size: 10px; color: #FFB84D;"></i>
+                <span style="font-size: 9px; font-weight: 800; color: #FFB84D;">LOJA</span>
+              </div>
+            ` : ""}
           </div>
 
           <!-- Avatar com moldura -->
@@ -262,7 +329,7 @@ const FramesPage = {
     this.renderGrid(filtered);
   },
 
-  equipFrame: function(frameId, cssClass) {
+   equipFrame: function(frameId, cssClass) {
     var self = this;
     var userId = this.getUserId();
 
@@ -271,28 +338,46 @@ const FramesPage = {
       return;
     }
 
-    // 1. Desequipa todas
-    _sb.from("user_frames").update({ is_equipped: false })
-      .eq("user_id", userId)
-      .then(function() {
+    var frame = this.frames.find(function(f) { return f.id === frameId; });
 
-        // 2. Equipa a escolhida
-        _sb.from("user_frames").update({ is_equipped: true, equipped_at: new Date().toISOString() })
-          .eq("user_id", userId).eq("frame_id", frameId)
-          .then(function() {
-            self._onEquipped(frameId, cssClass);
-          })
-          .catch(function() {
-            _sb.from("user_frames").insert({
-              id: self.uid(),
-              user_id: userId,
-              frame_id: frameId,
-              is_equipped: true
-            }).then(function() {
+    if (frame && frame.from_shop) {
+      // ═══ Moldura da loja — salva em user_equipped ═══
+      _sb.from("user_equipped").select("*").eq("user_id", userId).maybeSingle()
+        .then(function(result) {
+          var update = { user_id: userId, frame_id: frameId, updated_at: new Date().toISOString() };
+          if (result.data) {
+            _sb.from("user_equipped").update(update).eq("user_id", userId).then(function() {
               self._onEquipped(frameId, cssClass);
             });
-          });
-      });
+          } else {
+            update.id = "eq-" + Date.now();
+            _sb.from("user_equipped").insert(update).then(function() {
+              self._onEquipped(frameId, cssClass);
+            });
+          }
+        });
+    } else {
+      // ═══ Moldura grátis — salva em user_frames ═══
+      _sb.from("user_frames").update({ is_equipped: false })
+        .eq("user_id", userId)
+        .then(function() {
+          _sb.from("user_frames").update({ is_equipped: true, equipped_at: new Date().toISOString() })
+            .eq("user_id", userId).eq("frame_id", frameId)
+            .then(function() {
+              self._onEquipped(frameId, cssClass);
+            })
+            .catch(function() {
+              _sb.from("user_frames").insert({
+                id: self.uid(),
+                user_id: userId,
+                frame_id: frameId,
+                is_equipped: true
+              }).then(function() {
+                self._onEquipped(frameId, cssClass);
+              });
+            });
+        });
+    }
   },
 
   _onEquipped: function(frameId, cssClass) {
