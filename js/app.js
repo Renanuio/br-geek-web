@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════
 //  BR-GEEK — APP (limpo e funcionando)
 // ═══════════════════════════════════════════
+
 // ═══ PROTEÇÃO GLOBAL CONTRA ERROS ═══
 window.addEventListener("error", function(e) {
   console.error("[GLOBAL ERROR]", e.message);
@@ -16,7 +17,6 @@ const App = {
   init() {
     console.log("[BR-GEEK] Iniciando...");
 
-    // SEMPRE esconder loading
     setTimeout(function() {
       var ls = document.getElementById("loading-screen");
       if (ls) ls.classList.add("hidden");
@@ -49,6 +49,7 @@ const App = {
       if (typeof WorkDetailPage !== "undefined") this.pages.work = WorkDetailPage;
       if (typeof EpisodesManager !== "undefined") this.pages.episodes = EpisodesManager;
       if (typeof ChapterManager !== "undefined") this.pages.chapters = ChapterManager;
+      if (typeof EditProfilePage !== "undefined") this.pages["edit-profile"] = EditProfilePage;
 
       // Escuta chamadas recebidas
       if (typeof Calls !== "undefined") {
@@ -108,10 +109,6 @@ const App = {
         <a href="#/shop" class="nav-item"><i class="ph ph-shopping-cart"></i><span>Loja</span></a>
         ${isAdmin ? `<a href="#/admin" class="nav-item"><i class="ph ph-shield-check"></i><span>Admin</span></a>` : ""}
         <a href="#/profile" class="nav-item"><i class="ph ph-user"></i><span>Perfil</span></a>
-            case "#/edit-profile":
-      pageContent.innerHTML = EditProfilePage.render();
-      EditProfilePage.init();
-      break;
       `;
     } catch (e) {
       console.error("[NAV] Erro:", e);
@@ -334,9 +331,6 @@ const App = {
   // ═══════════════════════════════════════
   //  ROUTER — FLUXO LIMPO
   // ═══════════════════════════════════════
-   // ═══════════════════════════════════════
-  //  ROUTER — FLUXO LIMPO
-  // ═══════════════════════════════════════
   route() {
     try {
       var hash = window.location.hash || "#/home";
@@ -346,7 +340,7 @@ const App = {
 
       console.log("[BR-GEEK] Route:", page, param);
 
-      // ═══ ROTAS ESPECIAIS (antes do fluxo normal) ═══
+      // ═══ ROTAS ESPECIAIS ═══
 
       // Admin
       if (page === "admin") {
@@ -355,7 +349,7 @@ const App = {
         return;
       }
 
-      // Perfil de usuário
+      // Perfil de outro usuário
       if (page === "user") {
         if (!this.isLoggedIn()) { window.location.hash = "#/login"; return; }
         this.handleAuthAndRender("user", false);
@@ -373,9 +367,11 @@ const App = {
         return;
       }
 
+      // Reset password
       if (hash === "#/reset-password") {
-  AuthRecovery.renderResetPasswordPage();
-}
+        if (typeof AuthRecovery !== "undefined") AuthRecovery.renderResetPasswordPage();
+        return;
+      }
 
       // Pagamentos / Premium
       if (page === "premium" || page === "plans" || page === "payments") {
@@ -383,6 +379,27 @@ const App = {
         this.handleAuthAndRender("premium", false);
         if (typeof Payments !== "undefined") Payments.render();
         this.currentPage = "premium";
+        return;
+      }
+
+      // Edit profile — precisa estar logado
+      if (page === "edit-profile") {
+        if (!this.isLoggedIn()) { window.location.hash = "#/login"; return; }
+        this.handleAuthAndRender("edit-profile", false);
+        this.renderNav();
+        var container = document.getElementById("page-container");
+        if (container && typeof EditProfilePage !== "undefined") {
+          container.style.opacity = "0";
+          container.style.transform = "translateY(20px)";
+          setTimeout(function() {
+            container.innerHTML = EditProfilePage.render();
+            EditProfilePage.init();
+            container.style.opacity = "1";
+            container.style.transform = "translateY(0)";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }, 150);
+        }
+        this.currentPage = "edit-profile";
         return;
       }
 
@@ -421,11 +438,9 @@ const App = {
         return;
       }
 
-      // Sidebar + topbar
       this.handleAuthAndRender(page, isPublic);
       this.renderNav();
 
-      // Container
       var container = document.getElementById("page-container");
       if (!container) {
         console.error("[BR-GEEK] page-container nao encontrado!");
@@ -435,11 +450,11 @@ const App = {
       container.style.opacity = "0";
       container.style.transform = "translateY(20px)";
 
-      // ═══ RENDER ═══
+      var self = this;
+
       setTimeout(function() {
         try {
-
-          // ═══ ROTAS COM PARAM (work/reader/chapters/episodes) ═══
+          // ═══ ROTAS COM PARAM ═══
           if (page === "work" && param && typeof WorkDetailPage !== "undefined") {
             container.innerHTML = WorkDetailPage.render(param);
             if (WorkDetailPage.init) WorkDetailPage.init(param);
@@ -546,42 +561,19 @@ const App = {
     if (app) app.classList.add("loaded");
   },
 
-    syncEquippedItems: async function(userId) {
+  syncEquippedItems: async function(userId) {
     if (!userId || typeof _sb === "undefined") return;
-
     try {
-      // ═══ MOLDURA EQUIPADA ═══
-      var frameResult = await _sb
-        .from("user_frames")
-        .select("frame_id")
-        .eq("user_id", userId)
-        .eq("is_equipped", true)
-        .maybeSingle();
-
+      var frameResult = await _sb.from("user_frames").select("frame_id").eq("user_id", userId).eq("is_equipped", true).maybeSingle();
       if (frameResult.data && frameResult.data.frame_id) {
-        // Busca a css_class da moldura
-        var frameInfo = await _sb
-          .from("avatar_frames")
-          .select("css_class")
-          .eq("id", frameResult.data.frame_id)
-          .maybeSingle();
-
+        var frameInfo = await _sb.from("avatar_frames").select("css_class").eq("id", frameResult.data.frame_id).maybeSingle();
         if (frameInfo.data && frameInfo.data.css_class) {
           localStorage.setItem("brgeek_equipped_frame", frameInfo.data.css_class);
-          console.log("[SYNC] Moldura sincronizada:", frameInfo.data.css_class);
         } else {
-          // Fallback: usa o próprio id como css_class
           localStorage.setItem("brgeek_equipped_frame", frameResult.data.frame_id);
         }
       }
-
-      // ═══ ITENS EQUIPADOS (loja) ═══
-      var equippedResult = await _sb
-        .from("user_equipped")
-        .select("*")
-        .eq("user_id", userId)
-        .maybeSingle();
-
+      var equippedResult = await _sb.from("user_equipped").select("*").eq("user_id", userId).maybeSingle();
       if (equippedResult.data) {
         var eq = equippedResult.data;
         if (eq.frame_id) localStorage.setItem("brgeek_equipped_shop_frame", eq.frame_id);
@@ -589,30 +581,14 @@ const App = {
         if (eq.pet_id) localStorage.setItem("brgeek_equipped_pet", eq.pet_id);
         if (eq.badge_id) localStorage.setItem("brgeek_equipped_badge", eq.badge_id);
         if (eq.theme_id) localStorage.setItem("brgeek_equipped_theme", eq.theme_id);
-        console.log("[SYNC] Itens equipados sincronizados!");
       }
-
-      // ═══ PERFIL (avatar) ═══
-      var profileResult = await _sb
-        .from("profiles")
-        .select("avatar, equipped_frame")
-        .eq("id", userId)
-        .maybeSingle();
-
+      var profileResult = await _sb.from("profiles").select("avatar, equipped_frame").eq("id", userId).maybeSingle();
       if (profileResult.data) {
-        if (profileResult.data.avatar) {
-          localStorage.setItem("brgeek_user_avatar", profileResult.data.avatar);
-        }
-        if (profileResult.data.equipped_frame) {
-          localStorage.setItem("brgeek_equipped_frame", profileResult.data.equipped_frame);
-        }
+        if (profileResult.data.avatar) localStorage.setItem("brgeek_user_avatar", profileResult.data.avatar);
+        if (profileResult.data.equipped_frame) localStorage.setItem("brgeek_equipped_frame", profileResult.data.equipped_frame);
       }
-
-      // Atualiza UI
       if (App.updateTopbarAvatar) App.updateTopbarAvatar();
-
       console.log("[SYNC] Tudo sincronizado! ✅");
-
     } catch (e) {
       console.error("[SYNC] Erro:", e);
     }
@@ -623,7 +599,6 @@ const App = {
   // ═══════════════════════════════════════
   initGlobalListeners() {
     try {
-      // Sidebar toggle
       var menuBtn = document.getElementById("menu-toggle");
       if (menuBtn) {
         menuBtn.addEventListener("click", function() {
@@ -632,7 +607,6 @@ const App = {
         });
       }
 
-      // Search
       var searchInput = document.getElementById("global-search");
       if (searchInput) {
         searchInput.addEventListener("keydown", function(e) {
@@ -645,42 +619,24 @@ const App = {
             var q = searchInput.value.trim();
             if (!q) return;
             if (typeof Security !== "undefined") {
-              if (Security.isSQLInjection(q)) {
-                App.toast("error", "Busca bloqueada", "Caracteres nao permitidos");
-                searchInput.value = "";
-                return;
-              }
-              if (/<[^>]*>/.test(q)) {
-                App.toast("error", "Busca bloqueada", "HTML nao permitido");
-                searchInput.value = "";
-                return;
-              }
+              if (Security.isSQLInjection(q)) { App.toast("error", "Busca bloqueada", "Caracteres nao permitidos"); searchInput.value = ""; return; }
+              if (/<[^>]*>/.test(q)) { App.toast("error", "Busca bloqueada", "HTML nao permitido"); searchInput.value = ""; return; }
               var result = Security.validateSearch(q);
-              if (!result.valid) {
-                App.toast("error", "Busca invalida", result.message);
-                return;
-              }
+              if (!result.valid) { App.toast("error", "Busca invalida", result.message); return; }
               q = result.query;
             }
-            if (q.length > 100) {
-              App.toast("error", "Busca muito longa", "Maximo 100 caracteres");
-              return;
-            }
+            if (q.length > 100) { App.toast("error", "Busca muito longa", "Maximo 100 caracteres"); return; }
             var sanitized = (typeof Security !== "undefined") ? Security.sanitize(q) : q;
             sessionStorage.setItem("bg_search_query", sanitized);
             window.location.hash = "#/search";
           }
         });
-
         searchInput.addEventListener("input", function() {
-          if (searchInput.value.length > 100) {
-            searchInput.value = searchInput.value.substring(0, 100);
-          }
+          if (searchInput.value.length > 100) searchInput.value = searchInput.value.substring(0, 100);
           searchInput.value = searchInput.value.replace(/[<>]/g, "");
         });
       }
 
-      // Ctrl+K
       document.addEventListener("keydown", function(e) {
         if ((e.ctrlKey || e.metaKey) && e.key === "k") {
           e.preventDefault();
@@ -689,7 +645,6 @@ const App = {
         }
       });
 
-      // Modal close
       var overlay = document.getElementById("modal-overlay");
       if (overlay) {
         overlay.addEventListener("click", function(e) {
@@ -701,14 +656,12 @@ const App = {
         if (e.key === "Escape") App.closeModal();
       });
 
-      // Drag & drop global
       document.addEventListener("dragover", function(e) { e.preventDefault(); });
       document.addEventListener("drop", function(e) {
         e.preventDefault();
         if (e.target.closest && e.target.closest('[id$="-dropzone"]')) return;
         App.toast("warning", "Upload bloqueado", "Use os botoes de upload oficiais");
       });
-
     } catch (e) {
       console.error("[BR-GEEK] Erro listeners:", e);
     }
@@ -721,9 +674,7 @@ const App = {
     try {
       var container = document.getElementById("toast-container");
       if (!container) return;
-
       var icons = { success: "ph-check-circle", error: "ph-x-circle", warning: "ph-warning", info: "ph-info" };
-
       var toast = document.createElement("div");
       toast.className = "toast toast-" + type;
       toast.innerHTML =
@@ -731,9 +682,7 @@ const App = {
         '<div><div class="toast-title">' + title + '</div>' +
         (message ? '<div class="toast-message">' + message + '</div>' : '') + '</div>' +
         '<div class="toast-close" onclick="this.parentElement.remove()"><i class="ph ph-x"></i></div>';
-
       container.appendChild(toast);
-
       setTimeout(function() {
         toast.style.opacity = "0";
         toast.style.transform = "translateX(100px)";
@@ -743,12 +692,12 @@ const App = {
       console.log("[TOAST]", type, title, message);
     }
   },
-       updateTopbarAvatar: function() {
+
+  updateTopbarAvatar: function() {
     var container = document.getElementById("user-avatar");
     if (!container) return;
     var avatar = localStorage.getItem("brgeek_user_avatar") || "https://api.dicebear.com/9.x/adventurer/svg?seed=geek";
     var frameClass = (typeof getEquippedFrame === "function") ? getEquippedFrame() : "";
-
     if (frameClass && typeof renderFramedAvatar === "function") {
       container.innerHTML = renderFramedAvatar(avatar, frameClass, 36);
     } else {
@@ -763,23 +712,17 @@ const App = {
     var overlay = document.getElementById("modal-overlay");
     var modalContent = document.getElementById("modal-content");
     if (!modalContent) return;
-
     if (content !== undefined) {
       modalContent.innerHTML = `
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
           <div style="font-size: 18px; font-weight: 800; color: #fff;">${titleOrContent}</div>
-          <button onclick="App.closeModal()" style="
-            width: 36px; height: 36px; border-radius: 10px; border: none;
-            background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5);
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-          "><i class="ph ph-x" style="font-size: 18px;"></i></button>
+          <button onclick="App.closeModal()" style="width: 36px; height: 36px; border-radius: 10px; border: none; background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5); cursor: pointer; display: flex; align-items: center; justify-content: center;"><i class="ph ph-x" style="font-size: 18px;"></i></button>
         </div>
         ${content}
       `;
     } else {
       modalContent.innerHTML = titleOrContent;
     }
-
     if (overlay) overlay.classList.remove("hidden");
   },
 
@@ -800,9 +743,7 @@ function syncEquippedItems(userId) {
 document.addEventListener("DOMContentLoaded", function() {
   var userId = localStorage.getItem("brgeek_user_id");
   if (userId) {
-    setTimeout(function() {
-      syncEquippedItems(userId);
-    }, 500);
+    setTimeout(function() { syncEquippedItems(userId); }, 500);
   }
 });
 
@@ -810,17 +751,13 @@ document.addEventListener("DOMContentLoaded", function() {
 document.addEventListener("visibilitychange", function() {
   if (!document.hidden) {
     var userId = localStorage.getItem("brgeek_user_id");
-    if (userId) {
-      syncEquippedItems(userId);
-    }
+    if (userId) { syncEquippedItems(userId); }
   }
 });
-
 
 // ═══ START ═══
 document.addEventListener("DOMContentLoaded", function() {
   console.log("[BR-GEEK] DOM Ready");
   App.updateTopbarAvatar();
-  
   App.init();
 });
