@@ -697,162 +697,282 @@ const EpisodesManager = {
     this.showEpisodeForm(ep, seasonId);
   },
 
-  showEpisodeForm: function(ep, seasonId) {
+    showEpisodeForm: function(ep, seasonId) {
     var self = this;
     var isEdit = !!this._editEpisodeId;
     var season = this.seasons.find(function(s) { return s.id === seasonId; });
+    var workType = this.workData ? this.workData.content_type : "manga";
+    var isComic = ["manga", "manhwa", "manhua", "hq"].indexOf(workType) >= 0;
+    var isWebtoon = workType === "webtoon";
+    var isBook = ["livro", "novel", "lightnovel", "fanfic"].indexOf(workType) >= 0;
+    var isAnime = workType === "anime";
+    var isLightNovel = workType === "lightnovel";
 
-    App.openModal((isEdit ? "Editar" : "Novo") + " Episódio" + (season ? " — " + season.name : ""), `
-      <div>
-        <!-- Número + Duração -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
-          <div>
-            <div style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.4); margin-bottom: 6px;">NÚMERO DO EPISÓDIO</div>
-            <input id="ef-number" type="number" value="${ep.episode_number || 1}" min="1" style="
-              width: 100%; padding: 13px; background: rgba(255,255,255,0.05);
-              border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
-              color: #fff; font-size: 15px; outline: none;
-            ">
+    this._episodePages = ep.pages || [];
+    this._episodeCover = ep.cover || "";
+    this._episodeBackCover = ep.back_cover || "";
+    this._episodeThumbnail = ep.thumbnail || "";
+
+    var typeIcon = isAnime ? "video-camera" : (isBook ? "text-aa" : "images");
+    var typeLabel = isAnime ? "Episódio (Vídeo)" : (isBook ? "Capítulo (Texto)" : "Capítulo (Imagens)");
+    var typeColor = isAnime ? "#E879F9" : (isBook ? "#4ADE80" : "#FF5C4D");
+
+    // ═══ CONTENT AREA por tipo ═══
+    var contentAreaHTML = "";
+
+    // COMICS (manga, manhwa, manhua, hq)
+    if (isComic || isWebtoon) {
+      var hintText = isWebtoon ? "Imagens verticais longas (scroll contínuo)" :
+                     workType === "manhwa" ? "Imagens verticais longas recomendadas" :
+                     "Imagens de páginas em ordem de leitura";
+      contentAreaHTML = `
+        <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:20px;margin-bottom:14px;">
+          <div style="font-size:13px;font-weight:800;color:#F4EDE0;margin-bottom:4px;display:flex;align-items:center;gap:8px;">
+            <i class="ph ph-images" style="color:${typeColor};"></i> Páginas do Capítulo
           </div>
-          <div>
-            <div style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.4); margin-bottom: 6px;">DURAÇÃO</div>
-            <input id="ef-duration" value="${ep.duration || ""}" placeholder="Ex: 24min, 45seg" style="
-              width: 100%; padding: 13px; background: rgba(255,255,255,0.05);
-              border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
-              color: #fff; font-size: 15px; outline: none;
-            ">
+          <div style="font-size:11px;color:rgba(255,255,255,0.2);margin-bottom:14px;">💡 ${hintText}</div>
+
+          <div id="ep-pages-dropzone" onclick="EpisodesManager.pickEpisodePages()" style="
+            width:100%;min-height:120px;border-radius:14px;border:2px dashed rgba(255,255,255,0.1);
+            background:rgba(255,255,255,0.02);cursor:pointer;display:flex;align-items:center;
+            justify-content:center;flex-direction:column;gap:8px;transition:all 0.3s;margin-bottom:12px;
+          " ondragover="event.preventDefault();this.style.borderColor='#FF5C4D'"
+             ondragleave="this.style.borderColor='rgba(255,255,255,0.1)'"
+             ondrop="event.preventDefault();this.style.borderColor='rgba(255,255,255,0.1)';EpisodesManager.handlePagesDrop(event)">
+            <i class="ph ph-upload-simple" style="font-size:28px;color:#FF5C4D;"></i>
+            <div style="font-size:13px;font-weight:700;color:#F4EDE0;">Arraste ou clique para adicionar páginas</div>
+          </div>
+
+          <div id="ep-pages-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;"></div>
+          <div id="ep-pages-count" style="font-size:11px;color:rgba(255,255,255,0.2);margin-top:8px;display:none;">
+            <i class="ph ph-check-circle" style="color:#2ECC71;"></i> <span id="ep-pages-num">0</span> páginas
           </div>
         </div>
+      `;
+    }
 
-        <!-- Título -->
-        <div style="margin-bottom: 14px;">
-          <div style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.4); margin-bottom: 6px;">TÍTULO *</div>
-          <input id="ef-title" value="${ep.title || ""}" placeholder="Título do episódio" style="
-            width: 100%; padding: 13px; background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 15px; outline: none;
-          ">
+    // BOOKS (livro, novel, lightnovel, fanfic)
+    if (isBook) {
+      var editorLabel = workType === "fanfic" ? "Capítulo da Fanfic" :
+                        workType === "lightnovel" ? "Capítulo da Light Novel" :
+                        workType === "novel" ? "Capítulo da Novel" : "Capítulo do Livro";
+      contentAreaHTML = `
+        <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:20px;margin-bottom:14px;">
+          <div style="font-size:13px;font-weight:800;color:#F4EDE0;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+            <i class="ph ph-text-aa" style="color:${typeColor};"></i> ${editorLabel}
+          </div>
+
+          <!-- Toolbar -->
+          <div style="display:flex;gap:3px;padding:6px 10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:10px 10px 0 0;flex-wrap:wrap;">
+            ${[
+              { cmd: "bold", icon: "text-b" },
+              { cmd: "italic", icon: "text-italic" },
+              { cmd: "underline", icon: "text-underline" },
+              { cmd: "insertUnorderedList", icon: "list-bullets" },
+              { cmd: "formatBlock:blockquote", icon: "quotes" },
+            ].map(function(b) {
+              return '<button onclick="EpisodesManager.formatText(\'' + b.cmd + '\')" style="width:32px;height:32px;border-radius:6px;background:transparent;border:none;color:rgba(255,255,255,0.4);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;" onmouseover="this.style.background=\'rgba(255,255,255,0.06)\';this.style.color=\'#F4EDE0\'" onmouseout="this.style.background=\'transparent\';this.style.color=\'rgba(255,255,255,0.4)\'"><i class="ph ph-' + b.icon + '"></i></button>';
+            }).join("")}
+            <div style="flex:1;"></div>
+            <span id="ep-word-count" style="font-size:10px;color:rgba(255,255,255,0.2);display:flex;align-items:center;padding:0 6px;">0 palavras</span>
+          </div>
+
+          <!-- Editor -->
+          <div id="ep-text-editor" contenteditable="true" style="
+            min-height:300px;max-height:500px;overflow-y:auto;padding:16px;
+            background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);
+            border-top:none;border-radius:0 0 10px 10px;color:#F4EDE0;font-size:14px;
+            line-height:1.8;outline:none;
+          " oninput="EpisodesManager.updateWordCount()">${ep.content || '<span style=\"color:rgba(255,255,255,0.12);pointer-events:none;\">Escreva seu capítulo aqui...</span>'}</div>
+        </div>
+        ${isLightNovel ? `
+        <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:20px;margin-bottom:14px;">
+          <div style="font-size:13px;font-weight:800;color:#F4EDE0;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+            <i class="ph ph-paint-brush" style="color:#F472B6;"></i> Ilustrações
+          </div>
+          <div id="ep-ilustrations" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;"></div>
+          <button onclick="EpisodesManager.pickIllustrations()" style="padding:10px 20px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#F4EDE0;font-size:12px;font-weight:700;cursor:pointer;">
+            <i class="ph ph-plus"></i> Adicionar Ilustração
+          </button>
+        </div>
+        ` : ""}
+      `;
+    }
+
+    // ANIME
+    if (isAnime) {
+      contentAreaHTML = `
+        <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:20px;margin-bottom:14px;">
+          <div style="font-size:13px;font-weight:800;color:#F4EDE0;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+            <i class="ph ph-video-camera" style="color:#E879F9;"></i> Vídeo do Episódio
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;margin-bottom:6px;">URL DO VÍDEO *</div>
+            <input id="ef-content-url" value="${ep.content_url || ""}" placeholder="https://youtube.com/watch?v=... ou link direto .mp4" style="
+              width:100%;height:48px;padding:0 14px;background:rgba(255,255,255,0.04);
+              border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;color:#F4EDE0;font-size:14px;outline:none;
+            ">
+            <div style="font-size:10px;color:rgba(255,255,255,0.15);margin-top:4px;">YouTube, Google Drive, link direto</div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;margin-bottom:6px;">DURAÇÃO</div>
+            <input id="ef-duration" value="${ep.duration || ""}" placeholder="Ex: 24min" style="
+              width:100%;height:48px;padding:0 14px;background:rgba(255,255,255,0.04);
+              border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;color:#F4EDE0;font-size:14px;outline:none;
+            ">
+          </div>
+
+          <!-- Thumbnail -->
+          <div>
+            <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;margin-bottom:6px;">THUMBNAIL / CAPA DO EPISÓDIO *</div>
+            <div id="ep-thumb-area" onclick="EpisodesManager.pickEpThumbnail()" style="
+              width:100%;height:180px;border-radius:14px;border:2px dashed rgba(255,255,255,0.1);
+              background:rgba(255,255,255,0.02);cursor:pointer;display:flex;align-items:center;
+              justify-content:center;flex-direction:column;gap:8px;transition:all 0.3s;overflow:hidden;position:relative;
+            " onmouseover="this.style.borderColor='rgba(232,121,249,0.3)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'">
+              <img id="ep-thumb-preview" src="${ep.thumbnail || ""}" alt="" style="width:100%;height:100%;object-fit:cover;display:${ep.thumbnail ? "block" : "none"};">
+              <div id="ep-thumb-ph" style="text-align:center;display:${ep.thumbnail ? "none" : "block"};">
+                <div style="width:48px;height:48px;border-radius:50%;background:rgba(232,121,249,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">
+                  <i class="ph ph-image" style="font-size:24px;color:#E879F9;"></i>
+                </div>
+                <div style="font-size:13px;color:rgba(255,255,255,0.25);">Capa do episódio</div>
+                <div style="font-size:10px;color:rgba(255,255,255,0.12);">Recomendado: 1280 x 720px</div>
+              </div>
+              <div id="ep-thumb-play" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,0.6);display:${ep.thumbnail ? "flex" : "none"};align-items:center;justify-content:center;">
+                <i class="ph ph-play" style="font-size:24px;color:#fff;"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ═══ CAPA + CONTRACAPA (todos, exceto anime que já tem thumbnail) ═══
+    var coverSection = "";
+    if (!isAnime) {
+      coverSection = `
+        <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:20px;margin-bottom:14px;">
+          <div style="font-size:13px;font-weight:800;color:#F4EDE0;margin-bottom:4px;display:flex;align-items:center;gap:8px;">
+            <i class="ph ph-book-bookmark" style="color:#FFB84D;"></i> Capa do Capítulo
+            <span style="font-size:10px;color:rgba(255,255,255,0.15);font-weight:600;">Usada no Livro 3D</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;">
+            <div>
+              <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.25);margin-bottom:6px;">CAPA FRONTAL</div>
+              <div onclick="EpisodesManager.pickEpCover()" style="width:100%;height:120px;border-radius:12px;border:2px dashed rgba(255,255,255,0.1);background:rgba(255,255,255,0.02);cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:border-color 0.2s;" onmouseover="this.style.borderColor='rgba(255,184,77,0.3)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'">
+                <img id="ep-cover-preview" src="${ep.cover || ""}" style="width:100%;height:100%;object-fit:cover;display:${ep.cover ? "block" : "none"};">
+                <div id="ep-cover-ph" style="text-align:center;display:${ep.cover ? "none" : "block"};"><i class="ph ph-image" style="font-size:22px;color:rgba(255,255,255,0.1);"></i></div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.25);margin-bottom:6px;">CONTRACAPA</div>
+              <div onclick="EpisodesManager.pickEpBackCover()" style="width:100%;height:120px;border-radius:12px;border:2px dashed rgba(255,255,255,0.1);background:rgba(255,255,255,0.02);cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:border-color 0.2s;" onmouseover="this.style.borderColor='rgba(255,184,77,0.3)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'">
+                <img id="ep-back-preview" src="${ep.back_cover || ""}" style="width:100%;height:100%;object-fit:cover;display:${ep.back_cover ? "block" : "none"};">
+                <div id="ep-back-ph" style="text-align:center;display:${ep.back_cover ? "none" : "block"};"><i class="ph ph-image" style="font-size:22px;color:rgba(255,255,255,0.1);"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ═══ DURAÇÃO (não-anime que não tem duração no content area) ═══
+    var durationField = "";
+    if (!isAnime) {
+      durationField = `
+        <div style="margin-bottom:14px;">
+          <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.4);margin-bottom:6px;">PÁGINAS / DURAÇÃO</div>
+          <input id="ef-duration" value="${ep.duration || ""}" placeholder="${isBook ? "Ex: 3500 palavras" : "Ex: 24 páginas"}" style="width:100%;height:44px;padding:0 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#F4EDE0;font-size:14px;outline:none;">
+        </div>
+      `;
+    }
+
+    App.openModal((isEdit ? "Editar" : "Novo") + " " + typeLabel + (season ? " — " + season.name : ""), `
+      <div style="max-height:70vh;overflow-y:auto;padding-right:4px;">
+
+        <!-- Info tipo -->
+        <div style="padding:10px 14px;border-radius:10px;background:${typeColor}10;border:1px solid ${typeColor}20;display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+          <i class="ph ph-${typeIcon}" style="font-size:16px;color:${typeColor};"></i>
+          <span style="font-size:12px;font-weight:700;color:${typeColor};">${typeLabel}</span>
+          <span style="font-size:10px;color:rgba(255,255,255,0.2);margin-left:auto;">${this.workData ? this.workData.title : ""}</span>
+        </div>
+
+        <!-- Número + Título -->
+        <div style="display:grid;grid-template-columns:100px 1fr;gap:12px;margin-bottom:14px;">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.4);margin-bottom:6px;">NÚMERO *</div>
+            <input id="ef-number" type="number" value="${ep.episode_number || 1}" min="1" style="width:100%;height:44px;padding:0 12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#F4EDE0;font-size:15px;font-weight:800;outline:none;text-align:center;">
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.4);margin-bottom:6px;">TÍTULO *</div>
+            <input id="ef-title" value="${ep.title || ""}" placeholder="Nome do ${isAnime ? 'episódio' : 'capítulo'}" style="width:100%;height:44px;padding:0 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#F4EDE0;font-size:14px;outline:none;">
+          </div>
         </div>
 
         <!-- Descrição -->
-        <div style="margin-bottom: 14px;">
-          <div style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.4); margin-bottom: 6px;">DESCRIÇÃO</div>
-          <textarea id="ef-desc" rows="2" placeholder="Sinopse do episódio..." style="
-            width: 100%; padding: 13px; background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none; resize: vertical;
-          ">${ep.description || ""}</textarea>
+        <div style="margin-bottom:14px;">
+          <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.4);margin-bottom:6px;">DESCRIÇÃO / NOTA DO AUTOR</div>
+          <textarea id="ef-desc" rows="2" placeholder="Nota para os leitores..." style="width:100%;padding:12px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#F4EDE0;font-size:13px;outline:none;resize:vertical;">${ep.description || ""}</textarea>
         </div>
 
-        <!-- Tipo de conteúdo -->
-        <div style="margin-bottom: 14px;">
-          <div style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.4); margin-bottom: 8px;">TIPO DE CONTEÚDO</div>
-          <div style="display: flex; gap: 8px;">
-            ${[
-              { id: "video", label: "Vídeo", icon: "video-camera" },
-              { id: "image", label: "Imagem", icon: "image" },
-              { id: "text", label: "Texto", icon: "file-text" },
-            ].map(function(t) {
-              var active = (ep.content_type || "video") === t.id;
-              return `
-                <button onclick="EpisodesManager.setEpContentType('${t.id}')" class="ep-type-btn" data-type="${t.id}" style="
-                  flex: 1; padding: 12px; border-radius: 12px;
-                  border: 1px solid ${active ? "rgba(59,130,246,0.3)" : "rgba(255,255,255,0.08)"};
-                  background: ${active ? "rgba(59,130,246,0.08)" : "transparent"};
-                  color: ${active ? "#3B82F6" : "rgba(255,255,255,0.35)"};
-                  font-size: 12px; font-weight: 700; cursor: pointer;
-                  display: flex; align-items: center; justify-content: center; gap: 6px;
-                  transition: all 0.2s;
-                ">
-                  <i class="ph ph-${t.icon}" style="font-size: 16px;"></i>${t.label}
-                </button>
-              `;
-            }).join("")}
-          </div>
-        </div>
+        ${durationField}
 
-        <!-- Thumbnail (upload) -->
-        ${typeof Upload !== "undefined" ? `
-          <div style="margin-bottom: 14px;">
-            ${Upload.renderFileInput({
-              id: "ef-thumbnail-upload",
-              label: "THUMBNAIL DO EPISÓDIO",
-              height: 120,
-              currentImage: ep.thumbnail || "",
-            })}
-          </div>
-        ` : `
-          <div style="margin-bottom: 14px;">
-            <div style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.4); margin-bottom: 6px;">THUMBNAIL (URL)</div>
-            <input id="ef-thumbnail" value="${ep.thumbnail || ""}" placeholder="https://..." style="
-              width: 100%; padding: 13px; background: rgba(255,255,255,0.05);
-              border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
-              color: #fff; font-size: 14px; outline: none;
-            ">
-          </div>
-        `}
+        <!-- ═══ CONTEÚDO (adaptado por tipo) ═══ -->
+        ${contentAreaHTML}
 
-        <!-- URL do conteúdo -->
-        <div style="margin-bottom: 14px;">
-          <div style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.4); margin-bottom: 6px;">URL DO CONTEÚDO (vídeo/leitura)</div>
-          <input id="ef-content-url" value="${ep.content_url || ""}" placeholder="https://..." style="
-            width: 100%; padding: 13px; background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none;
-          ">
-        </div>
+        <!-- ═══ CAPA DO CAPÍTULO (Livro 3D) ═══ -->
+        ${coverSection}
 
-        <!-- Data de lançamento -->
-        <div style="margin-bottom: 14px;">
-          <div style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.4); margin-bottom: 6px;">DATA DE LANÇAMENTO</div>
-          <input id="ef-release" type="datetime-local" value="${ep.release_date ? new Date(ep.release_date).toISOString().slice(0, 16) : ""}" style="
-            width: 100%; padding: 13px; background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none;
-          ">
-        </div>
-
-        <!-- Status -->
-        <div style="margin-bottom: 20px;">
-          <div style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.4); margin-bottom: 8px;">STATUS</div>
-          <div style="display: flex; gap: 8px;">
+        <!-- ═══ STATUS ═══ -->
+        <div style="margin-bottom:14px;">
+          <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.4);margin-bottom:8px;">STATUS</div>
+          <div style="display:flex;gap:8px;">
             ${[
               { id: "published", label: "Publicar", color: "#2ECC71" },
               { id: "draft", label: "Rascunho", color: "#FFB84D" },
               { id: "scheduled", label: "Agendado", color: "#3B82F6" },
             ].map(function(s) {
               var active = (ep.status || "published") === s.id;
-              return `
-                <button onclick="EpisodesManager.setEpStatus('${s.id}')" class="ep-status-btn" data-status="${s.id}" style="
-                  flex: 1; padding: 12px; border-radius: 12px;
-                  border: 1px solid ${active ? s.color + "40" : "rgba(255,255,255,0.08)"};
-                  background: ${active ? s.color + "12" : "transparent"};
-                  color: ${active ? s.color : "rgba(255,255,255,0.35)"};
-                  font-size: 12px; font-weight: 700; cursor: pointer;
-                  transition: all 0.2s;
-                ">${s.label}</button>
-              `;
+              return '<button onclick="EpisodesManager.setEpStatus(\'' + s.id + '\')" class="ep-status-btn" data-status="' + s.id + '" style="flex:1;padding:10px;border-radius:10px;border:1px solid ' + (active ? s.color + "40" : "rgba(255,255,255,0.08)") + ';background:' + (active ? s.color + "12" : "transparent") + ';color:' + (active ? s.color : "rgba(255,255,255,0.35)") + ';font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s;">' + s.label + '</button>';
             }).join("")}
           </div>
         </div>
 
-        <button onclick="EpisodesManager.saveEpisode()" style="
-          width: 100%; padding: 16px; border: none; border-radius: 14px;
-          background: linear-gradient(135deg, #2ECC71, #27AE60);
-          color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
+        <!-- ═══ SHARE TO FEED ═══ -->
+        <div style="padding:14px;border-radius:14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);margin-bottom:16px;">
+          <label style="display:flex;align-items:center;gap:12px;cursor:pointer;">
+            <input type="checkbox" id="ep-share-feed" checked style="display:none;">
+            <div id="ep-share-toggle" onclick="document.getElementById('ep-share-feed').checked=!document.getElementById('ep-share-feed').checked;EpisodesManager.updateShareToggle();" style="width:48px;height:26px;border-radius:13px;background:#FF5C4D;position:relative;cursor:pointer;transition:all 0.3s;flex-shrink:0;">
+              <div id="ep-share-knob" style="width:22px;height:22px;border-radius:50%;background:#fff;position:absolute;top:2px;right:2px;transition:all 0.3s;box-shadow:0 2px 6px rgba(0,0,0,0.2);"></div>
+            </div>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:#F4EDE0;">📢 Compartilhar no Feed</div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:1px;">Publica automaticamente no feed e notifica seguidores</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- ═══ BOTÃO ═══ -->
+        <button id="ep-save-btn" onclick="EpisodesManager.saveEpisode()" style="
+          width:100%;padding:16px;border:none;border-radius:14px;
+          background:linear-gradient(135deg,${isAnime ? "#E879F9,#C026D3" : (isBook ? "#4ADE80,#22C55E" : "#FF5C4D,#E04030")});
+          color:#fff;font-size:16px;font-weight:800;cursor:pointer;
+          display:flex;align-items:center;justify-content:center;gap:8px;
         ">
-          <i class="ph ph-check" style="margin-right: 8px;"></i>${isEdit ? "Salvar Episódio" : "Adicionar Episódio"}
+          <i class="ph ph-check" style="font-size:20px;"></i>${isEdit ? "Salvar" : "Publicar"} ${isAnime ? "Episódio" : "Capítulo"}
         </button>
       </div>
     `);
 
-    this._epContentType = ep.content_type || "video";
+    this._epContentType = ep.content_type || (isAnime ? "video" : (isBook ? "text" : "image"));
     this._epStatus = ep.status || "published";
 
-    // Init upload
-    setTimeout(function() {
-      if (typeof Upload !== "undefined") Upload.initAll();
-    }, 200);
+    // Renderiza páginas existentes se tiver
+    if ((isComic || isWebtoon) && this._episodePages.length > 0) {
+      setTimeout(function() { self.renderEpisodePagesGrid(); }, 100);
+    }
   },
 
   setEpContentType: function(type) {
@@ -880,12 +1000,14 @@ const EpisodesManager = {
     });
   },
 
-  saveEpisode: function() {
+   saveEpisode: async function() {
     var self = this;
+    var userId = Api.getUserId();
+    if (!userId) return;
 
     var title = (document.getElementById("ef-title") || {}).value || "";
     if (!title.trim()) {
-      App.toast("error", "Título obrigatório", "Dê um título ao episódio");
+      App.toast("error", "Título obrigatório", "Dê um nome ao capítulo/episódio");
       return;
     }
 
@@ -893,65 +1015,355 @@ const EpisodesManager = {
     var duration = (document.getElementById("ef-duration") || {}).value || "";
     var desc = (document.getElementById("ef-desc") || {}).value || "";
     var contentUrl = (document.getElementById("ef-content-url") || {}).value || "";
-    var releaseDate = (document.getElementById("ef-release") || {}).value || "";
-
-    // Thumbnail
-    var thumbnail = "";
-    if (typeof Upload !== "undefined") {
-      thumbnail = Upload.getValue("ef-thumbnail-upload") || "";
-    }
-    if (!thumbnail) {
-      thumbnail = (document.getElementById("ef-thumbnail") || {}).value || "";
-    }
-
-    var contentType = this._epContentType || "video";
     var status = this._epStatus || "published";
+    var shareToFeed = (document.getElementById("ep-share-feed") || {}).checked;
 
-    if (this._editEpisodeId) {
-      // Editar
-      _sb.from("work_episodes").update({
-        episode_number: number,
-        title: title.trim(),
-        description: desc.trim(),
-        duration: duration.trim(),
-        thumbnail: thumbnail.trim(),
-        content_url: contentUrl.trim(),
-        content_type: contentType,
-        status: status,
-        release_date: releaseDate ? new Date(releaseDate).toISOString() : new Date().toISOString()
-      }).eq("id", this._editEpisodeId).then(function() {
-        App.closeModal();
-        App.toast("success", "Atualizado!", "Episódio salvo");
-        self.expandedSeason = self._episodeSeasonId;
-        self.loadAllEpisodes();
-      });
-    } else {
-      // Criar
-      _sb.from("work_episodes").insert({
-        id: this.uid(),
+    var workType = this.workData ? this.workData.content_type : "manga";
+    var isComic = ["manga", "manhwa", "manhua", "hq", "webtoon"].indexOf(workType) >= 0;
+    var isBook = ["livro", "novel", "lightnovel", "fanfic"].indexOf(workType) >= 0;
+    var isAnime = workType === "anime";
+
+    // Validações por tipo
+    if ((isComic) && this._episodePages.length === 0) {
+      App.toast("error", "Sem páginas", "Adicione pelo menos 1 página");
+      return;
+    }
+    if (isBook) {
+      var editor = document.getElementById("ep-text-editor");
+      var textContent = editor ? (editor.innerText || "").trim() : "";
+      if (textContent.length < 10) {
+        App.toast("error", "Texto vazio", "Escreva o conteúdo do capítulo");
+        return;
+      }
+    }
+    if (isAnime && !contentUrl.trim()) {
+      App.toast("error", "Sem vídeo", "Adicione a URL do vídeo");
+      return;
+    }
+
+    // Loading
+    var btn = document.getElementById("ep-save-btn");
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ph ph-spinner" style="font-size:20px;animation:spin 1s linear infinite;"></i> Publicando...';
+    }
+
+    try {
+      var epId = this._editEpisodeId || this.uid();
+
+      var episode = {
+        id: epId,
         work_id: this.workId,
         season_id: this._episodeSeasonId,
         episode_number: number,
         title: title.trim(),
         description: desc.trim(),
         duration: duration.trim(),
-        thumbnail: thumbnail.trim(),
+        content_type: isAnime ? "video" : (isBook ? "text" : "image"),
         content_url: contentUrl.trim(),
-        content_type: contentType,
+        cover: this._episodeCover || "",
+        back_cover: this._episodeBackCover || "",
+        thumbnail: this._episodeThumbnail || "",
         status: status,
         views_count: 0,
-        release_date: releaseDate ? new Date(releaseDate).toISOString() : new Date().toISOString(),
-        created_at: new Date().toISOString()
-      }).then(function(result) {
-        if (result.error) {
-          App.toast("error", "Erro", result.error.message);
-          return;
-        }
-        App.closeModal();
-        App.toast("success", "Episódio adicionado!", title.trim());
-        self.expandedSeason = self._episodeSeasonId;
-        self.loadAllEpisodes();
+        release_date: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+      };
+
+      // Dados específicos por tipo
+      if (isComic) {
+        episode.pages = this._episodePages;
+        episode.page_count = this._episodePages.length;
+      } else if (isBook) {
+        var editor = document.getElementById("ep-text-editor");
+        episode.content = editor ? editor.innerHTML : "";
+        episode.pages = [];
+        episode.page_count = 0;
+      } else {
+        episode.pages = [];
+        episode.page_count = 0;
+      }
+
+      // ═══ SALVA ═══
+      var result;
+      if (this._editEpisodeId) {
+        result = await _sb.from("work_episodes").update(episode).eq("id", this._editEpisodeId);
+      } else {
+        result = await _sb.from("work_episodes").insert(episode);
+      }
+
+      if (result.error) {
+        App.toast("error", "Erro", result.error.message);
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ph ph-check" style="font-size:20px;"></i> Publicar'; }
+        return;
+      }
+
+      // ═══ COMPARTILHA NO FEED ═══
+      if (shareToFeed && status === "published") {
+        try {
+          var profile = await Api.getProfile(userId);
+          var workTitle = this.workData ? this.workData.title : "Obra";
+          var typeEmoji = isAnime ? "📺" : (isBook ? "📚" : "📖");
+          var typeLabel = isAnime ? "episódio" : "capítulo";
+          var postImage = this._episodeCover || this._episodeThumbnail || (this.workData ? this.workData.cover : "") || "";
+
+          var postId = "post-" + Date.now() + "-" + Math.random().toString(36).substr(2, 6);
+          await _sb.from("posts").insert({
+            id: postId,
+            user_id: userId,
+            user_name: profile ? profile.name : "Usuário",
+            user_avatar: profile ? profile.avatar : "",
+            content: typeEmoji + " **Novo " + typeLabel + " disponível!**\n\n**" + workTitle + "** — " + (isAnime ? "Episódio " : "Capítulo ") + number + (title.trim() !== (isAnime ? "Episódio " : "Capítulo ") + number ? ": " + title.trim() : "") + "\n\n" + (this._episodePages.length > 0 ? this._episodePages.length + " páginas" : duration || "Novo conteúdo"),
+            images: postImage ? [postImage] : [],
+            video_url: isAnime ? contentUrl : "",
+            likes: 0,
+            comments: 0,
+            created_at: new Date().toISOString(),
+          });
+        } catch(fe) { console.error("[EP] Erro feed:", fe); }
+      }
+
+      // ═══ NOTIFICA SEGUIDORES ═══
+      if (typeof Notifications !== "undefined" && this.workData) {
+        try {
+          var followers = await _sb.from("user_follows").select("follower_id").eq("following_id", userId);
+          var self2 = this;
+          (followers.data || []).forEach(function(f) {
+            if (f.follower_id === userId) return;
+            Notifications.create({
+              user_id: f.follower_id,
+              from_user_id: userId,
+              type: "chapter",
+              title: "Novo " + (isAnime ? "episódio" : "capítulo"),
+              message: "publicou " + (isAnime ? "o episódio " : "o capítulo ") + number + " de <strong>" + (self2.workData.title || "") + "</strong>",
+              link: "#/work/" + self2.workId,
+            });
+          });
+        } catch(ne) {}
+      }
+
+      App.closeModal();
+      App.toast("success", (isAnime ? "Episódio" : "Capítulo") + " publicado! 🎉", title.trim());
+      this.expandedSeason = this._episodeSeasonId;
+      this.loadAllEpisodes();
+
+      // Reset
+      this._episodePages = [];
+      this._episodeCover = "";
+      this._episodeBackCover = "";
+      this._episodeThumbnail = "";
+
+    } catch (e) {
+      console.error("[EP] Erro:", e);
+      App.toast("error", "Erro", e.message);
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ph ph-check" style="font-size:20px;"></i> Publicar'; }
+    }
+  },
+
+    // ═══════════════════════════════════════
+  //  PAGES UPLOAD (comics/webtoon)
+  // ═══════════════════════════════════════
+
+  _episodePages: [],
+  _episodeCover: "",
+  _episodeBackCover: "",
+  _episodeThumbnail: "",
+
+  pickEpisodePages: function() {
+    var input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.multiple = true;
+    input.onchange = function(e) {
+      var files = Array.from(e.target.files);
+      var loaded = 0;
+      files.forEach(function(file) {
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          EpisodesManager._episodePages.push(ev.target.result);
+          loaded++;
+          if (loaded === files.length) EpisodesManager.renderEpisodePagesGrid();
+        };
+        reader.readAsDataURL(file);
       });
+    };
+    input.click();
+  },
+
+  handlePagesDrop: function(e) {
+    var files = Array.from(e.dataTransfer.files).filter(function(f) { return f.type.startsWith("image/"); });
+    var loaded = 0;
+    files.forEach(function(file) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        EpisodesManager._episodePages.push(ev.target.result);
+        loaded++;
+        if (loaded === files.length) EpisodesManager.renderEpisodePagesGrid();
+      };
+      reader.readAsDataURL(file);
+    });
+  },
+
+  renderEpisodePagesGrid: function() {
+    var grid = document.getElementById("ep-pages-grid");
+    var countEl = document.getElementById("ep-pages-count");
+    var countNum = document.getElementById("ep-pages-num");
+    if (!grid) return;
+
+    if (this._episodePages.length === 0) {
+      grid.innerHTML = "";
+      if (countEl) countEl.style.display = "none";
+      return;
+    }
+
+    if (countEl) countEl.style.display = "block";
+    if (countNum) countNum.textContent = this._episodePages.length;
+
+    grid.innerHTML = this._episodePages.map(function(url, i) {
+      return `
+        <div style="position:relative;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);aspect-ratio:2/3;background:rgba(255,255,255,0.02);">
+          <img src="${url}" style="width:100%;height:100%;object-fit:cover;">
+          <div style="position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:6px;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff;">${i + 1}</div>
+          <button onclick="EpisodesManager.removeEpisodePage(${i})" style="position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:6px;background:rgba(255,92,77,0.8);border:none;color:#fff;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;"><i class="ph ph-x"></i></button>
+          ${i > 0 ? '<button onclick="EpisodesManager.moveEpisodePage(' + i + ',' + (i - 1) + ')" style="position:absolute;bottom:3px;left:3px;width:20px;height:20px;border-radius:6px;background:rgba(0,0,0,0.6);border:none;color:#fff;cursor:pointer;font-size:9px;display:flex;align-items:center;justify-content:center;"><i class="ph ph-arrow-left"></i></button>' : ""}
+          ${i < EpisodesManager._episodePages.length - 1 ? '<button onclick="EpisodesManager.moveEpisodePage(' + i + ',' + (i + 1) + ')" style="position:absolute;bottom:3px;right:3px;width:20px;height:20px;border-radius:6px;background:rgba(0,0,0,0.6);border:none;color:#fff;cursor:pointer;font-size:9px;display:flex;align-items:center;justify-content:center;"><i class="ph ph-arrow-right"></i></button>' : ""}
+        </div>
+      `;
+    }).join("");
+  },
+
+  removeEpisodePage: function(i) {
+    this._episodePages.splice(i, 1);
+    this.renderEpisodePagesGrid();
+  },
+
+  moveEpisodePage: function(from, to) {
+    if (to < 0 || to >= this._episodePages.length) return;
+    var temp = this._episodePages[from];
+    this._episodePages[from] = this._episodePages[to];
+    this._episodePages[to] = temp;
+    this.renderEpisodePagesGrid();
+  },
+
+  // ═══════════════════════════════════════
+  //  TEXT EDITOR (books/novels)
+  // ═══════════════════════════════════════
+
+  formatText: function(cmd) {
+    if (cmd.startsWith("formatBlock:")) {
+      document.execCommand("formatBlock", false, cmd.split(":")[1]);
+    } else {
+      document.execCommand(cmd, false, null);
+    }
+  },
+
+  updateWordCount: function() {
+    var editor = document.getElementById("ep-text-editor");
+    var el = document.getElementById("ep-word-count");
+    if (!editor || !el) return;
+    var words = (editor.innerText || "").trim().split(/\s+/).filter(function(w) { return w.length > 0; });
+    el.textContent = words.length + " palavras";
+  },
+
+  pickIllustrations: function() {
+    var input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.multiple = true;
+    input.onchange = function(e) {
+      var container = document.getElementById("ep-ilustrations");
+      if (!container) return;
+      Array.from(e.target.files).forEach(function(file) {
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          var div = document.createElement("div");
+          div.style.cssText = "width:80px;height:110px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);position:relative;";
+          div.innerHTML = '<img src="' + ev.target.result + '" style="width:100%;height:100%;object-fit:cover;"><button onclick="this.parentElement.remove()" style="position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:6px;background:rgba(255,92,77,0.8);border:none;color:#fff;cursor:pointer;font-size:9px;display:flex;align-items:center;justify-content:center;"><i class="ph ph-x"></i></button>';
+          container.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+      });
+    };
+    input.click();
+  },
+
+  // ═══════════════════════════════════════
+  //  COVER / THUMBNAIL PICKERS
+  // ═══════════════════════════════════════
+
+  pickEpCover: function() {
+    var input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = function(e) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        EpisodesManager._episodeCover = ev.target.result;
+        var preview = document.getElementById("ep-cover-preview");
+        var ph = document.getElementById("ep-cover-ph");
+        if (preview) { preview.src = ev.target.result; preview.style.display = "block"; }
+        if (ph) ph.style.display = "none";
+      };
+      reader.readAsDataURL(e.target.files[0]);
+    };
+    input.click();
+  },
+
+  pickEpBackCover: function() {
+    var input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = function(e) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        EpisodesManager._episodeBackCover = ev.target.result;
+        var preview = document.getElementById("ep-back-preview");
+        var ph = document.getElementById("ep-back-ph");
+        if (preview) { preview.src = ev.target.result; preview.style.display = "block"; }
+        if (ph) ph.style.display = "none";
+      };
+      reader.readAsDataURL(e.target.files[0]);
+    };
+    input.click();
+  },
+
+  pickEpThumbnail: function() {
+    var input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = function(e) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        EpisodesManager._episodeThumbnail = ev.target.result;
+        var preview = document.getElementById("ep-thumb-preview");
+        var ph = document.getElementById("ep-thumb-ph");
+        var play = document.getElementById("ep-thumb-play");
+        if (preview) { preview.src = ev.target.result; preview.style.display = "block"; }
+        if (ph) ph.style.display = "none";
+        if (play) play.style.display = "flex";
+      };
+      reader.readAsDataURL(e.target.files[0]);
+    };
+    input.click();
+  },
+
+  // ═══════════════════════════════════════
+  //  SHARE TO FEED TOGGLE
+  // ═══════════════════════════════════════
+
+  updateShareToggle: function() {
+    var checkbox = document.getElementById("ep-share-feed");
+    var toggle = document.getElementById("ep-share-toggle");
+    var knob = document.getElementById("ep-share-knob");
+    if (!checkbox || !toggle || !knob) return;
+    if (checkbox.checked) {
+      toggle.style.background = "#FF5C4D";
+      knob.style.right = "2px";
+      knob.style.left = "auto";
+    } else {
+      toggle.style.background = "rgba(255,255,255,0.1)";
+      knob.style.left = "2px";
+      knob.style.right = "auto";
     }
   },
 
@@ -997,6 +1409,7 @@ const EpisodesManager = {
         });
       });
     }
+    
   },
 };
 
