@@ -1,8 +1,6 @@
 // ═══════════════════════════════════════════════════════════
-//  BR-GEEK — CREATE PAGE (todos os tipos de conteúdo)
-//  Mangá, Manhwa, Manhua, HQ, Webtoon, Livro,
-//  Novel, Light Novel, Fanfic, Anime
-//  ✅ Upload de Capa/Banner pelo dispositivo!
+//  BR-GEEK — CREATE PAGE v2
+//  Criar Obras (mangá, livro, anime...) + Criar Posts pro Feed
 // ═══════════════════════════════════════════════════════════
 
 const CreatePage = {
@@ -10,6 +8,7 @@ const CreatePage = {
   selectedType: "manga",
   selectedGenres: [],
   chapters: [],
+  _createMode: "work", // "work" ou "post"
 
   // ═══ HELPERS ═══
 
@@ -82,7 +81,7 @@ const CreatePage = {
   },
 
   // ═══════════════════════════════════════
-  //  RENDER — Página principal
+  //  RENDER PRINCIPAL — Tabs: Criar Obra | Criar Post
   // ═══════════════════════════════════════
 
   render: function() {
@@ -90,25 +89,117 @@ const CreatePage = {
     this.selectedGenres = [];
     this.chapters = [];
     this.selectedType = "manga";
-
-    var types = this.contentTypes;
+    this._createMode = "work";
 
     var html = `
     <div style="max-width: 800px; margin: 0 auto;">
 
       <!-- HEADER -->
       <div style="margin-bottom: 28px;">
-        <div style="font-size: 30px; font-weight: 900; color: #fff; margin-bottom: 6px;">Criar Conteúdo</div>
-        <div style="font-size: 14px; color: rgba(255,255,255,0.4);">Publique mangás, livros, novels, animes e mais</div>
+        <div style="font-size: 30px; font-weight: 900; color: #fff; margin-bottom: 6px;">Criar</div>
+        <div style="font-size: 14px; color: rgba(255,255,255,0.4);">Publique obras ou compartilhe no feed</div>
       </div>
 
-      <!-- ═══ STEP 1: TIPO DE CONTEÚDO ═══ -->
+      <!-- ═══ TABS: Criar Obra | Criar Post ═══ -->
+      <div style="display: flex; gap: 10px; margin-bottom: 24px;">
+        <div id="tab-work" onclick="CreatePage.switchMode('work')" style="
+          flex: 1; padding: 16px; border-radius: 16px; cursor: pointer; text-align: center;
+          border: 2px solid #FF5C4D; background: rgba(255,92,77,0.08);
+          transition: all 0.3s;
+        ">
+          <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+            <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(255,92,77,0.15); display: flex; align-items: center; justify-content: center;">
+              <i class="ph ph-book-open" style="font-size: 20px; color: #FF5C4D;"></i>
+            </div>
+            <div style="text-align: left;">
+              <div id="tab-work-title" style="font-size: 15px; font-weight: 800; color: #FF5C4D;">Criar Obra</div>
+              <div style="font-size: 11px; color: rgba(255,255,255,0.3);">Mangá, Livro, Anime...</div>
+            </div>
+          </div>
+        </div>
+        <div id="tab-post" onclick="CreatePage.switchMode('post')" style="
+          flex: 1; padding: 16px; border-radius: 16px; cursor: pointer; text-align: center;
+          border: 2px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02);
+          transition: all 0.3s;
+        ">
+          <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+            <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(59,130,246,0.15); display: flex; align-items: center; justify-content: center;">
+              <i class="ph ph-chat-circle-text" style="font-size: 20px; color: #3B82F6;"></i>
+            </div>
+            <div style="text-align: left;">
+              <div id="tab-post-title" style="font-size: 15px; font-weight: 800; color: rgba(255,255,255,0.5);">Criar Post</div>
+              <div style="font-size: 11px; color: rgba(255,255,255,0.3);">Feed da comunidade</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ CONTEÚDO: CRIAR OBRA ═══ -->
+      <div id="create-work-area">
+        ${this.renderWorkForm()}
+      </div>
+
+      <!-- ═══ CONTEÚDO: CRIAR POST ═══ -->
+      <div id="create-post-area" style="display: none;">
+        ${this.renderPostForm()}
+      </div>
+
+      <div style="height: 40px;"></div>
+    </div>`;
+
+    App.renderInMain(html);
+
+    setTimeout(function() {
+      if (typeof Upload !== "undefined") Upload.initAll();
+    }, 200);
+  },
+
+  // ═══════════════════════════════════════
+  //  SWITCH MODE (Obra | Post)
+  // ═══════════════════════════════════════
+
+  switchMode: function(mode) {
+    this._createMode = mode;
+
+    var workArea = document.getElementById("create-work-area");
+    var postArea = document.getElementById("create-post-area");
+    var tabWork = document.getElementById("tab-work");
+    var tabPost = document.getElementById("tab-post");
+    var tabWorkTitle = document.getElementById("tab-work-title");
+    var tabPostTitle = document.getElementById("tab-post-title");
+
+    if (mode === "work") {
+      if (workArea) workArea.style.display = "block";
+      if (postArea) postArea.style.display = "none";
+      if (tabWork) { tabWork.style.borderColor = "#FF5C4D"; tabWork.style.background = "rgba(255,92,77,0.08)"; }
+      if (tabPost) { tabPost.style.borderColor = "rgba(255,255,255,0.08)"; tabPost.style.background = "rgba(255,255,255,0.02)"; }
+      if (tabWorkTitle) tabWorkTitle.style.color = "#FF5C4D";
+      if (tabPostTitle) tabPostTitle.style.color = "rgba(255,255,255,0.5)";
+    } else {
+      if (workArea) workArea.style.display = "none";
+      if (postArea) postArea.style.display = "block";
+      if (tabWork) { tabWork.style.borderColor = "rgba(255,255,255,0.08)"; tabWork.style.background = "rgba(255,255,255,0.02)"; }
+      if (tabPost) { tabPost.style.borderColor = "#3B82F6"; tabPost.style.background = "rgba(59,130,246,0.08)"; }
+      if (tabWorkTitle) tabWorkTitle.style.color = "rgba(255,255,255,0.5)";
+      if (tabPostTitle) tabPostTitle.style.color = "#3B82F6";
+    }
+  },
+
+  // ═══════════════════════════════════════
+  //  WORK FORM (criar obra)
+  // ═══════════════════════════════════════
+
+  renderWorkForm: function() {
+    var self = this;
+    var types = this.contentTypes;
+
+    return `
+      <!-- STEP 1: TIPO DE CONTEÚDO -->
       <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 24px; margin-bottom: 20px;">
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
           <div style="width: 32px; height: 32px; border-radius: 10px; background: rgba(255,92,77,0.15); display: flex; align-items: center; justify-content: center; color: #FF5C4D; font-weight: 900; font-size: 14px;">1</div>
           <div style="font-size: 18px; font-weight: 800; color: #fff;">Tipo de Conteúdo</div>
         </div>
-
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px;">
           ${Object.keys(types).map(function(key) {
             var t = types[key];
@@ -131,7 +222,7 @@ const CreatePage = {
         </div>
       </div>
 
-      <!-- ═══ STEP 2: INFORMAÇÕES ═══ -->
+      <!-- STEP 2: INFORMAÇÕES -->
       <div id="create-info-section" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 24px; margin-bottom: 20px;">
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
           <div style="width: 32px; height: 32px; border-radius: 10px; background: rgba(255,92,77,0.15); display: flex; align-items: center; justify-content: center; color: #FF5C4D; font-weight: 900; font-size: 14px;">2</div>
@@ -142,72 +233,330 @@ const CreatePage = {
         </div>
       </div>
 
-      <!-- ═══ STEP 3: CAPA E BANNER (UPLOAD!) ═══ -->
+      <!-- STEP 3: CAPA E BANNER -->
       <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 24px; margin-bottom: 20px;">
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
           <div style="width: 32px; height: 32px; border-radius: 10px; background: rgba(255,92,77,0.15); display: flex; align-items: center; justify-content: center; color: #FF5C4D; font-weight: 900; font-size: 14px;">3</div>
           <div style="font-size: 18px; font-weight: 800; color: #fff;">Capa e Banner</div>
         </div>
-
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-          <!-- ═══ CAPA — Upload do dispositivo ═══ -->
-          ${Upload.renderFileInput({
-            id: "upload-cover",
-            label: "🖼️ CAPA (escolha do seu dispositivo)",
-            currentImage: "",
-            height: 220,
-          })}
-
-          <!-- ═══ BANNER — Upload do dispositivo ═══ -->
-          ${Upload.renderFileInput({
-            id: "upload-banner",
-            label: "🖼️ BANNER (escolha do seu dispositivo)",
-            currentImage: "",
-            height: 220,
-          })}
+          ${Upload.renderFileInput({ id: "upload-cover", label: "🖼️ CAPA", currentImage: "", height: 220 })}
+          ${Upload.renderFileInput({ id: "upload-banner", label: "🖼️ BANNER", currentImage: "", height: 220 })}
         </div>
       </div>
 
-      <!-- ═══ STEP 4: GÊNEROS ═══ -->
+      <!-- STEP 4: GÊNEROS -->
       <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 24px; margin-bottom: 20px;">
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
           <div style="width: 32px; height: 32px; border-radius: 10px; background: rgba(255,92,77,0.15); display: flex; align-items: center; justify-content: center; color: #FF5C4D; font-weight: 900; font-size: 14px;">4</div>
           <div style="font-size: 18px; font-weight: 800; color: #fff;">Gêneros</div>
         </div>
-        <div style="font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 16px; padding-left: 42px;">
-          Selecione até 5 gêneros
-        </div>
-        <div id="genres-container" style="display: flex; flex-wrap: wrap; gap: 8px;">
-          ${this.renderGenres("manga")}
-        </div>
+        <div style="font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 16px; padding-left: 42px;">Selecione até 5 gêneros</div>
+        <div id="genres-container" style="display: flex; flex-wrap: wrap; gap: 8px;">${this.renderGenres("manga")}</div>
       </div>
 
-      <!-- ═══ BOTÃO CRIAR ═══ -->
+      <!-- BOTÃO PUBLICAR OBRA -->
       <button onclick="CreatePage.handleCreate()" style="
         width: 100%; padding: 18px; border: none; border-radius: 16px;
         background: linear-gradient(135deg, #FF5C4D, #E04030);
         color: #fff; font-size: 17px; font-weight: 900; cursor: pointer;
         display: flex; align-items: center; justify-content: center; gap: 10px;
-        box-shadow: 0 8px 30px rgba(255,92,77,0.3);
-        transition: transform 0.2s;
+        box-shadow: 0 8px 30px rgba(255,92,77,0.3); transition: transform 0.2s;
       " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
         <i class="ph ph-rocket-launch" style="font-size: 22px;"></i>
-        Publicar
+        Publicar Obra
       </button>
-
-      <div style="height: 40px;"></div>
-    </div>`;
-
-    App.renderInMain(html);
-
-    // ═══ Ativa o sistema de Upload (drag & drop, Ctrl+V) ═══
-    setTimeout(function() {
-      Upload.initAll();
-    }, 200);
+    `;
   },
 
   // ═══════════════════════════════════════
-  //  SELECT TYPE
+  //  POST FORM (criar post pro feed)
+  // ═══════════════════════════════════════
+
+  renderPostForm: function() {
+    var user = this.getUser();
+
+    return `
+      <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 24px; margin-bottom: 20px;">
+
+        <!-- Author -->
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px;">
+          <div style="width: 48px; height: 48px; border-radius: 14px; overflow: hidden; background: rgba(255,255,255,0.05); flex-shrink: 0;">
+            <img src="${user.avatar}" style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+          <div>
+            <div style="font-size: 15px; font-weight: 800; color: #F4EDE0;">${user.name || "Você"}</div>
+            <div style="font-size: 11px; color: rgba(255,255,255,0.3);">Postando no Feed</div>
+          </div>
+        </div>
+
+        <!-- Texto do post -->
+        <div style="margin-bottom: 18px;">
+          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px;">O QUE VOCÊ QUER COMPARTILHAR? *</div>
+          <textarea id="post-content" rows="6" placeholder="Escreva algo incrível... Use **negrito** e *itálico*" style="
+            width: 100%; padding: 16px; background: rgba(255,255,255,0.04);
+            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 14px;
+            color: #fff; font-size: 15px; outline: none; resize: vertical;
+            line-height: 1.6; box-sizing: border-box;
+          "></textarea>
+          <div id="post-char-count" style="font-size: 10px; color: rgba(255,255,255,0.2); text-align: right; margin-top: 4px;">0 caracteres</div>
+        </div>
+
+        <!-- Imagens -->
+        <div style="margin-bottom: 18px;">
+          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 10px;">IMAGENS (opcional)</div>
+          <div id="post-images-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;"></div>
+          <button onclick="CreatePage.pickPostImages()" style="
+            width: 100%; padding: 14px; border-radius: 12px; border: 2px dashed rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.4); font-size: 13px;
+            font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: all 0.2s;
+          " onmouseover="this.style.borderColor='rgba(59,130,246,0.3)';this.style.color='#3B82F6'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)';this.style.color='rgba(255,255,255,0.4)'">
+            <i class="ph ph-image" style="font-size: 18px;"></i> Adicionar Imagem (máx. 4)
+          </button>
+        </div>
+
+        <!-- Vídeo / Link -->
+        <div style="margin-bottom: 18px;">
+          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px;">VÍDEO / LINK (opcional)</div>
+          <input id="post-video-url" placeholder="https://youtube.com/... ou link direto de vídeo" style="
+            width: 100%; padding: 14px; background: rgba(255,255,255,0.04);
+            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
+            color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
+          ">
+          <div style="font-size: 10px; color: rgba(255,255,255,0.15); margin-top: 4px;">YouTube, TikTok, Instagram, link .mp4</div>
+        </div>
+
+        <!-- Link pra obra -->
+        <div style="margin-bottom: 18px;">
+          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px;">VINCULAR A UMA OBRA (opcional)</div>
+          <input id="post-work-link" placeholder="Nome ou link da obra" style="
+            width: 100%; padding: 14px; background: rgba(255,255,255,0.04);
+            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
+            color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
+          ">
+        </div>
+
+        <!-- Tags -->
+        <div style="margin-bottom: 18px;">
+          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px;">TAGS (separadas por vírgula)</div>
+          <input id="post-tags" placeholder="Ex: mangá, review, recomendação" style="
+            width: 100%; padding: 14px; background: rgba(255,255,255,0.04);
+            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
+            color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
+          ">
+        </div>
+
+        <!-- Preview -->
+        <div id="post-preview-area" style="display: none; margin-bottom: 18px;">
+          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px;">PREVIEW</div>
+          <div id="post-preview-content" style="
+            padding: 16px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px; color: #F4EDE0; font-size: 14px; line-height: 1.6;
+          "></div>
+        </div>
+
+        <!-- Botões -->
+        <div style="display: flex; gap: 12px;">
+          <button onclick="CreatePage.previewPost()" style="
+            flex: 1; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.5); font-size: 14px;
+            font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+          ">
+            <i class="ph ph-eye" style="font-size: 18px;"></i> Preview
+          </button>
+          <button onclick="CreatePage.publishPost()" id="post-publish-btn" style="
+            flex: 2; padding: 14px; border-radius: 14px; border: none;
+            background: linear-gradient(135deg, #3B82F6, #2563EB);
+            color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 6px 25px rgba(59,130,246,0.3);
+          ">
+            <i class="ph ph-paper-plane-tilt" style="font-size: 20px;"></i> Publicar no Feed
+          </button>
+        </div>
+      </div>
+
+      <!-- Dicas -->
+      <div style="background: rgba(59,130,246,0.04); border: 1px solid rgba(59,130,246,0.1); border-radius: 16px; padding: 18px;">
+        <div style="font-size: 13px; font-weight: 800; color: #3B82F6; margin-bottom: 10px;">💡 Dicas para posts incríveis</div>
+        <div style="font-size: 12px; color: rgba(255,255,255,0.35); line-height: 1.8;">
+          • Use **texto** para <strong>negrito</strong> e *texto* para <em>itálico</em><br>
+          • Adicione imagens para mais engajamento<br>
+          • Vídeos do YouTube aparecem direto no feed<br>
+          • Vincule a uma obra pra facilitar a descoberta<br>
+          • Use #hashtags pra categorizar seu post
+        </div>
+      </div>
+    `;
+  },
+
+  // ═══════════════════════════════════════
+  //  POST — IMAGENS
+  // ═══════════════════════════════════════
+
+  _postImages: [],
+
+  pickPostImages: function() {
+    if (this._postImages.length >= 4) {
+      App.toast("warning", "Limite", "Máximo de 4 imagens por post");
+      return;
+    }
+    var input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.multiple = true;
+    input.onchange = function(e) {
+      Array.from(e.target.files).forEach(function(file) {
+        if (CreatePage._postImages.length >= 4) return;
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          CreatePage._postImages.push(ev.target.result);
+          CreatePage.renderPostImages();
+        };
+        reader.readAsDataURL(file);
+      });
+    };
+    input.click();
+  },
+
+  renderPostImages: function() {
+    var grid = document.getElementById("post-images-grid");
+    if (!grid) return;
+
+    grid.innerHTML = this._postImages.map(function(url, i) {
+      return '<div style="position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);">' +
+        '<img src="' + url + '" style="width:100%;height:100%;object-fit:cover;">' +
+        '<button onclick="CreatePage.removePostImage(' + i + ')" style="position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:8px;background:rgba(255,92,77,0.85);border:none;color:#fff;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;"><i class="ph ph-x"></i></button>' +
+        '</div>';
+    }).join("");
+  },
+
+  removePostImage: function(i) {
+    this._postImages.splice(i, 1);
+    this.renderPostImages();
+  },
+
+  // ═══════════════════════════════════════
+  //  POST — PREVIEW
+  // ═══════════════════════════════════════
+
+  previewPost: function() {
+    var content = (document.getElementById("post-content") || {}).value || "";
+    var previewArea = document.getElementById("post-preview-area");
+    var previewContent = document.getElementById("post-preview-content");
+    if (!previewArea || !previewContent) return;
+
+    if (!content.trim()) {
+      App.toast("warning", "Vazio", "Escreva algo antes de pré-visualizar");
+      return;
+    }
+
+    previewArea.style.display = "block";
+
+    // Renderiza markdown simples
+    var html = content
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/\n/g, '<br>');
+
+    previewContent.innerHTML = html;
+  },
+
+  // ═══════════════════════════════════════
+  //  POST — PUBLICAR
+  // ═══════════════════════════════════════
+
+  publishPost: async function() {
+    var userId = Api.getUserId();
+    if (!userId) { App.toast("error", "Faça login", ""); return; }
+
+    var content = (document.getElementById("post-content") || {}).value || "";
+    var videoUrl = (document.getElementById("post-video-url") || {}).value || "";
+    var workLink = (document.getElementById("post-work-link") || {}).value || "";
+    var tagsRaw = (document.getElementById("post-tags") || {}).value || "";
+
+    if (!content.trim()) {
+      App.toast("error", "Post vazio", "Escreva algo para publicar");
+      return;
+    }
+
+    var btn = document.getElementById("post-publish-btn");
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<div style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Publicando...';
+    }
+
+    try {
+      var profile = await Api.getProfile(userId);
+      var postId = "post-" + Date.now() + "-" + Math.random().toString(36).substr(2, 6);
+      var tags = tagsRaw.split(",").map(function(t) { return t.trim(); }).filter(function(t) { return t; });
+
+      var result = await _sb.from("posts").insert({
+        id: postId,
+        user_id: userId,
+        user_name: profile ? profile.name : "Usuário",
+        user_avatar: profile ? profile.avatar : "",
+        content: content.trim(),
+        images: this._postImages,
+        video_url: videoUrl.trim(),
+        likes: 0,
+        comments: 0,
+        created_at: new Date().toISOString(),
+      });
+
+      if (result.error) {
+        App.toast("error", "Erro ao publicar", result.error.message);
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ph ph-paper-plane-tilt" style="font-size:20px;"></i> Publicar no Feed'; }
+        return;
+      }
+
+      // Notifica seguidores sobre o novo post
+      if (typeof Notifications !== "undefined") {
+        try {
+          var followers = await _sb.from("user_follows").select("follower_id").eq("following_id", userId);
+          var userName = profile ? profile.name : "Alguém";
+          (followers.data || []).forEach(function(f) {
+            if (f.follower_id === userId) return;
+            Notifications.create({
+              user_id: f.follower_id,
+              from_user_id: userId,
+              type: "system",
+              title: "Novo post",
+              message: "fez uma nova publicação no feed",
+              link: "#/feed",
+            });
+          });
+        } catch(ne) {}
+      }
+
+      // XP
+      try {
+        var pr = await _sb.from("profiles").select("xp, posts_count").eq("id", userId).maybeSingle();
+        if (pr.data) {
+          await _sb.from("profiles").update({
+            xp: (pr.data.xp || 0) + 5,
+            posts_count: (pr.data.posts_count || 0) + 1,
+          }).eq("id", userId);
+        }
+      } catch(xe) {}
+
+      App.toast("success", "Post publicado! 🎉", "Seu post está no feed!");
+      this._postImages = [];
+
+      setTimeout(function() {
+        window.location.hash = "#/feed";
+      }, 1000);
+
+    } catch (e) {
+      console.error("[POST] Erro:", e);
+      App.toast("error", "Erro", e.message);
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ph ph-paper-plane-tilt" style="font-size:20px;"></i> Publicar no Feed'; }
+    }
+  },
+
+  // ═══════════════════════════════════════
+  //  SELECT TYPE (obra)
   // ═══════════════════════════════════════
 
   selectType: function(type) {
@@ -225,18 +574,14 @@ const CreatePage = {
     });
 
     var fieldsContainer = document.getElementById("create-dynamic-fields");
-    if (fieldsContainer) {
-      fieldsContainer.innerHTML = this.renderDynamicFields(type);
-    }
+    if (fieldsContainer) fieldsContainer.innerHTML = this.renderDynamicFields(type);
 
     var genresContainer = document.getElementById("genres-container");
-    if (genresContainer) {
-      genresContainer.innerHTML = this.renderGenres(type);
-    }
+    if (genresContainer) genresContainer.innerHTML = this.renderGenres(type);
   },
 
   // ═══════════════════════════════════════
-  //  DYNAMIC FIELDS
+  //  DYNAMIC FIELDS (obra)
   // ═══════════════════════════════════════
 
   renderDynamicFields: function(type) {
@@ -244,196 +589,52 @@ const CreatePage = {
     var statuses = this.statuses[type] || ["Em andamento", "Concluído"];
     var formats = this.formats[type] || ["Digital"];
     var isBookType = (type === "livro" || type === "novel" || type === "lightnovel");
-    var isComicType = (type === "manga" || type === "manhwa" || type === "manhua" || type === "hq" || type === "webtoon");
     var isAnime = (type === "anime");
     var isFanfic = (type === "fanfic");
     var hasArtist = (type === "manga" || type === "manhwa" || type === "manhua" || type === "hq" || type === "webtoon" || type === "lightnovel");
     var hasDemographic = (type === "manga" || type === "manhwa" || type === "manhua" || type === "lightnovel" || type === "anime");
 
     return `
-      <!-- Título -->
       <div style="margin-bottom: 18px;">
         <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">TÍTULO *</div>
-        <input id="cf-title" placeholder="Digite o título da obra" style="
-          width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-          border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-          color: #fff; font-size: 15px; outline: none; box-sizing: border-box;
-        ">
+        <input id="cf-title" placeholder="Digite o título da obra" style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 15px; outline: none; box-sizing: border-box;">
       </div>
-
-      <!-- Título alternativo -->
       <div style="margin-bottom: 18px;">
         <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">TÍTULO ALTERNATIVO (opcional)</div>
-        <input id="cf-alt-title" placeholder="Título em outro idioma, sigla, etc" style="
-          width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-          border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-          color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
-        ">
+        <input id="cf-alt-title" placeholder="Título em outro idioma, sigla, etc" style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;">
       </div>
-
-      <!-- Descrição -->
       <div style="margin-bottom: 18px;">
         <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">SINOPSE / DESCRIÇÃO *</div>
-        <textarea id="cf-desc" rows="4" placeholder="Sobre o que é essa obra?" style="
-          width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-          border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-          color: #fff; font-size: 14px; outline: none; resize: vertical; box-sizing: border-box;
-        "></textarea>
+        <textarea id="cf-desc" rows="4" placeholder="Sobre o que é essa obra?" style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; resize: vertical; box-sizing: border-box;"></textarea>
       </div>
-
-      <!-- Autor -->
       <div style="display: grid; grid-template-columns: ${hasArtist ? "1fr 1fr" : "1fr"}; gap: 12px; margin-bottom: 18px;">
         <div>
           <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">${isAnime ? "ESTÚDIO / DIRETOR" : isFanfic ? "AUTOR(A) DA FANFIC" : "AUTOR(A)"} *</div>
-          <input id="cf-author" placeholder="${isAnime ? "Ex: Studio Ghibli" : isFanfic ? "Seu nome ou pseudônimo" : "Nome do autor"}" style="
-            width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
-          ">
+          <input id="cf-author" placeholder="${isAnime ? "Ex: Studio Ghibli" : isFanfic ? "Seu nome ou pseudônimo" : "Nome do autor"}" style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;">
         </div>
         ${hasArtist ? `
         <div>
           <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">${isAnime ? "ESTÚDIO DE ANIMAÇÃO" : "ARTISTA / DESENHISTA"} (opcional)</div>
-          <input id="cf-artist" placeholder="${isAnime ? "Ex: MAPPA, Ufotable" : "Nome do artista"}" style="
-            width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
-          ">
-        </div>
-        ` : ""}
+          <input id="cf-artist" placeholder="${isAnime ? "Ex: MAPPA, Ufotable" : "Nome do artista"}" style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;">
+        </div>` : ""}
       </div>
-
-      ${isFanfic ? `
-      <div style="margin-bottom: 18px;">
-        <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">BASEADO EM (obra original)</div>
-        <input id="cf-based-on" placeholder="Ex: Naruto, Harry Potter, Marvel..." style="
-          width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-          border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-          color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
-        ">
-      </div>
-      ` : ""}
-
-      ${isBookType ? `
+      ${isFanfic ? `<div style="margin-bottom: 18px;"><div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">BASEADO EM (obra original)</div><input id="cf-based-on" placeholder="Ex: Naruto, Harry Potter, Marvel..." style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;"></div>` : ""}
+      ${isBookType ? `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;"><div><div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">EDITORA (opcional)</div><input id="cf-publisher" placeholder="Ex: Intrínseca, Rocco..." style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;"></div><div><div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">ISBN (opcional)</div><input id="cf-isbn" placeholder="978-85-XXXXX-XX-X" style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;"></div></div>` : ""}
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;">
-        <div>
-          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">EDITORA (opcional)</div>
-          <input id="cf-publisher" placeholder="Ex: Intrínseca, Rocco..." style="
-            width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
-          ">
-        </div>
-        <div>
-          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">ISBN (opcional)</div>
-          <input id="cf-isbn" placeholder="978-85-XXXXX-XX-X" style="
-            width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
-          ">
-        </div>
+        <div><div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">STATUS</div>
+          <select id="cf-status" style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none;">${statuses.map(function(s) { return `<option value="${s}">${s}</option>`; }).join("")}</select></div>
+        <div><div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">FORMATO</div>
+          <select id="cf-format" style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none;">${formats.map(function(f) { return `<option value="${f}">${f}</option>`; }).join("")}</select></div>
       </div>
-      ` : ""}
-
-      <!-- Status + Formato -->
+      ${hasDemographic ? `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;"><div><div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">DEMOGRÁFICO</div><select id="cf-demographic" style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none;"><option value="">Selecione</option>${this.demographics.map(function(d) { return `<option value="${d}">${d}</option>`; }).join("")}</select></div><div><div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">FAIXA ETÁRIA</div><select id="cf-age" style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none;">${this.ageRatings.map(function(a) { return `<option value="${a}">${a}</option>`; }).join("")}</select></div></div>` : ""}
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;">
-        <div>
-          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">STATUS</div>
-          <select id="cf-status" style="
-            width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none;
-          ">
-            ${statuses.map(function(s) { return `<option value="${s}">${s}</option>`; }).join("")}
-          </select>
-        </div>
-        <div>
-          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">FORMATO</div>
-          <select id="cf-format" style="
-            width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none;
-          ">
-            ${formats.map(function(f) { return `<option value="${f}">${f}</option>`; }).join("")}
-          </select>
-        </div>
+        <div><div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">ANO DE PUBLICAÇÃO</div><input id="cf-year" type="number" placeholder="2025" min="1900" max="2099" style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;"></div>
+        <div><div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">${isAnime ? "TOTAL DE EPISÓDIOS" : isBookType ? "TOTAL DE PÁGINAS" : "TOTAL DE CAPÍTULOS"}</div><input id="cf-total" type="number" placeholder="${isAnime ? "24" : isBookType ? "350" : "0"}" min="0" style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;"></div>
       </div>
-
-      ${hasDemographic ? `
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;">
-        <div>
-          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">DEMOGRÁFICO</div>
-          <select id="cf-demographic" style="
-            width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none;
-          ">
-            <option value="">Selecione</option>
-            ${this.demographics.map(function(d) { return `<option value="${d}">${d}</option>`; }).join("")}
-          </select>
-        </div>
-        <div>
-          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">FAIXA ETÁRIA</div>
-          <select id="cf-age" style="
-            width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none;
-          ">
-            ${this.ageRatings.map(function(a) { return `<option value="${a}">${a}</option>`; }).join("")}
-          </select>
-        </div>
-      </div>
-      ` : ""}
-
-      <!-- Ano + Quantidade -->
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;">
-        <div>
-          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">ANO DE PUBLICAÇÃO</div>
-          <input id="cf-year" type="number" placeholder="2025" min="1900" max="2099" style="
-            width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
-          ">
-        </div>
-        <div>
-          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">
-            ${isAnime ? "TOTAL DE EPISÓDIOS" : isBookType ? "TOTAL DE PÁGINAS" : "TOTAL DE CAPÍTULOS"}
-          </div>
-          <input id="cf-total" type="number" placeholder="${isAnime ? "24" : isBookType ? "350" : "0"}" min="0" style="
-            width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
-          ">
-        </div>
-      </div>
-
-      ${isAnime ? `
-      <div style="margin-bottom: 18px;">
-        <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">TEMPORADA (opcional)</div>
-        <input id="cf-season" placeholder="Ex: Temporada 1, Arco de Chunin..." style="
-          width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-          border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-          color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
-        ">
-      </div>
-      <div style="margin-bottom: 18px;">
-        <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">URL DO TRAILER (opcional)</div>
-        <input id="cf-trailer" placeholder="https://youtube.com/..." style="
-          width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-          border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-          color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
-        ">
-      </div>
-      ` : ""}
-
-      <!-- Tags extras -->
+      ${isAnime ? `<div style="margin-bottom: 18px;"><div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">TEMPORADA (opcional)</div><input id="cf-season" placeholder="Ex: Temporada 1, Arco de Chunin..." style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;"></div><div style="margin-bottom: 18px;"><div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">URL DO TRAILER (opcional)</div><input id="cf-trailer" placeholder="https://youtube.com/..." style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;"></div>` : ""}
       <div>
         <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; letter-spacing: 0.5px;">TAGS EXTRA (separadas por vírgula)</div>
-        <input id="cf-tags" placeholder="Ex: shounen, ação, ninja..." style="
-          width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
-          border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-          color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
-        ">
+        <input id="cf-tags" placeholder="Ex: shounen, ação, ninja..." style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;">
       </div>
     `;
   },
@@ -445,33 +646,19 @@ const CreatePage = {
   renderGenres: function(type) {
     var genres = this.genres[type] || this.genres.manga;
     var self = this;
-
     return genres.map(function(g, i) {
       var active = self.selectedGenres.indexOf(g) >= 0;
-      return `
-        <button onclick="CreatePage.toggleGenre('${g}')" id="genre-${i}" style="
-          padding: 8px 18px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600;
-          border: 1.5px solid ${active ? "#FF5C4D" : "rgba(255,255,255,0.08)"};
-          background: ${active ? "rgba(255,92,77,0.15)" : "rgba(255,255,255,0.03)"};
-          color: ${active ? "#FF5C4D" : "rgba(255,255,255,0.5)"};
-          transition: all 0.2s;
-        ">${g}</button>
-      `;
+      return `<button onclick="CreatePage.toggleGenre('${g}')" id="genre-${i}" style="padding: 8px 18px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; border: 1.5px solid ${active ? "#FF5C4D" : "rgba(255,255,255,0.08)"}; background: ${active ? "rgba(255,92,77,0.15)" : "rgba(255,255,255,0.03)"}; color: ${active ? "#FF5C4D" : "rgba(255,255,255,0.5)"}; transition: all 0.2s;">${g}</button>`;
     }).join("");
   },
 
   toggleGenre: function(genre) {
     var index = this.selectedGenres.indexOf(genre);
-    if (index >= 0) {
-      this.selectedGenres.splice(index, 1);
-    } else {
-      if (this.selectedGenres.length >= 5) {
-        App.toast("warning", "Limite atingido", "Máximo de 5 gêneros");
-        return;
-      }
+    if (index >= 0) { this.selectedGenres.splice(index, 1); }
+    else {
+      if (this.selectedGenres.length >= 5) { App.toast("warning", "Limite", "Máximo de 5 gêneros"); return; }
       this.selectedGenres.push(genre);
     }
-
     var genres = this.genres[this.selectedType] || this.genres.manga;
     var self = this;
     genres.forEach(function(g, i) {
@@ -485,7 +672,7 @@ const CreatePage = {
   },
 
   // ═══════════════════════════════════════
-  //  HANDLE CREATE — Pega as imagens do Upload!
+  //  HANDLE CREATE (obra)
   // ═══════════════════════════════════════
 
   handleCreate: function() {
@@ -509,117 +696,50 @@ const CreatePage = {
     var season = (document.getElementById("cf-season") || {}).value || "";
     var trailerUrl = (document.getElementById("cf-trailer") || {}).value || "";
     var tagsRaw = (document.getElementById("cf-tags") || {}).value || "";
-
-    // ═══ PEGA AS IMAGENS DO UPLOAD (do dispositivo!) ═══
     var cover = Upload.getValue("upload-cover") || "";
     var banner = Upload.getValue("upload-banner") || "";
 
-    // Validações
-    if (!title.trim()) {
-      App.toast("error", "Título obrigatório", "Dê um título para sua obra");
-      return;
-    }
-    if (!desc.trim()) {
-      App.toast("error", "Sinopse obrigatória", "Descreva sua obra");
-      return;
-    }
-    if (!author.trim()) {
-      App.toast("error", "Autor obrigatório", "Informe o autor");
-      return;
-    }
-    if (!cover) {
-      App.toast("warning", "Capa recomendada", "Adicione uma capa pra sua obra ficar mais bonita!");
-    }
+    if (!title.trim()) { App.toast("error", "Título obrigatório", "Dê um título para sua obra"); return; }
+    if (!desc.trim()) { App.toast("error", "Sinopse obrigatória", "Descreva sua obra"); return; }
+    if (!author.trim()) { App.toast("error", "Autor obrigatório", "Informe o autor"); return; }
 
-    // Proteção
     if (typeof Security !== "undefined") {
       if (Security.isSQLInjection(title) || Security.isSQLInjection(desc) || Security.isSQLInjection(author)) {
-        App.toast("error", "Conteúdo inválido", "Detectamos caracteres não permitidos");
-        return;
+        App.toast("error", "Conteúdo inválido", "Detectamos caracteres não permitidos"); return;
       }
       if (!Security.checkRateLimit("create", 3, 300000)) {
-        App.toast("warning", "Calma aí!", "Muitas criações. Aguarde 5 minutos.");
-        return;
+        App.toast("warning", "Calma aí!", "Muitas criações. Aguarde 5 minutos."); return;
       }
     }
 
-    // Tags
     var tags = tagsRaw.split(",").map(function(t) { return t.trim(); }).filter(function(t) { return t; });
-
     App.toast("info", "Publicando...", "Aguarde");
-
     var workId = this.uid();
 
     var work = {
-      id: workId,
-      content_type: this.selectedType,
-      title: title.trim(),
-      alt_title: altTitle.trim(),
-      description: desc.trim(),
-      author: author.trim(),
-      author_name: author.trim(),
-      artist_name: artist.trim(),
-      based_on: basedOn.trim(),
-      publisher: publisher.trim(),
-      isbn: isbn.trim(),
-      status: status,
-      format: format,
-      demographic: demographic,
-      age_rating: ageRating,
-      language: "pt-br",
-      year: year,
-      cover: cover,
-      banner: banner,
-      trailer_url: trailerUrl.trim(),
-      season: season.trim(),
-      genre: this.selectedGenres.join(", "),
-      tags: tags,
-      views_count: 0,
-      likes_count: 0,
-      rating: 0,
-      rating_count: 0,
-      bookmarks_count: 0,
-      is_featured: false,
-      is_published: true,
-      created_by: user.id,
-      author_id: user.id,
-      created_at: new Date().toISOString(),
+      id: workId, content_type: this.selectedType, title: title.trim(), alt_title: altTitle.trim(),
+      description: desc.trim(), author: author.trim(), author_name: author.trim(), artist_name: artist.trim(),
+      based_on: basedOn.trim(), publisher: publisher.trim(), isbn: isbn.trim(), status: status, format: format,
+      demographic: demographic, age_rating: ageRating, language: "pt-br", year: year, cover: cover, banner: banner,
+      trailer_url: trailerUrl.trim(), season: season.trim(), genre: this.selectedGenres.join(", "), tags: tags,
+      views_count: 0, likes_count: 0, rating: 0, rating_count: 0, bookmarks_count: 0,
+      is_featured: false, is_published: true, created_by: user.id, author_id: user.id, created_at: new Date().toISOString(),
     };
 
-    // Campos por tipo
-    if (this.selectedType === "anime") {
-      work.total_episodes = total;
-    } else if (this.selectedType === "livro" || this.selectedType === "novel" || this.selectedType === "lightnovel") {
-      work.total_pages = total;
-      work.chapters_count = total;
-    } else {
-      work.chapters_count = total;
-    }
+    if (this.selectedType === "anime") { work.total_episodes = total; }
+    else if (this.selectedType === "livro" || this.selectedType === "novel" || this.selectedType === "lightnovel") { work.total_pages = total; work.chapters_count = total; }
+    else { work.chapters_count = total; }
 
     _sb.from("works").insert(work).then(function(result) {
-      if (result.error) {
-        App.toast("error", "Erro ao publicar", result.error.message);
-        return;
-      }
+      if (result.error) { App.toast("error", "Erro ao publicar", result.error.message); return; }
 
-      // Salva gêneros
       if (self.selectedGenres.length > 0) {
-        var genreInserts = self.selectedGenres.map(function(g) {
-          return {
-            id: self.uid(),
-            work_id: workId,
-            genre: g,
-            created_at: new Date().toISOString()
-          };
-        });
+        var genreInserts = self.selectedGenres.map(function(g) { return { id: self.uid(), work_id: workId, genre: g, created_at: new Date().toISOString() }; });
         _sb.from("work_genres").insert(genreInserts);
       }
 
-      // Atualiza obras do usuário
       _sb.from("profiles").select("works_count").eq("id", user.id).maybeSingle().then(function(r) {
-        if (r.data) {
-          _sb.from("profiles").update({ works_count: (r.data.works_count || 0) + 1 }).eq("id", user.id);
-        }
+        if (r.data) _sb.from("profiles").update({ works_count: (r.data.works_count || 0) + 1 }).eq("id", user.id);
       });
 
       var typeLabel = self.contentTypes[self.selectedType].label;
@@ -629,9 +749,17 @@ const CreatePage = {
   },
 
   init: function() {
-    // Ativa uploads se necessário
-    if (typeof Upload !== "undefined") {
-      Upload.initAll();
-    }
+    if (typeof Upload !== "undefined") Upload.initAll();
+
+    // Character count no post
+    setTimeout(function() {
+      var textarea = document.getElementById("post-content");
+      var counter = document.getElementById("post-char-count");
+      if (textarea && counter) {
+        textarea.addEventListener("input", function() {
+          counter.textContent = textarea.value.length + " caracteres";
+        });
+      }
+    }, 300);
   },
 };
