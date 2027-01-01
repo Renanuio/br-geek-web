@@ -22,6 +22,17 @@ const Api = {
         setTimeout(function() { App.updateTopbarAvatar(); }, 100);
       }
 
+       var keysToRemove = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (key && key.startsWith("brgeek_") && key !== "brgeek_theme") {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach(function(key) {
+        localStorage.removeItem(key);
+      });
+
       // ═══ VERIFICA SE TUDO CARREGOU ═══
       if (typeof _sb === "undefined") {
         console.error("[API] _sb não definido! Supabase não carregou.");
@@ -120,6 +131,17 @@ const Api = {
     try {
       console.log("[API] Register:", email);
 
+      var keysToRemove = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (key && key.startsWith("brgeek_") && key !== "brgeek_theme") {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach(function(key) {
+        localStorage.removeItem(key);
+      });
+
       // Proteção
       if (typeof Security !== "undefined") {
         if (Security.isSQLInjection(email) || Security.isSQLInjection(password) ||
@@ -198,12 +220,19 @@ const Api = {
     }
   },
 
-  logout() {
-    localStorage.removeItem("brgeek_user_id");
-    localStorage.removeItem("brgeek_user_name");
-    localStorage.removeItem("brgeek_user_avatar");
-    localStorage.removeItem("brgeek_token");
-    localStorage.removeItem("brgeek_session_ts");
+   logout() {
+    // Limpa TODOS os dados do usuário do localStorage
+    var keysToRemove = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (key && key.startsWith("brgeek_") && key !== "brgeek_theme") {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(function(key) {
+      localStorage.removeItem(key);
+    });
+
     window.location.hash = "#/login";
   },
 
@@ -412,6 +441,17 @@ const Api = {
   },
 
     async handleLogin() {
+
+      var keysToRemove = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (key && key.startsWith("brgeek_") && key !== "brgeek_theme") {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(function(key) {
+      localStorage.removeItem(key);
+    });
     var email = (document.getElementById("login-email") || {}).value || "";
     var password = (document.getElementById("login-password") || {}).value || "";
 
