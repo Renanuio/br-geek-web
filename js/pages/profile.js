@@ -9,6 +9,16 @@ const ProfilePage = {
   activeTab: "posts",
 
   render() {
+
+    // No render do perfil, adiciona:
+var storiesSection = Stories.renderProfileStories(profileUserId, profileName, profileAvatar);
+
+// Cola no HTML do perfil onde quiser que apareça
+
+// DEPOIS de renderizar, carrega:
+setTimeout(function() {
+  Stories.loadProfileStories(profileUserId);
+}, 300);
     return `
       <div class="profile-page">
         <!-- ═══ ÁREA EQUIPADA (preenchida pelo EquippedRenderer) ═══ -->

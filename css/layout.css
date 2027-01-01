@@ -302,3 +302,7 @@
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+/* ═══ STORIES ═══ */
+#stories-bar::-webkit-scrollbar { display: none; }
+#story-create-overlay input::placeholder { color: rgba(255,255,255,0.3); }
+#story-viewer-overlay { user-select: none; -webkit-user-select: none; }

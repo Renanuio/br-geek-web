@@ -10,6 +10,22 @@ const FeedPage = {
   userProfile: null,
 
   render() {
+
+    // No início do render do Feed, ANTES dos posts:
+var storiesHTML = Stories.renderFeedStoriesBar();
+
+// Cola isso antes do feed de posts:
+var html = `
+  <div style="max-width:600px;margin:0 auto;">
+    ${storiesHTML}
+    <!-- ... resto do feed (criar post, posts list...) ... -->
+  </div>
+`;
+
+// DEPOIS de renderizar, carrega os stories:
+setTimeout(function() {
+  Stories.loadFeedStories();
+}, 300);
     return `
       <div style="max-width: 680px; margin: 0 auto;">
         <!-- HEADER -->
@@ -137,6 +153,8 @@ const FeedPage = {
       this.loadPosts();
     }
   },
+
+  
 
   // ═══ LOAD POSTS ═══
   async loadPosts() {
