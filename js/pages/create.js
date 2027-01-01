@@ -4,12 +4,12 @@
 // ═══════════════════════════════════════════════════════════
 
 const CreatePage = {
-
   selectedType: "manga",
   selectedGenres: [],
   chapters: [],
-  _createMode: "work", // "work" ou "post"
-
+  _createMode: "work",
+  _postImages: [],
+  _postVideoFile: null,
   // ═══ HELPERS ═══
 
   getUser: function() {
@@ -273,8 +273,10 @@ const CreatePage = {
   //  POST FORM (criar post pro feed)
   // ═══════════════════════════════════════
 
-  renderPostForm: function() {
+   renderPostForm: function() {
     var user = this.getUser();
+    this._postImages = [];
+    this._postVideoFile = null;
 
     return `
       <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 24px; margin-bottom: 20px;">
@@ -302,35 +304,69 @@ const CreatePage = {
           <div id="post-char-count" style="font-size: 10px; color: rgba(255,255,255,0.2); text-align: right; margin-top: 4px;">0 caracteres</div>
         </div>
 
-        <!-- Imagens -->
+        <!-- ═══ IMAGENS ═══ -->
         <div style="margin-bottom: 18px;">
-          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 10px;">IMAGENS (opcional)</div>
-          <div id="post-images-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;"></div>
+          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 10px;">IMAGENS (opcional — máx. 4)</div>
+          <div id="post-images-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px;"></div>
           <button onclick="CreatePage.pickPostImages()" style="
             width: 100%; padding: 14px; border-radius: 12px; border: 2px dashed rgba(255,255,255,0.1);
             background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.4); font-size: 13px;
             font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
             transition: all 0.2s;
           " onmouseover="this.style.borderColor='rgba(59,130,246,0.3)';this.style.color='#3B82F6'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)';this.style.color='rgba(255,255,255,0.4)'">
-            <i class="ph ph-image" style="font-size: 18px;"></i> Adicionar Imagem (máx. 4)
+            <i class="ph ph-image" style="font-size: 18px;"></i> Adicionar Imagem
           </button>
         </div>
 
-        <!-- Vídeo / Link -->
+        <!-- ═══ VÍDEO DO COMPUTADOR ═══ -->
         <div style="margin-bottom: 18px;">
-          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px;">VÍDEO / LINK (opcional)</div>
-          <input id="post-video-url" placeholder="https://youtube.com/... ou link direto de vídeo" style="
-            width: 100%; padding: 14px; background: rgba(255,255,255,0.04);
-            border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
-            color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
-          ">
-          <div style="font-size: 10px; color: rgba(255,255,255,0.15); margin-top: 4px;">YouTube, TikTok, Instagram, link .mp4</div>
+          <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 10px;">VÍDEO (do seu dispositivo — opcional)</div>
+
+          <!-- Área de upload do vídeo -->
+          <div id="post-video-area" onclick="CreatePage.pickPostVideo()" style="
+            width: 100%; min-height: 140px; border-radius: 14px; border: 2px dashed rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.02); cursor: pointer; display: flex; align-items: center;
+            justify-content: center; flex-direction: column; gap: 8px; transition: all 0.3s; position: relative;
+          " ondragover="event.preventDefault();this.style.borderColor='#3B82F6';this.style.background='rgba(59,130,246,0.04)'"
+             ondragleave="this.style.borderColor='rgba(255,255,255,0.1)';this.style.background='rgba(255,255,255,0.02)'"
+             ondrop="event.preventDefault();this.style.borderColor='rgba(255,255,255,0.1)';this.style.background='rgba(255,255,255,0.02)';CreatePage.handleVideoDrop(event)">
+
+            <!-- Preview do vídeo -->
+            <div id="post-video-preview" style="display: none; width: 100%; position: relative;">
+              <video id="post-video-player" controls style="width: 100%; max-height: 300px; border-radius: 12px; background: #000;"></video>
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding: 0 4px;">
+                <div id="post-video-info" style="font-size: 11px; color: rgba(255,255,255,0.4); display: flex; align-items: center; gap: 6px;">
+                  <i class="ph ph-check-circle" style="color: #2ECC71; font-size: 14px;"></i>
+                  <span id="post-video-name">video.mp4</span>
+                  <span id="post-video-size" style="color: rgba(255,255,255,0.2);"></span>
+                </div>
+                <button onclick="event.stopPropagation();CreatePage.removePostVideo()" style="
+                  padding: 4px 12px; border-radius: 8px; border: 1px solid rgba(255,82,82,0.2);
+                  background: rgba(255,82,82,0.08); color: #FF5252; font-size: 11px; font-weight: 700;
+                  cursor: pointer; display: flex; align-items: center; gap: 4px;
+                ">
+                  <i class="ph ph-trash" style="font-size: 12px;"></i> Remover
+                </button>
+              </div>
+            </div>
+
+            <!-- Placeholder vazio -->
+            <div id="post-video-empty" style="text-align: center; padding: 20px;">
+              <div style="width: 56px; height: 56px; border-radius: 16px; background: rgba(59,130,246,0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                <i class="ph ph-video-camera" style="font-size: 28px; color: #3B82F6;"></i>
+              </div>
+              <div style="font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.4);">Arraste um vídeo ou clique para escolher</div>
+              <div style="font-size: 11px; color: rgba(255,255,255,0.15); margin-top: 4px;">MP4, MOV, WebM — Máximo 50MB</div>
+            </div>
+          </div>
+
+          <input type="file" id="post-video-input" accept="video/mp4,video/mov,video/webm,video/avi,video/quicktime" style="display: none;" onchange="CreatePage.handleVideoSelect(event)">
         </div>
 
         <!-- Link pra obra -->
         <div style="margin-bottom: 18px;">
           <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px;">VINCULAR A UMA OBRA (opcional)</div>
-          <input id="post-work-link" placeholder="Nome ou link da obra" style="
+          <input id="post-work-link" placeholder="Nome da obra" style="
             width: 100%; padding: 14px; background: rgba(255,255,255,0.04);
             border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
             color: #fff; font-size: 14px; outline: none; box-sizing: border-box;
@@ -383,9 +419,9 @@ const CreatePage = {
         <div style="font-size: 12px; color: rgba(255,255,255,0.35); line-height: 1.8;">
           • Use **texto** para <strong>negrito</strong> e *texto* para <em>itálico</em><br>
           • Adicione imagens para mais engajamento<br>
-          • Vídeos do YouTube aparecem direto no feed<br>
+          • Envie vídeos direto do seu computador (MP4, MOV, WebM)<br>
           • Vincule a uma obra pra facilitar a descoberta<br>
-          • Use #hashtags pra categorizar seu post
+          • Use tags pra categorizar seu post
         </div>
       </div>
     `;
@@ -467,12 +503,11 @@ const CreatePage = {
   //  POST — PUBLICAR
   // ═══════════════════════════════════════
 
-  publishPost: async function() {
+    publishPost: async function() {
     var userId = Api.getUserId();
     if (!userId) { App.toast("error", "Faça login", ""); return; }
 
     var content = (document.getElementById("post-content") || {}).value || "";
-    var videoUrl = (document.getElementById("post-video-url") || {}).value || "";
     var workLink = (document.getElementById("post-work-link") || {}).value || "";
     var tagsRaw = (document.getElementById("post-tags") || {}).value || "";
 
@@ -490,20 +525,62 @@ const CreatePage = {
     try {
       var profile = await Api.getProfile(userId);
       var postId = "post-" + Date.now() + "-" + Math.random().toString(36).substr(2, 6);
-      var tags = tagsRaw.split(",").map(function(t) { return t.trim(); }).filter(function(t) { return t; });
 
-      var result = await _sb.from("posts").insert({
+      // ═══ UPLOAD DO VÍDEO (se tiver) ═══
+      var videoUrl = "";
+      if (this._postVideoFile) {
+        if (btn) btn.innerHTML = '<div style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Enviando vídeo...';
+
+        var userIdStr = userId || "anon";
+        var fileName = "videos/" + userIdStr + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".mp4";
+
+        if (_sb.storage && _sb.storage.from) {
+          var uploadResult = await _sb.storage.from("brgeek-uploads").upload(fileName, this._postVideoFile, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: this._postVideoFile.type || "video/mp4"
+          });
+
+          if (uploadResult.error) {
+            console.error("[POST] Erro upload vídeo:", uploadResult.error);
+            App.toast("warning", "Vídeo não enviado", "Erro no upload. Post será publicado sem vídeo.");
+          } else {
+            var urlData = _sb.storage.from("brgeek-uploads").getPublicUrl(fileName);
+            if (urlData && urlData.data && urlData.data.publicUrl) videoUrl = urlData.data.publicUrl;
+            else if (urlData && urlData.publicUrl) videoUrl = urlData.publicUrl;
+            console.log("[POST] Vídeo URL:", videoUrl);
+          }
+        } else {
+          // Fallback: base64 (só pra vídeos pequenos)
+          if (this._postVideoFile.size > 10 * 1024 * 1024) {
+            App.toast("warning", "Vídeo muito grande", "Sem storage configurado. Máx 10MB para base64.");
+          } else {
+            videoUrl = await new Promise(function(resolve) {
+              var reader = new FileReader();
+              reader.onload = function(e) { resolve(e.target.result); };
+              reader.readAsDataURL(CreatePage._postVideoFile);
+            });
+          }
+        }
+      }
+
+      if (btn) btn.innerHTML = '<div style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Salvando post...';
+
+      // ═══ MONTA O POST ═══
+      var postData = {
         id: postId,
         user_id: userId,
         user_name: profile ? profile.name : "Usuário",
         user_avatar: profile ? profile.avatar : "",
         content: content.trim(),
         images: this._postImages,
-        video_url: videoUrl.trim(),
+        video_url: videoUrl,
         likes: 0,
         comments: 0,
         created_at: new Date().toISOString(),
-      });
+      };
+
+      var result = await _sb.from("posts").insert(postData);
 
       if (result.error) {
         App.toast("error", "Erro ao publicar", result.error.message);
@@ -511,11 +588,10 @@ const CreatePage = {
         return;
       }
 
-      // Notifica seguidores sobre o novo post
+      // Notifica seguidores
       if (typeof Notifications !== "undefined") {
         try {
           var followers = await _sb.from("user_follows").select("follower_id").eq("following_id", userId);
-          var userName = profile ? profile.name : "Alguém";
           (followers.data || []).forEach(function(f) {
             if (f.follower_id === userId) return;
             Notifications.create({
@@ -543,6 +619,7 @@ const CreatePage = {
 
       App.toast("success", "Post publicado! 🎉", "Seu post está no feed!");
       this._postImages = [];
+      this._postVideoFile = null;
 
       setTimeout(function() {
         window.location.hash = "#/feed";
