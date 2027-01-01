@@ -792,7 +792,7 @@ const CreatePage = {
   //  POST — PUBLICAR
   // ═══════════════════════════════════════
 
-  publishPost: async function() {
+   publishPost: async function() {
     var userId = Api.getUserId();
     if (!userId) { App.toast("error", "Faça login", ""); return; }
 
@@ -809,19 +809,34 @@ const CreatePage = {
       var profile = await Api.getProfile(userId);
       var postId = "post-" + Date.now() + "-" + Math.random().toString(36).substr(2, 6);
 
-      // Upload vídeo
+      // ═══ UPLOAD DO VÍDEO (bucket "videos") ═══
       var videoUrl = "";
       if (this._postVideoFile) {
         if (btn) btn.innerHTML = '<div style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Enviando vídeo...';
-        var fileName = "videos/" + userId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".mp4";
-        if (_sb.storage && _sb.storage.from) {
-          var uploadResult = await _sb.storage.from("brgeek-uploads").upload(fileName, this._postVideoFile, { cacheControl: "3600", upsert: false, contentType: this._postVideoFile.type || "video/mp4" });
-          if (!uploadResult.error) {
-            var urlData = _sb.storage.from("brgeek-uploads").getPublicUrl(fileName);
-            if (urlData && urlData.data && urlData.data.publicUrl) videoUrl = urlData.data.publicUrl;
-            else if (urlData && urlData.publicUrl) videoUrl = urlData.publicUrl;
-          }
+
+        var ext = this._postVideoFile.name.split(".").pop() || "mp4";
+        var fileName = userId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+
+        var uploadResult = await _sb.storage.from("videos").upload(fileName, this._postVideoFile, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: this._postVideoFile.type || "video/mp4"
+        });
+
+        if (uploadResult.error) {
+          console.error("[POST] Erro upload vídeo:", uploadResult.error);
+          App.toast("error", "Erro no upload", uploadResult.error.message);
+          if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ph ph-paper-plane-tilt" style="font-size:20px;"></i> Publicar no Feed'; }
+          return;
         }
+
+        var urlData = _sb.storage.from("videos").getPublicUrl(fileName);
+        if (urlData && urlData.data && urlData.data.publicUrl) {
+          videoUrl = urlData.data.publicUrl;
+        } else if (urlData && urlData.publicUrl) {
+          videoUrl = urlData.publicUrl;
+        }
+        console.log("[POST] Vídeo URL:", videoUrl);
       }
 
       if (btn) btn.innerHTML = '<div style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Salvando...';
@@ -833,7 +848,11 @@ const CreatePage = {
         created_at: new Date().toISOString(),
       });
 
-      if (result.error) { App.toast("error", "Erro ao publicar", result.error.message); if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ph ph-paper-plane-tilt" style="font-size:20px;"></i> Publicar no Feed'; } return; }
+      if (result.error) {
+        App.toast("error", "Erro ao publicar", result.error.message);
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ph ph-paper-plane-tilt" style="font-size:20px;"></i> Publicar no Feed'; }
+        return;
+      }
 
       // Notifica seguidores
       if (typeof Notifications !== "undefined") {
