@@ -1002,20 +1002,23 @@ const CreatePage = {
       if (btn) btn.innerHTML = '<div style="width:20px;height:20px;border:3px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Enviando trailer...';
       var ext = this._trailerFile.name.split(".").pop() || "mp4";
       var fileName = "trailers/" + user.id + "/" + Date.now() + "." + ext;
-      try {
+            try {
+        console.log("[TRAILER] Tentando upload:", fileName, this._trailerFile.size, this._trailerFile.type);
         var uploadResult = await _sb.storage.from("videos").upload(fileName, this._trailerFile, {
           cacheControl: "3600", upsert: false, contentType: this._trailerFile.type
         });
-        if (!uploadResult.error) {
+        console.log("[TRAILER] Resultado:", uploadResult);
+        if (uploadResult.error) {
+          console.error("[TRAILER] Erro:", uploadResult.error.message);
+          App.toast("warning", "Trailer não enviado", uploadResult.error.message);
+        } else {
           var urlData = _sb.storage.from("videos").getPublicUrl(fileName);
+          console.log("[TRAILER] URL:", urlData);
           if (urlData && urlData.data && urlData.data.publicUrl) trailerUrl = urlData.data.publicUrl;
           else if (urlData && urlData.publicUrl) trailerUrl = urlData.publicUrl;
-        } else {
-          console.error("[CREATE] Erro upload trailer:", uploadResult.error);
-          App.toast("warning", "Trailer não enviado", "A obra será publicada sem trailer");
         }
       } catch (e) {
-        console.error("[CREATE] Erro upload trailer:", e);
+        console.error("[TRAILER] Exceção:", e);
       }
     }
 
