@@ -647,6 +647,11 @@ const UserProfile = {
         // Atualiza contador na tela
         self.refreshFollowCounts();
 
+                // ═══ NOTIFICAÇÃO: novo seguidor ═══
+        if (typeof Notifications !== "undefined") {
+          Notifications.notifyNewFollower(targetId, me.id, me.name || "");
+        }
+
         App.toast("info", "Deixou de seguir", "Você não segue mais este usuário");
       }).catch(function(err) {
         console.error("[FOLLOW] Catch:", err);
@@ -654,7 +659,7 @@ const UserProfile = {
         if (btn) btn.disabled = false;
       });
 
-    } else {
+       } else {
       // ═══ SEGUIR ═══
       var followData = {
         id: self.uid(),
@@ -685,25 +690,15 @@ const UserProfile = {
         // Atualiza contador na tela
         self.refreshFollowCounts();
 
-        // Notifica
-        _sb.from("notifications").insert({
-          id: self.uid(),
-          user_id: targetId,
-          title: "Novo seguidor!",
-          message: me.name + " começou a seguir você",
-          type: "follow",
-          read: false,
-          from_user_id: me.id,
-          from_user_name: me.name,
-          from_user_avatar: me.avatar,
-          body: "começou a seguir você",
-          created_at: new Date().toISOString()
-        }).then(function(){}).catch(function(){});
+        // ═══ NOTIFICAÇÃO: novo seguidor ═══
+        if (typeof Notifications !== "undefined") {
+          Notifications.notifyNewFollower(targetId, me.id, me.name || "");
+        }
 
-        App.toast("success", "Seguindo!", "Agora você segue este usuário");
+        App.toast("success", "Seguindo! ✅", "Você agora segue este usuário");
       }).catch(function(err) {
         console.error("[FOLLOW] Catch:", err);
-        App.toast("error", "Erro", "Verifique se o SQL do user_follows foi rodado");
+        App.toast("error", "Erro", "Verifique se o SQL foi rodado");
         if (btn) btn.disabled = false;
       });
     }

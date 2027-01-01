@@ -83,19 +83,10 @@ const Social = {
             self.updateAllFollowButtons(targetUserId, true);
 
             // Cria notificação
-            _sb.from("notifications").insert({
-              id: self.uid(),
-              user_id: targetUserId,
-              title: "Novo seguidor",
-              message: (user.name || "Alguém") + " começou a seguir você",
-              type: "follow",
-              read: false,
-              from_user_id: user.id,
-              from_user_name: user.name,
-              from_user_avatar: user.avatar,
-              body: "começou a seguir você",
-              created_at: new Date().toISOString()
-            });
+                      // Cria notificação
+            if (typeof Notifications !== "undefined") {
+              Notifications.notifyNewFollower(targetUserId, user.id, user.name || "");
+            }
 
             App.toast("success", "Seguindo!", "Você agora segue " + (targetName || "este usuário"));
           });

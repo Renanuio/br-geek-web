@@ -600,7 +600,7 @@ const FeedPage = {
   },
 
   // ═══ LIKES ═══
-  async toggleLike(postId, btn, currentCount) {
+    async toggleLike(postId, btn, currentCount) {
     const userId = Api.getUserId();
     if (!userId) {
       App.toast("warning", "Faça login", "Para curtir posts");
@@ -630,6 +630,16 @@ const FeedPage = {
           user_id: userId,
           created_at: new Date().toISOString(),
         });
+
+        // ═══ NOTIFICAÇÃO: curtiu post ═══
+        if (typeof Notifications !== "undefined") {
+          try {
+            var postResult = await _sb.from("posts").select("user_id").eq("id", postId).maybeSingle();
+            if (postResult.data && postResult.data.user_id !== userId) {
+              Notifications.notifyLike(postResult.data.user_id, userId, "", postId);
+            }
+          } catch(ne) {}
+        }
       }
     } catch (e) {
       console.error("[FEED] Erro like:", e);
@@ -644,7 +654,6 @@ const FeedPage = {
       }
     }
   },
-
   // ═══ COMMENTS ═══
   async toggleComments(postId) {
     const el = document.getElementById(`feed-comments-${postId}`);
@@ -704,7 +713,7 @@ const FeedPage = {
     }
   },
 
-  async addComment(postId, input) {
+    async addComment(postId, input) {
     const text = input?.value?.trim();
     if (!text) return;
 
@@ -719,7 +728,6 @@ const FeedPage = {
       const newComment = document.createElement("div");
       newComment.className = "comment-item animate-fade-up";
       newComment.innerHTML = `
-        <!-- ✅ AVATAR COM MOLDURA -->
         <div class="comment-avatar">
           ${renderFramedAvatar(
             Utils.safeImage(this.userProfile?.avatar || ""),
@@ -754,6 +762,16 @@ const FeedPage = {
         App.toast("error", "Erro", "Não foi possível enviar o comentário");
       } else {
         this.updateCommentCount(postId);
+
+        // ═══ NOTIFICAÇÃO: comentou no post ═══
+        if (typeof Notifications !== "undefined") {
+          try {
+            var postResult = await _sb.from("posts").select("user_id").eq("id", postId).maybeSingle();
+            if (postResult.data && postResult.data.user_id !== userId) {
+              Notifications.notifyComment(postResult.data.user_id, userId, this.userProfile?.name || "", postId);
+            }
+          } catch(ne) {}
+        }
       }
     } catch (e) {
       console.error("[FEED] Exceção comentário:", e);
