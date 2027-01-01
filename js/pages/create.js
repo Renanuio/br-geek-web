@@ -13,6 +13,52 @@ const CreatePage = {
   _postVideoFile: null,
   _coverData: "",
   _bannerData: "",
+    _trailerFile: null,
+  _trailerData: "",
+
+  pickTrailer: function() {
+    var input = document.createElement("input");
+    input.type = "file";
+    input.accept = "video/mp4,video/mov,video/webm,video/*";
+    input.style.display = "none";
+    document.body.appendChild(input);
+    input.onchange = function(e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("video/")) { App.toast("warning", "Formato inválido", "Escolha um arquivo de vídeo"); return; }
+      if (file.size > 100 * 1024 * 1024) { App.toast("error", "Muito grande", "Trailer: máximo 100MB"); return; }
+
+      CreatePage._trailerFile = file;
+      var url = URL.createObjectURL(file);
+      var player = document.getElementById("cf-trailer-player");
+      var preview = document.getElementById("cf-trailer-preview");
+      var empty = document.getElementById("cf-trailer-empty");
+      var nameEl = document.getElementById("cf-trailer-name");
+      var area = document.getElementById("cf-trailer-area");
+
+      if (player) player.src = url;
+      if (preview) preview.style.display = "block";
+      if (empty) empty.style.display = "none";
+      if (nameEl) nameEl.textContent = file.name;
+      if (area) { area.style.borderColor = "rgba(46,204,113,0.3)"; area.style.borderStyle = "solid"; }
+
+      document.body.removeChild(input);
+    };
+    input.click();
+  },
+
+  removeTrailer: function() {
+    this._trailerFile = null;
+    this._trailerData = "";
+    var player = document.getElementById("cf-trailer-player");
+    var preview = document.getElementById("cf-trailer-preview");
+    var empty = document.getElementById("cf-trailer-empty");
+    var area = document.getElementById("cf-trailer-area");
+    if (player) { player.pause(); player.src = ""; }
+    if (preview) preview.style.display = "none";
+    if (empty) empty.style.display = "block";
+    if (area) { area.style.borderColor = "rgba(255,255,255,0.1)"; area.style.borderStyle = "dashed"; }
+  },
 
   // ═══ HELPERS ═══
 
@@ -388,14 +434,36 @@ const CreatePage = {
         </div>
       </div>` : "";
 
-    var animeFields = isAnime ? `
+        var animeFields = isAnime ? `
       <div style="margin-bottom: 18px;">
         <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px;">TEMPORADA (opcional)</div>
         <input id="cf-season" placeholder="Ex: Temporada 1, Arco de Chunin..." style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;">
       </div>
       <div style="margin-bottom: 18px;">
-        <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px;">URL DO TRAILER (opcional)</div>
-        <input id="cf-trailer" placeholder="https://youtube.com/..." style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;">
+        <div style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 10px;">TRAILER / ABERTURA (escolha do dispositivo — opcional)</div>
+        <div id="cf-trailer-area" onclick="CreatePage.pickTrailer()" style="
+          width: 100%; min-height: 120px; border-radius: 14px; border: 2px dashed rgba(255,255,255,0.1);
+          background: rgba(255,255,255,0.02); cursor: pointer; display: flex; align-items: center;
+          justify-content: center; flex-direction: column; gap: 8px; transition: all 0.3s;
+        " onmouseover="this.style.borderColor='rgba(232,121,249,0.3)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'">
+          <div id="cf-trailer-preview" style="display: none; width: 100%; padding: 8px;">
+            <video id="cf-trailer-player" controls style="width: 100%; max-height: 250px; border-radius: 10px; background: #000;"></video>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px; padding: 0 4px;">
+              <div style="font-size: 11px; color: rgba(255,255,255,0.4); display: flex; align-items: center; gap: 4px;">
+                <i class="ph ph-check-circle" style="color: #2ECC71;"></i>
+                <span id="cf-trailer-name">trailer.mp4</span>
+              </div>
+              <button onclick="event.stopPropagation();CreatePage.removeTrailer()" style="padding: 3px 10px; border-radius: 6px; border: 1px solid rgba(255,82,82,0.2); background: rgba(255,82,82,0.08); color: #FF5252; font-size: 10px; font-weight: 700; cursor: pointer;">Remover</button>
+            </div>
+          </div>
+          <div id="cf-trailer-empty" style="text-align: center; padding: 20px;">
+            <div style="width: 50px; height: 50px; border-radius: 14px; background: rgba(232,121,249,0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+              <i class="ph ph-film-strip" style="font-size: 26px; color: #E879F9;"></i>
+            </div>
+            <div style="font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.4);">Clique para escolher o trailer</div>
+            <div style="font-size: 11px; color: rgba(255,255,255,0.15); margin-top: 4px;">MP4, MOV, WebM — Máximo 100MB</div>
+          </div>
+        </div>
       </div>` : "";
 
     var demoFields = hasDemo ? `
@@ -887,7 +955,7 @@ const CreatePage = {
   //  WORK — PUBLICAR OBRA
   // ═══════════════════════════════════════
 
-  handleCreateWork: function() {
+   handleCreateWork: async function() {
     var self = this;
     var user = this.getUser();
     var type = this.selectedType;
@@ -908,7 +976,6 @@ const CreatePage = {
     var year = parseInt((document.getElementById("cf-year") || {}).value) || new Date().getFullYear();
     var total = parseInt((document.getElementById("cf-total") || {}).value) || 0;
     var season = (document.getElementById("cf-season") || {}).value || "";
-    var trailerUrl = (document.getElementById("cf-trailer") || {}).value || "";
     var tagsRaw = (document.getElementById("cf-tags") || {}).value || "";
     var cover = this._coverData || "";
     var banner = this._bannerData || "";
@@ -929,6 +996,31 @@ const CreatePage = {
     var btn = document.getElementById("create-work-btn");
     if (btn) { btn.disabled = true; btn.innerHTML = '<div style="width:20px;height:20px;border:3px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Publicando...'; }
 
+    // Upload do trailer (se tiver)
+    var trailerUrl = "";
+    if (type === "anime" && this._trailerFile) {
+      if (btn) btn.innerHTML = '<div style="width:20px;height:20px;border:3px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Enviando trailer...';
+      var ext = this._trailerFile.name.split(".").pop() || "mp4";
+      var fileName = "trailers/" + user.id + "/" + Date.now() + "." + ext;
+      try {
+        var uploadResult = await _sb.storage.from("videos").upload(fileName, this._trailerFile, {
+          cacheControl: "3600", upsert: false, contentType: this._trailerFile.type
+        });
+        if (!uploadResult.error) {
+          var urlData = _sb.storage.from("videos").getPublicUrl(fileName);
+          if (urlData && urlData.data && urlData.data.publicUrl) trailerUrl = urlData.data.publicUrl;
+          else if (urlData && urlData.publicUrl) trailerUrl = urlData.publicUrl;
+        } else {
+          console.error("[CREATE] Erro upload trailer:", uploadResult.error);
+          App.toast("warning", "Trailer não enviado", "A obra será publicada sem trailer");
+        }
+      } catch (e) {
+        console.error("[CREATE] Erro upload trailer:", e);
+      }
+    }
+
+    if (btn) btn.innerHTML = '<div style="width:20px;height:20px;border:3px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Salvando obra...';
+
     var tags = tagsRaw.split(",").map(function(tg) { return tg.trim(); }).filter(function(tg) { return tg; });
     var workId = this.uid();
 
@@ -937,7 +1029,7 @@ const CreatePage = {
       description: desc.trim(), author: author.trim(), author_name: author.trim(), artist_name: artist.trim(),
       based_on: basedOn.trim(), publisher: publisher.trim(), isbn: isbn.trim(), status: status, format: format,
       demographic: demographic, age_rating: ageRating, language: "pt-br", year: year, cover: cover, banner: banner,
-      trailer_url: trailerUrl.trim(), season: season.trim(), genre: this.selectedGenres.join(", "), tags: tags,
+      trailer_url: trailerUrl, season: season.trim(), genre: this.selectedGenres.join(", "), tags: tags,
       views_count: 0, likes_count: 0, rating: 0, rating_count: 0, bookmarks_count: 0,
       is_featured: false, is_published: true, created_by: user.id, author_id: user.id, created_at: new Date().toISOString(),
     };
@@ -946,27 +1038,28 @@ const CreatePage = {
     else if (this._isBookType(type)) { work.total_pages = total; work.chapters_count = total; }
     else { work.chapters_count = total; }
 
-    _sb.from("works").insert(work).then(function(result) {
-      if (result.error) {
-        App.toast("error", "Erro ao publicar", result.error.message);
-        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ph ph-rocket-launch" style="font-size: 22px;"></i> Publicar ' + t.label; }
-        return;
-      }
+    var result = await _sb.from("works").insert(work);
 
-      // Salva gêneros
-      if (self.selectedGenres.length > 0) {
-        var genreInserts = self.selectedGenres.map(function(g) { return { id: self.uid(), work_id: workId, genre: g, created_at: new Date().toISOString() }; });
-        _sb.from("work_genres").insert(genreInserts);
-      }
+    if (result.error) {
+      App.toast("error", "Erro ao publicar", result.error.message);
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ph ph-rocket-launch" style="font-size: 22px;"></i> Publicar ' + t.label; }
+      return;
+    }
 
-      // Atualiza contador
-      _sb.from("profiles").select("works_count").eq("id", user.id).maybeSingle().then(function(r) {
-        if (r.data) _sb.from("profiles").update({ works_count: (r.data.works_count || 0) + 1 }).eq("id", user.id);
-      });
+    // Salva gêneros
+    if (self.selectedGenres.length > 0) {
+      var genreInserts = self.selectedGenres.map(function(g) { return { id: self.uid(), work_id: workId, genre: g, created_at: new Date().toISOString() }; });
+      _sb.from("work_genres").insert(genreInserts);
+    }
 
-      App.toast("success", "Publicado! 🎉", t.label + " criado com sucesso!");
-      window.location.hash = "#/work/" + workId;
+    // Atualiza contador
+    _sb.from("profiles").select("works_count").eq("id", user.id).maybeSingle().then(function(r) {
+      if (r.data) _sb.from("profiles").update({ works_count: (r.data.works_count || 0) + 1 }).eq("id", user.id);
     });
+
+    App.toast("success", "Publicado! 🎉", t.label + " criado com sucesso!");
+    this._trailerFile = null;
+    window.location.hash = "#/work/" + workId;
   },
 
   // ═══════════════════════════════════════

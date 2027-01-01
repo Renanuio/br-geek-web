@@ -448,7 +448,7 @@ const Stories = {
   //  PUBLICAR STORY
   // ═══════════════════════════════════════
 
-  publishStory: async function() {
+   publishStory: async function() {
     var userId = this.getUser().id;
     if (!userId) { App.toast("error", "Faça login", ""); return; }
 
@@ -462,30 +462,40 @@ const Stories = {
     if (btn) { btn.disabled = true; btn.innerHTML = '<div style="width:20px;height:20px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;"></div>'; }
 
     try {
-      // Upload da mídia
       var mediaUrl = "";
       var mediaType = this._storyMediaType || "image";
-      var ext = mediaType === "video" ? "mp4" : "jpg";
+
+      // Usa bucket "videos" pra vídeo, "brgeek-uploads" pra imagem
+      var bucketName = mediaType === "video" ? "videos" : "brgeek-uploads";
+      var ext = this._storyMediaFile.name.split(".").pop() || (mediaType === "video" ? "mp4" : "jpg");
       var fileName = "stories/" + userId + "/" + Date.now() + "." + ext;
 
       if (_sb.storage && _sb.storage.from) {
-        var uploadResult = await _sb.storage.from("brgeek-uploads").upload(fileName, this._storyMediaFile, {
+        var uploadResult = await _sb.storage.from(bucketName).upload(fileName, this._storyMediaFile, {
           cacheControl: "3600", upsert: false, contentType: this._storyMediaFile.type
         });
-        if (!uploadResult.error) {
-          var urlData = _sb.storage.from("brgeek-uploads").getPublicUrl(fileName);
-          if (urlData && urlData.data && urlData.data.publicUrl) mediaUrl = urlData.data.publicUrl;
-          else if (urlData && urlData.publicUrl) mediaUrl = urlData.publicUrl;
+
+        if (uploadResult.error) {
+          console.error("[STORIES] Erro upload:", uploadResult.error);
+          App.toast("error", "Erro no upload", uploadResult.error.message);
+          if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ph ph-paper-plane-tilt" style="font-size:22px;"></i>'; }
+          return;
         }
+
+        var urlData = _sb.storage.from(bucketName).getPublicUrl(fileName);
+        if (urlData && urlData.data && urlData.data.publicUrl) mediaUrl = urlData.data.publicUrl;
+        else if (urlData && urlData.publicUrl) mediaUrl = urlData.publicUrl;
       }
 
-      // Fallback base64 (só pra imagens pequenas)
-      if (!mediaUrl && mediaType === "image" && this._storyMediaFile.size < 5 * 1024 * 1024) {
-        mediaUrl = await new Promise(function(resolve) {
-          var reader = new FileReader();
-          reader.onload = function(e) { resolve(e.target.result); };
-          reader.readAsDataURL(Stories._storyMediaFile);
-        });
+      if (!mediaUrl) {
+        // Fallback base64 pra imagens pequenas
+        if (mediaType === "image" && this._storyMediaFile.size < 5 * 1024 * 1024) {
+          mediaUrl = await new Promise(function(resolve) {
+            var reader = new FileReader();
+            reader.onload = function(e) { resolve(e.target.result); };
+            reader.readAsDataURL(Stories._storyMediaFile);
+          });
+        }
       }
 
       if (!mediaUrl) {
@@ -520,8 +530,6 @@ const Stories = {
 
       App.toast("success", "Story publicado! ✨", "Visível por 24 horas");
       this.closeCreateStory();
-
-      // Recarrega stories no feed
       this.loadFeedStories();
 
     } catch (e) {
