@@ -297,3 +297,8 @@
 }
 .bottom-nav-create:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 .bottom-nav-create i { font-size: 25px; color: var(--on-accent); }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
