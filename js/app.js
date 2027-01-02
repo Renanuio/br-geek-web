@@ -214,26 +214,30 @@ var bellHTML = Notifications.renderBellHTML();
         return;
       }
 
-      // Rota de favoritos
-if (page === "favorites") {
-  if (!this.isLoggedIn()) { window.location.hash = "#/login"; return; }
-  this.handleAuthAndRender("favorites", false);
-  this.renderNav();
-  var container = document.getElementById("page-container");
-  if (container && typeof FavoritesPage !== "undefined") {
-    container.style.opacity = "0";
-    container.style.transform = "translateY(20px)";
-    setTimeout(function() {
-      container.innerHTML = FavoritesPage.render();
-      FavoritesPage.init();
-      container.style.opacity = "1";
-      container.style.transform = "translateY(0)";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 150);
-  }
-  this.currentPage = "favorites";
-  return;
-}
+      // Favoritos
+      if (page === "favorites") {
+        if (!this.isLoggedIn()) { window.location.hash = "#/login"; return; }
+        this.handleAuthAndRender("favorites", false);
+        this.renderNav();
+        var container = document.getElementById("page-container");
+        if (container && typeof FavoritesPage !== "undefined") {
+          container.style.opacity = "0";
+          container.style.transform = "translateY(20px)";
+          setTimeout(function() {
+            container.innerHTML = FavoritesPage.render();
+            FavoritesPage.init();
+            container.style.opacity = "1";
+            container.style.transform = "translateY(0)";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }, 150);
+        } else if (container) {
+          container.innerHTML = '<div style="text-align:center;padding:60px;"><h2>Página de favoritos não carregou</h2><p>Verifique se favorites.js está incluído no index.html</p></div>';
+          container.style.opacity = "1";
+          container.style.transform = "translateY(0)";
+        }
+        this.currentPage = "favorites";
+        return;
+      }
       
             // Notificações
       if (page === "notifications") {
