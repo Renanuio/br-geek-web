@@ -8,28 +8,15 @@ const ProfilePage = {
   works: [],
   activeTab: "posts",
 
-  render() {
-
-    // No render do perfil, adiciona:
-var storiesSection = Stories.renderProfileStories(profileUserId, profileName, profileAvatar);
-
-// Cola no HTML do perfil onde quiser que apareça
-
-// DEPOIS de renderizar, carrega:
-setTimeout(function() {
-  Stories.loadProfileStories(profileUserId);
-}, 300);
+   render() {
     return `
       <div class="profile-page">
-        <!-- ═══ ÁREA EQUIPADA (preenchida pelo EquippedRenderer) ═══ -->
+        <!-- ═══ ÁREA EQUIPADA ═══ -->
         <div id="profile-equipped-area">
-          <!-- Fallback: banner -->
           <div class="animate-fade-up" style="position: relative; margin: calc(-1 * var(--space-xl)); margin-bottom: 0; height: 220px; overflow: hidden; border-radius: 0 0 var(--radius-xl) var(--radius-xl);">
             <div id="profile-banner-default" style="width: 100%; height: 100%; background: linear-gradient(135deg, var(--accent) 0%, #2a1a4a 50%, var(--bg-secondary) 100%);"></div>
             <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 100px; background: linear-gradient(to top, var(--bg-primary), transparent);"></div>
           </div>
-
-          <!-- Fallback: profile info -->
           <div class="animate-fade-up stagger-1" style="margin-top: -60px; display: flex; align-items: flex-end; gap: 20px; position: relative; z-index: 2;">
             <div style="position: relative;">
               <div style="width: 110px; height: 110px; border-radius: 50%; overflow: visible; background: var(--bg-surface); box-shadow: var(--shadow-lg);">
@@ -47,12 +34,22 @@ setTimeout(function() {
 
         <!-- BOTÕES -->
         <div style="display: flex; gap: 10px; padding-bottom: 8px; margin-top: 12px;">
-         <button class="btn btn-secondary btn-sm" onclick="window.location.hash='#/edit-profile'">
-  <i class="ph ph-pencil-simple"></i> Editar
-</button>
+          <button class="btn btn-secondary btn-sm" onclick="window.location.hash='#/edit-profile'">
+            <i class="ph ph-pencil-simple"></i> Editar
+          </button>
           <button class="btn btn-ghost btn-icon" onclick="Api.logout()">
             <i class="ph ph-sign-out"></i>
           </button>
+        </div>
+
+        <!-- STORIES DO PERFIL -->
+        <div id="profile-stories-section" style="margin: 16px 0; display: none;">
+          <div style="font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+            <i class="ph ph-circle-dashed" style="color: #FF5C4D; font-size: 18px;"></i> Stories
+          </div>
+          <div id="profile-stories-bar" style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px;">
+            <div style="color: rgba(255,255,255,0.2); font-size: 13px; padding: 10px;">Carregando...</div>
+          </div>
         </div>
 
         <!-- ═══ CARD PREMIUM ═══ -->
@@ -136,9 +133,7 @@ setTimeout(function() {
         </div>
 
         <!-- CONTENT -->
-        <div id="profile-content" class="animate-fade-up stagger-6">
-          <!-- Rendered by JS -->
-        </div>
+        <div id="profile-content" class="animate-fade-up stagger-6"></div>
       </div>
     `;
   },
@@ -147,27 +142,25 @@ setTimeout(function() {
   //  INIT
   // ═══════════════════════════════════════
 
-  async init() {
+   async init() {
     const userId = Api.getUserId();
-    console.log("[PROFILE] User ID:", userId);
-
-    if (!userId) {
-      window.location.hash = "#/login";
-      return;
-    }
+    if (!userId) { window.location.hash = "#/login"; return; }
 
     this.showLoading();
-
-    // 1. Carrega perfil do banco
     await this.loadProfile(userId);
-
-    // 2. Carrega itens equipados e renderiza
     await this.loadEquippedAndRender(userId);
-
-    // 3. Carrega stats, posts, works
     await this.loadStats(userId);
     await this.loadPosts(userId);
     await this.loadWorks(userId);
+
+    // Carrega stories do perfil
+    if (typeof Stories !== "undefined") {
+      setTimeout(function() {
+        var section = document.getElementById("profile-stories-section");
+        if (section) section.style.display = "block";
+        Stories.loadProfileStories(userId);
+      }, 300);
+    }
   },
 
   showLoading() {
