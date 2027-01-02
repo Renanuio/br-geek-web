@@ -16,6 +16,32 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
 
+  <!-- Tailwind CSS + DaisyUI (CDN) -->
+<link href="https://cdn.jsdelivr.net/npm/daisyui@4/dist/full.min.css" rel="stylesheet" type="text/css" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    corePlugins: {
+      preflight: false,  // NÃO sobrescreve o CSS existente!
+    },
+    theme: {
+      extend: {
+        colors: {
+          accent: '#FF5C4D',
+          primary: '#FF5C4D',
+          dark: '#14213D',
+          cream: '#F4EDE0',
+        }
+      }
+    },
+    daisyui: {
+      themes: false,  // Não aplica tema do DaisyUI (mantém o custom)
+      styled: true,
+      base: false,    // Não reseta estilos base
+    }
+  }
+</script>
+
   <!-- Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 

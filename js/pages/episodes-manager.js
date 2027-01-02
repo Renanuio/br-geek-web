@@ -799,34 +799,82 @@ const EpisodesManager = {
       `;
     }
 
-    // ANIME
+        // ANIME
     if (isAnime) {
+      var hasExistingUrl = ep.content_url && ep.content_url.length > 3;
       contentAreaHTML = `
         <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:20px;margin-bottom:14px;">
           <div style="font-size:13px;font-weight:800;color:#F4EDE0;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
-            <i class="ph ph-video-camera" style="color:#E879F9;"></i> Vídeo do Episódio
+            <i class="ph ph-video-camera" style="color:#E879F9;"></i> Vídeo do Episódio *
           </div>
 
-          <div style="margin-bottom:14px;">
-            <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;margin-bottom:6px;">URL DO VÍDEO *</div>
+          <!-- Toggle: Upload ou URL -->
+          <div style="display:flex;gap:6px;margin-bottom:16px;">
+            <button onclick="EpisodesManager.setVideoSource('upload')" id="ep-vs-upload" style="flex:1;padding:10px;border-radius:10px;border:2px solid rgba(232,121,249,0.4);background:rgba(232,121,249,0.08);color:#E879F9;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.2s;">
+              <i class="ph ph-upload-simple" style="font-size:16px;"></i> Do Dispositivo
+            </button>
+            <button onclick="EpisodesManager.setVideoSource('url')" id="ep-vs-url" style="flex:1;padding:10px;border-radius:10px;border:2px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);color:rgba(255,255,255,0.35);font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.2s;">
+              <i class="ph ph-link" style="font-size:16px;"></i> Por URL
+            </button>
+          </div>
+
+          <!-- ═══ UPLOAD DO DISPOSITIVO ═══ -->
+          <div id="ep-video-upload-section">
+            <div id="ep-video-area" onclick="if(!event.target.closest('video'))EpisodesManager.pickEpisodeVideoFile()" style="
+              width:100%;min-height:160px;border-radius:14px;border:2px dashed rgba(255,255,255,0.1);
+              background:rgba(255,255,255,0.02);cursor:pointer;display:flex;align-items:center;
+              justify-content:center;flex-direction:column;gap:8px;transition:all 0.3s;overflow:hidden;
+            " onmouseover="this.style.borderColor='rgba(232,121,249,0.3)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'">
+
+              <!-- Preview do vídeo selecionado -->
+              <div id="ep-video-preview" style="display:none;width:100%;padding:8px;">
+                <video id="ep-video-player" controls style="width:100%;max-height:250px;border-radius:10px;background:#000;"></video>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:0 4px;">
+                  <div style="font-size:11px;color:rgba(255,255,255,0.4);display:flex;align-items:center;gap:6px;">
+                    <i class="ph ph-check-circle" style="color:#2ECC71;font-size:14px;"></i>
+                    <span id="ep-video-filename">video.mp4</span>
+                    <span id="ep-video-filesize" style="color:rgba(255,255,255,0.2);"></span>
+                  </div>
+                  <button onclick="event.stopPropagation();EpisodesManager.removeEpisodeVideo()" style="
+                    padding:4px 12px;border-radius:8px;border:1px solid rgba(255,82,82,0.2);
+                    background:rgba(255,82,82,0.08);color:#FF5252;font-size:11px;font-weight:700;
+                    cursor:pointer;display:flex;align-items:center;gap:4px;
+                  "><i class="ph ph-trash" style="font-size:12px;"></i> Remover</button>
+                </div>
+              </div>
+
+              <!-- Estado vazio -->
+              <div id="ep-video-empty" style="text-align:center;padding:20px;">
+                <div style="width:56px;height:56px;border-radius:16px;background:rgba(232,121,249,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                  <i class="ph ph-video-camera" style="font-size:28px;color:#E879F9;"></i>
+                </div>
+                <div style="font-size:14px;font-weight:700;color:rgba(255,255,255,0.4);">Clique para escolher o vídeo</div>
+                <div style="font-size:11px;color:rgba(255,255,255,0.15);margin-top:4px;">MP4, MOV, WebM — Máximo 100MB</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══ URL ═══ -->
+          <div id="ep-video-url-section" style="display:none;">
             <input id="ef-content-url" value="${ep.content_url || ""}" placeholder="https://youtube.com/watch?v=... ou link direto .mp4" style="
               width:100%;height:48px;padding:0 14px;background:rgba(255,255,255,0.04);
-              border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;color:#F4EDE0;font-size:14px;outline:none;
+              border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;color:#F4EDE0;font-size:14px;outline:none;box-sizing:border-box;
             ">
-            <div style="font-size:10px;color:rgba(255,255,255,0.15);margin-top:4px;">YouTube, Google Drive, link direto</div>
+            <div style="font-size:10px;color:rgba(255,255,255,0.15);margin-top:4px;">YouTube, Google Drive, link direto .mp4</div>
           </div>
 
-          <div style="margin-bottom:14px;">
-            <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;margin-bottom:6px;">DURAÇÃO</div>
+          <!-- Duração -->
+          <div style="margin-top:14px;">
+            <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;margin-bottom:6px;">DURAÇÃO (opcional)</div>
             <input id="ef-duration" value="${ep.duration || ""}" placeholder="Ex: 24min" style="
               width:100%;height:48px;padding:0 14px;background:rgba(255,255,255,0.04);
-              border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;color:#F4EDE0;font-size:14px;outline:none;
+              border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;color:#F4EDE0;font-size:14px;outline:none;box-sizing:border-box;
             ">
           </div>
 
           <!-- Thumbnail -->
-          <div>
-            <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;margin-bottom:6px;">THUMBNAIL / CAPA DO EPISÓDIO *</div>
+          <div style="margin-top:14px;">
+            <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;margin-bottom:6px;">THUMBNAIL / CAPA DO EPISÓDIO</div>
             <div id="ep-thumb-area" onclick="EpisodesManager.pickEpThumbnail()" style="
               width:100%;height:180px;border-radius:14px;border:2px dashed rgba(255,255,255,0.1);
               background:rgba(255,255,255,0.02);cursor:pointer;display:flex;align-items:center;
@@ -1036,9 +1084,16 @@ const EpisodesManager = {
         return;
       }
     }
-    if (isAnime && !contentUrl.trim()) {
-      App.toast("error", "Sem vídeo", "Adicione a URL do vídeo");
-      return;
+       if (isAnime) {
+      var videoSource = this._epVideoSource || "upload";
+      if (videoSource === "upload" && !this._epVideoFile && !this._editEpisodeId) {
+        App.toast("error", "Sem vídeo", "Escolha um vídeo do dispositivo ou use uma URL");
+        return;
+      }
+      if (videoSource === "url" && !contentUrl.trim()) {
+        App.toast("error", "Sem vídeo", "Adicione a URL do vídeo");
+        return;
+      }
     }
 
     // Loading
@@ -1082,6 +1137,41 @@ const EpisodesManager = {
       } else {
         episode.pages = [];
         episode.page_count = 0;
+      }
+      // ═══ UPLOAD DO VÍDEO (se for do dispositivo) ═══
+      if (isAnime && this._epVideoSource === "upload" && this._epVideoFile) {
+        if (btn) btn.innerHTML = '<i class="ph ph-spinner" style="font-size:20px;animation:spin 1s linear infinite;"></i> Enviando vídeo...';
+
+        var ext = this._epVideoFile.name.split(".").pop() || "mp4";
+        var fileName = "episodes/" + this.workId + "/" + epId + "-" + Date.now() + "." + ext;
+
+        console.log("[EP] Upload vídeo:", fileName, this._epVideoFile.size, this._epVideoFile.type);
+
+        var uploadResult = await _sb.storage.from("videos").upload(fileName, this._epVideoFile, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: this._epVideoFile.type || "video/mp4"
+        });
+
+        if (uploadResult.error) {
+          console.error("[EP] Erro upload vídeo:", uploadResult.error);
+          App.toast("error", "Erro no upload", uploadResult.error.message);
+          if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ph ph-check" style="font-size:20px;"></i> Publicar Episódio'; }
+          return;
+        }
+
+        var urlData = _sb.storage.from("videos").getPublicUrl(fileName);
+        if (urlData && urlData.data && urlData.data.publicUrl) {
+          contentUrl = urlData.data.publicUrl;
+        } else if (urlData && urlData.publicUrl) {
+          contentUrl = urlData.publicUrl;
+        }
+
+        console.log("[EP] Vídeo URL:", contentUrl);
+        episode.content_url = contentUrl;
+
+        // Reseta o arquivo
+        this._epVideoFile = null;
       }
 
       // ═══ SALVA ═══
@@ -1365,6 +1455,95 @@ const EpisodesManager = {
       knob.style.left = "2px";
       knob.style.right = "auto";
     }
+  },
+
+    // ═══════════════════════════════════════
+  //  VIDEO SOURCE TOGGLE (upload vs URL)
+  // ═══════════════════════════════════════
+
+  _epVideoFile: null,
+  _epVideoSource: "upload",
+
+  setVideoSource: function(source) {
+    this._epVideoSource = source;
+    var uploadSection = document.getElementById("ep-video-upload-section");
+    var urlSection = document.getElementById("ep-video-url-section");
+    var uploadBtn = document.getElementById("ep-vs-upload");
+    var urlBtn = document.getElementById("ep-vs-url");
+
+    if (source === "upload") {
+      if (uploadSection) uploadSection.style.display = "block";
+      if (urlSection) urlSection.style.display = "none";
+      if (uploadBtn) {
+        uploadBtn.style.borderColor = "rgba(232,121,249,0.4)";
+        uploadBtn.style.background = "rgba(232,121,249,0.08)";
+        uploadBtn.style.color = "#E879F9";
+      }
+      if (urlBtn) {
+        urlBtn.style.borderColor = "rgba(255,255,255,0.08)";
+        urlBtn.style.background = "rgba(255,255,255,0.02)";
+        urlBtn.style.color = "rgba(255,255,255,0.35)";
+      }
+    } else {
+      if (uploadSection) uploadSection.style.display = "none";
+      if (urlSection) urlSection.style.display = "block";
+      if (urlBtn) {
+        urlBtn.style.borderColor = "rgba(232,121,249,0.4)";
+        urlBtn.style.background = "rgba(232,121,249,0.08)";
+        urlBtn.style.color = "#E879F9";
+      }
+      if (uploadBtn) {
+        uploadBtn.style.borderColor = "rgba(255,255,255,0.08)";
+        uploadBtn.style.background = "rgba(255,255,255,0.02)";
+        uploadBtn.style.color = "rgba(255,255,255,0.35)";
+      }
+    }
+  },
+
+  pickEpisodeVideoFile: function() {
+    var input = document.createElement("input");
+    input.type = "file";
+    input.accept = "video/mp4,video/mov,video/webm,video/avi,video/*";
+    input.style.display = "none";
+    document.body.appendChild(input);
+
+    input.onchange = function(e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("video/")) { App.toast("warning", "Formato inválido", "Escolha um arquivo de vídeo"); return; }
+      if (file.size > 100 * 1024 * 1024) { App.toast("error", "Muito grande", "Máximo 100MB"); return; }
+
+      EpisodesManager._epVideoFile = file;
+      var url = URL.createObjectURL(file);
+      var player = document.getElementById("ep-video-player");
+      var preview = document.getElementById("ep-video-preview");
+      var empty = document.getElementById("ep-video-empty");
+      var nameEl = document.getElementById("ep-video-filename");
+      var sizeEl = document.getElementById("ep-video-filesize");
+      var area = document.getElementById("ep-video-area");
+
+      if (player) player.src = url;
+      if (preview) preview.style.display = "block";
+      if (empty) empty.style.display = "none";
+      if (nameEl) nameEl.textContent = file.name;
+      if (sizeEl) sizeEl.textContent = "(" + (file.size / (1024 * 1024)).toFixed(1) + " MB)";
+      if (area) { area.style.borderColor = "rgba(46,204,113,0.3)"; area.style.borderStyle = "solid"; }
+
+      document.body.removeChild(input);
+    };
+    input.click();
+  },
+
+  removeEpisodeVideo: function() {
+    this._epVideoFile = null;
+    var player = document.getElementById("ep-video-player");
+    var preview = document.getElementById("ep-video-preview");
+    var empty = document.getElementById("ep-video-empty");
+    var area = document.getElementById("ep-video-area");
+    if (player) { player.pause(); player.src = ""; }
+    if (preview) preview.style.display = "none";
+    if (empty) empty.style.display = "block";
+    if (area) { area.style.borderColor = "rgba(255,255,255,0.1)"; area.style.borderStyle = "dashed"; }
   },
 
   deleteEpisode: function(episodeId) {
