@@ -1,6 +1,5 @@
 // ═══════════════════════════════════════════
-//  BR-GEEK — WORK DETAIL PAGE (completo)
-//  Trailer + Capítulos/Episódios automático
+//  BR-GEEK — WORK DETAIL PAGE (v2 - debug)
 // ═══════════════════════════════════════════
 
 const WorkDetailPage = {
@@ -31,7 +30,6 @@ const WorkDetailPage = {
           <div style="flex: 1; padding-top: 65px;">
             <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
               <div id="work-type-badge" style="display: inline-block; padding: 4px 12px; border-radius: 8px; background: rgba(255,92,77,0.15); color: #FF5C4D; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;">...</div>
-              <div id="work-status-badge" style="display: none; padding: 4px 12px; border-radius: 8px; background: rgba(46,204,113,0.1); color: #2ECC71; font-size: 11px; font-weight: 700;"></div>
             </div>
             <div id="work-title" style="font-size: 24px; font-weight: 900; color: #fff; margin-bottom: 4px; line-height: 1.2;">Carregando...</div>
             <div id="work-author" style="font-size: 13px; color: rgba(255,255,255,0.4); margin-bottom: 10px;"></div>
@@ -40,7 +38,7 @@ const WorkDetailPage = {
         </div>
 
         <!-- AÇÕES -->
-        <div style="display: flex; gap: 10px; padding: 0 20px; margin-bottom: 24px; flex-wrap: wrap;">
+        <div id="work-actions" style="display: flex; gap: 10px; padding: 0 20px; margin-bottom: 24px; flex-wrap: wrap;">
           <button id="work-read-btn" onclick="WorkDetailPage.readFirst()" style="padding: 12px 24px; border-radius: 12px; border: none; background: linear-gradient(135deg, #FF5C4D, #E04030); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 25px rgba(255,92,77,0.3); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
             <i class="ph ph-play" style="font-size: 18px;"></i> <span id="read-btn-text">Ler Agora</span>
           </button>
@@ -94,22 +92,25 @@ const WorkDetailPage = {
 
   async init(workId) {
     if (!workId) return;
-    console.log("[WORK] Carregando obra:", workId);
+    console.log("[WORK v2] ═══ INICIANDO ═══ workId:", workId);
     await this.loadWork(workId);
 
-    if (this.isAnime()) {
-      console.log("[WORK] Modo ANIME");
+    // Detecta anime DEPOIS de carregar
+    var isAnime = this.detectIsAnime();
+    console.log("[WORK v2] É anime?", isAnime);
+
+    if (isAnime) {
       await this.loadAnimeContent(workId);
     } else {
-      console.log("[WORK] Modo CAPÍTULOS");
       await this.loadChapters(workId);
     }
   },
 
-  isAnime() {
+  detectIsAnime() {
     if (!this.work) return false;
-    var ct = (this.work.content_type || "").toLowerCase();
-    return ct === "anime";
+    var ct = (this.work.content_type || this.work.type || "").toLowerCase().trim();
+    console.log("[WORK v2] content_type raw:", JSON.stringify(this.work.content_type), "| type raw:", JSON.stringify(this.work.type));
+    return ct === "anime" || ct === "animes";
   },
 
   // ═══════════════════════════════════════
@@ -123,7 +124,16 @@ const WorkDetailPage = {
 
       var w = r.data;
       this.work = w;
-      console.log("[WORK] Dados:", w.title, "| tipo:", w.content_type, "| trailer:", w.trailer_url ? "SIM" : "NÃO");
+
+      // DEBUG COMPLETO
+      console.log("[WORK v2] ═══ DADOS DA OBRA ═══");
+      console.log("[WORK v2] title:", w.title);
+      console.log("[WORK v2] content_type:", w.content_type);
+      console.log("[WORK v2] trailer_url:", w.trailer_url);
+      console.log("[WORK v2] created_by:", w.created_by);
+      console.log("[WORK v2] author_id:", w.author_id);
+      console.log("[WORK v2] userId local:", localStorage.getItem("brgeek_user_id"));
+      console.log("[WORK v2] user data:", localStorage.getItem("brgeek_user"));
 
       // Banner
       var bannerImg = document.getElementById("work-banner-img");
@@ -135,20 +145,12 @@ const WorkDetailPage = {
 
       // Tipo badge
       var typeBadge = document.getElementById("work-type-badge");
-      var typeColors = { manga: "#FF5C4D", manhwa: "#FF6B9D", manhua: "#FFB84D", hq: "#3B82F6", webtoon: "#00D4FF", book: "#2ECC71", novel: "#F59E0B", light_novel: "#A78BFA", lightnovel: "#A78BFA", fanfic: "#EC4899", anime: "#E879F9" };
-      var ct = (w.content_type || "manga").toLowerCase();
+      var typeColors = { manga: "#FF5C4D", manhwa: "#FF6B9D", manhua: "#FFB84D", hq: "#3B82F6", webtoon: "#00D4FF", livro: "#4ADE80", book: "#2ECC71", novel: "#F59E0B", lightnovel: "#A78BFA", light_novel: "#A78BFA", fanfic: "#EC4899", anime: "#E879F9" };
+      var ct = (w.content_type || "manga").toLowerCase().trim();
       if (typeBadge) {
         typeBadge.textContent = ct.toUpperCase();
         typeBadge.style.background = (typeColors[ct] || "#FF5C4D") + "20";
         typeBadge.style.color = typeColors[ct] || "#FF5C4D";
-      }
-
-      // Status badge
-      var statusBadge = document.getElementById("work-status-badge");
-      if (statusBadge && w.status) {
-        var statusMap = { ongoing: "Em andamento", completed: "Completo", hiatus: "Hiato" };
-        statusBadge.textContent = statusMap[w.status] || w.status;
-        statusBadge.style.display = "inline-block";
       }
 
       // Título
@@ -191,43 +193,65 @@ const WorkDetailPage = {
       }
 
       // ═══════════════════════════════════════
-      //  TRAILER
+      //  TRAILER — renderiza se tiver
       // ═══════════════════════════════════════
-      if (w.trailer_url && w.trailer_url.length > 3) {
-        console.log("[WORK] Renderizando trailer:", w.trailer_url);
+      console.log("[WORK v2] Verificando trailer_url:", w.trailer_url ? "TEM (" + w.trailer_url.substring(0, 60) + "...)" : "VAZIO");
+
+      if (w.trailer_url && w.trailer_url.trim().length > 3) {
+        console.log("[WORK v2] ► RENDERIZANDO TRAILER");
         this.renderTrailer(w.trailer_url);
       }
 
       // ═══════════════════════════════════════
       //  AJUSTES PRA ANIME
       // ═══════════════════════════════════════
-      if (this.isAnime()) {
+      var isAnime = this.detectIsAnime();
+      console.log("[WORK v2] ► Ajustando UI. isAnime =", isAnime);
+
+      if (isAnime) {
         var readBtnText = document.getElementById("read-btn-text");
         if (readBtnText) readBtnText.textContent = "Assistir";
+
         var manageBtnText = document.getElementById("manage-btn-text");
         if (manageBtnText) manageBtnText.textContent = "Gerenciar Episódios";
+
         var contentTitle = document.getElementById("work-content-title");
         if (contentTitle) contentTitle.textContent = "Temporadas e Episódios";
 
-        // Cor do botão play pra anime
         var readBtn = document.getElementById("work-read-btn");
         if (readBtn) readBtn.style.background = "linear-gradient(135deg, #E879F9, #C026D3)";
+
+        var manageBtn = document.getElementById("work-manage-btn");
+        if (manageBtn) {
+          manageBtn.style.borderColor = "rgba(232,121,249,0.25)";
+          manageBtn.style.background = "rgba(232,121,249,0.06)";
+          manageBtn.style.color = "#E879F9";
+        }
       }
 
       // ═══════════════════════════════════════
       //  BOTÃO GERENCIAR (só dono/admin)
       // ═══════════════════════════════════════
       var userId = localStorage.getItem("brgeek_user_id") || "";
-      var userData = JSON.parse(localStorage.getItem("brgeek_user") || "{}");
-      var isOwner = (w.created_by === userId || w.author_id === userId);
+      var userData = {};
+      try { userData = JSON.parse(localStorage.getItem("brgeek_user") || "{}"); } catch(e) {}
+
+      var createdBy = w.created_by || w.author_id || "";
+      var isOwner = (createdBy === userId && userId.length > 0);
       var isAdmin = userData.is_admin || userData.role === "admin";
+
+      console.log("[WORK v2] ► Permissões: userId=", userId, "| createdBy=", createdBy, "| isOwner=", isOwner, "| isAdmin=", isAdmin);
+
       var manageBtn = document.getElementById("work-manage-btn");
       if (manageBtn && (isOwner || isAdmin)) {
         manageBtn.style.display = "flex";
+        console.log("[WORK v2] ► Botão Gerenciar VISÍVEL");
+      } else {
+        console.log("[WORK v2] ► Botão Gerenciar ESCONDIDO (não é dono/admin)");
       }
 
     } catch (e) {
-      console.error("[WORK] Erro loadWork:", e);
+      console.error("[WORK v2] Erro loadWork:", e);
     }
   },
 
@@ -236,9 +260,13 @@ const WorkDetailPage = {
   // ═══════════════════════════════════════
 
   renderTrailer(url) {
+    console.log("[WORK v2] renderTrailer chamado com:", url.substring(0, 80));
     var section = document.getElementById("work-trailer-section");
     var player = document.getElementById("work-trailer-player");
-    if (!section || !player) return;
+    if (!section || !player) {
+      console.error("[WORK v2] Elementos do trailer não encontrados no DOM!");
+      return;
+    }
 
     section.style.display = "block";
 
@@ -250,12 +278,14 @@ const WorkDetailPage = {
       else if (url.includes("embed/")) ytId = url.split("embed/")[1]?.split("?")[0];
       if (ytId) {
         player.innerHTML = '<div style="position:relative;padding-bottom:56.25%;height:0;"><iframe src="https://www.youtube.com/embed/' + ytId + '" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>';
+        console.log("[WORK v2] Trailer YouTube renderizado:", ytId);
         return;
       }
     }
 
-    // Vídeo direto (mp4, webm, etc)
-    player.innerHTML = '<video src="' + url + '" controls preload="metadata" style="width:100%;max-height:400px;background:#000;display:block;"><source src="' + url + '" type="video/mp4"><source src="' + url + '" type="video/webm"></video>';
+    // URL do Supabase Storage ou vídeo direto
+    console.log("[WORK v2] Trailer vídeo direto renderizado");
+    player.innerHTML = '<video src="' + url + '" controls preload="metadata" playsinline style="width:100%;max-height:400px;background:#000;display:block;" onerror="this.style.display=\'none\';this.parentElement.innerHTML=\'<div style=padding:30px;text-align:center;color:rgba(255,255,255,0.2);font-size:13px;>Não foi possível carregar o trailer</div>\'"><source src="' + url + '" type="video/mp4"><source src="' + url + '" type="video/webm"></video>';
   },
 
   // ═══════════════════════════════════════
@@ -294,24 +324,24 @@ const WorkDetailPage = {
   },
 
   // ═══════════════════════════════════════
-  //  LOAD ANIME CONTENT (temporadas + episódios)
+  //  LOAD ANIME CONTENT
   // ═══════════════════════════════════════
 
   async loadAnimeContent(workId) {
     try {
-      // Carrega temporadas
+      console.log("[WORK v2] Carregando conteúdo anime para:", workId);
+
       var sr = await _sb.from("work_seasons").select("*").eq("work_id", workId).order("season_number", { ascending: true });
       this.seasons = sr.data || [];
 
-      // Carrega episódios
       var er = await _sb.from("work_episodes").select("*").eq("work_id", workId).order("episode_number", { ascending: true });
       this.animeEpisodes = er.data || [];
 
-      console.log("[WORK] Seasons:", this.seasons.length, "| Episodes:", this.animeEpisodes.length);
+      console.log("[WORK v2] Seasons:", this.seasons.length, "| Episodes:", this.animeEpisodes.length);
       this.renderAnimeContent();
 
     } catch (e) {
-      console.error("[WORK] Erro anime:", e);
+      console.error("[WORK v2] Erro anime:", e);
       this.seasons = [];
       this.animeEpisodes = [];
       this.renderAnimeContent();
@@ -331,7 +361,6 @@ const WorkDetailPage = {
       return;
     }
 
-    // Agrupa episódios por season_id
     var epMap = {};
     var noSeasonEps = [];
     this.animeEpisodes.forEach(function(ep) {
@@ -345,7 +374,6 @@ const WorkDetailPage = {
 
     var html = "";
 
-    // Renderiza temporadas
     this.seasons.forEach(function(season, sIdx) {
       var eps = epMap[season.id] || [];
       var isOpen = sIdx === 0;
@@ -364,10 +392,9 @@ const WorkDetailPage = {
         '</div></div>';
     });
 
-    // Episódios sem temporada
     if (noSeasonEps.length > 0 && this.seasons.length === 0) {
       html += '<div style="margin-bottom:12px;border:1px solid rgba(255,255,255,0.06);border-radius:14px;overflow:hidden;background:rgba(255,255,255,0.01);">' +
-        '<div style="padding:14px 16px;"><div style="font-size:15px;font-weight:800;color:#E879F9;">Episódios</div><div style="font-size:11px;color:rgba(255,255,255,0.25);margin-top:2px;">' + noSeasonEps.length + ' episódio' + (noSeasonEps.length !== 1 ? 's' : '') + '</div></div>' +
+        '<div style="padding:14px 16px;"><div style="font-size:15px;font-weight:800;color:#E879F9;">Episódios</div></div>' +
         '<div style="padding:4px 8px 8px;">' + noSeasonEps.map(function(ep) { return WorkDetailPage.renderAnimeEpisodeRow(ep); }).join("") + '</div></div>';
     }
 
@@ -392,7 +419,7 @@ const WorkDetailPage = {
   },
 
   // ═══════════════════════════════════════
-  //  PLAY EPISODE (modal com player)
+  //  PLAY EPISODE
   // ═══════════════════════════════════════
 
   playEpisode(episodeId) {
@@ -418,7 +445,7 @@ const WorkDetailPage = {
         playerHTML = '<div style="position:relative;padding-bottom:56.25%;height:0;border-radius:12px;overflow:hidden;background:#000;"><iframe src="https://www.youtube.com/embed/' + ytId + '?autoplay=1" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>';
       }
     } else {
-      playerHTML = '<video src="' + url + '" controls autoplay style="width:100%;max-height:400px;border-radius:12px;background:#000;"><source src="' + url + '" type="video/mp4"><source src="' + url + '" type="video/webm"></video>';
+      playerHTML = '<video src="' + url + '" controls autoplay playsinline style="width:100%;max-height:400px;border-radius:12px;background:#000;"><source src="' + url + '" type="video/mp4"></video>';
     }
 
     var descHTML = ep.description ? '<div style="margin-top:12px;font-size:13px;color:rgba(255,255,255,0.4);line-height:1.6;">' + ep.description + '</div>' : '';
@@ -431,7 +458,7 @@ const WorkDetailPage = {
   // ═══════════════════════════════════════
 
   readFirst() {
-    if (this.isAnime()) {
+    if (this.detectIsAnime()) {
       if (this.animeEpisodes.length > 0) {
         this.playEpisode(this.animeEpisodes[0].id);
       } else {
@@ -449,11 +476,13 @@ const WorkDetailPage = {
   manageContent() {
     if (!this.work) return;
     var workId = this.work.id;
-    if (this.isAnime()) {
-      console.log("[WORK] Abrindo gerenciador de episódios");
+    var isAnime = this.detectIsAnime();
+    console.log("[WORK v2] manageContent() → isAnime:", isAnime, "| workId:", workId);
+    if (isAnime) {
+      console.log("[WORK v2] → Redirecionando para #/episodes/" + workId);
       window.location.hash = "#/episodes/" + workId;
     } else {
-      console.log("[WORK] Abrindo gerenciador de capítulos");
+      console.log("[WORK v2] → Redirecionando para #/chapters/" + workId);
       window.location.hash = "#/chapters/" + workId;
     }
   },
@@ -463,4 +492,4 @@ const WorkDetailPage = {
   },
 };
 
-console.log("[WORK] Página de Detalhes da Obra carregada!");
+console.log("[WORK v2] Página de Detalhes da Obra carregada!");
