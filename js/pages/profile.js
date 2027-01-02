@@ -245,6 +245,147 @@ const UserProfile = {
     }, 200);
   },
 
+    // ═══════════════════════════════════════
+  //  TAB: OBRAS
+  // ═══════════════════════════════════════
+
+  loadUserWorks: function(container, userId) {
+    if (!container || !userId) return;
+    container.innerHTML = '<div style="text-align:center;padding:20px;"><div style="width:24px;height:24px;border:3px solid rgba(255,255,255,0.1);border-top-color:#FF5C4D;border-radius:50%;margin:0 auto 8px;animation:spin 0.8s linear infinite;"></div></div>';
+
+    _sb.from("works").select("*").eq("author_id", userId).order("created_at", { ascending: false }).then(function(result) {
+      var works = result.data || [];
+
+      if (works.length === 0) {
+        var isMe = userId === localStorage.getItem("brgeek_user_id");
+        container.innerHTML = '<div style="text-align:center;padding:40px;">' +
+          '<div style="width:60px;height:60px;border-radius:16px;background:rgba(255,92,77,0.06);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;"><i class="ph ph-books" style="font-size:30px;color:rgba(255,92,77,0.2);"></i></div>' +
+          '<div style="font-size:15px;font-weight:700;color:rgba(255,255,255,0.25);margin-bottom:6px;">Nenhuma obra publicada</div>' +
+          (isMe ? '<a href="#/create" style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:10px 20px;border-radius:12px;background:#FF5C4D;color:#fff;font-size:13px;font-weight:800;text-decoration:none;"><i class="ph ph-plus-circle"></i> Criar obra</a>' : '') +
+          '</div>';
+        return;
+      }
+
+      container.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;">' +
+        works.map(function(w) {
+          var typeColors = { manga: "#FF5C4D", manhwa: "#FF8FAB", manhua: "#FFB84D", hq: "#38BDF8", webtoon: "#A78BFA", book: "#4ADE80", novel: "#FBBF24", light_novel: "#F472B6", fanfic: "#69DB7C", anime: "#E879F9" };
+          var color = typeColors[w.content_type] || "#FF5C4D";
+          return '<a href="#/work/' + w.id + '" style="text-decoration:none;border-radius:14px;overflow:hidden;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);transition:all 0.2s;" onmouseover="this.style.transform=\'translateY(-3px)\';this.style.borderColor=\'' + color + '30\'" onmouseout="this.style.transform=\'\';this.style.borderColor=\'rgba(255,255,255,0.05)\'">' +
+            '<div style="width:100%;height:180px;overflow:hidden;position:relative;">' +
+              '<img src="' + (w.cover || 'https://api.dicebear.com/9.x/shapes/svg?seed=' + w.id) + '" style="width:100%;height:100%;object-fit:cover;" loading="lazy">' +
+              '<div style="position:absolute;bottom:0;left:0;right:0;height:50%;background:linear-gradient(to top,rgba(10,10,20,0.95),transparent);"></div>' +
+              '<div style="position:absolute;bottom:8px;left:8px;padding:2px 8px;border-radius:5px;background:' + color + '25;color:' + color + ';font-size:9px;font-weight:800;text-transform:uppercase;">' + (w.content_type || "manga") + '</div>' +
+            '</div>' +
+            '<div style="padding:10px 12px;">' +
+              '<div style="font-size:13px;font-weight:800;color:#F4EDE0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (w.title || "Sem título") + '</div>' +
+              '<div style="display:flex;align-items:center;gap:8px;margin-top:4px;">' +
+                '<span style="font-size:10px;color:rgba(255,255,255,0.2);display:flex;align-items:center;gap:3px;"><i class="ph ph-eye"></i> ' + (w.views_count || 0) + '</span>' +
+                '<span style="font-size:10px;color:rgba(255,255,255,0.2);display:flex;align-items:center;gap:3px;"><i class="ph ph-star"></i> ' + (w.rating || "—") + '</span>' +
+              '</div>' +
+            '</div></a>';
+        }).join("") + '</div>';
+    }).catch(function(e) {
+      console.error("[PROFILE] Erro obras:", e);
+      container.innerHTML = '<div style="text-align:center;padding:30px;color:rgba(255,255,255,0.2);">Erro ao carregar obras</div>';
+    });
+  },
+
+  // ═══════════════════════════════════════
+  //  TAB: ATIVIDADE
+  // ═══════════════════════════════════════
+
+  loadUserActivity: function(container, userId) {
+    if (!container || !userId) return;
+    container.innerHTML = '<div style="text-align:center;padding:20px;"><div style="width:24px;height:24px;border:3px solid rgba(255,255,255,0.1);border-top-color:#FF5C4D;border-radius:50%;margin:0 auto 8px;animation:spin 0.8s linear infinite;"></div></div>';
+
+    // Busca XP log como atividade
+    _sb.from("xp_log").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(20).then(function(result) {
+      var logs = result.data || [];
+
+      if (logs.length === 0) {
+        container.innerHTML = '<div style="text-align:center;padding:40px;">' +
+          '<div style="width:60px;height:60px;border-radius:16px;background:rgba(56,189,248,0.06);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;"><i class="ph ph-pulse" style="font-size:30px;color:rgba(56,189,248,0.2);"></i></div>' +
+          '<div style="font-size:15px;font-weight:700;color:rgba(255,255,255,0.25);">Nenhuma atividade recente</div>' +
+          '</div>';
+        return;
+      }
+
+      var reasonIcons = {
+        "Curtiu um post": { icon: "heart", color: "#FF5C4D" },
+        "Comentou em um post": { icon: "chat-circle", color: "#2ECC71" },
+        "Criou um post": { icon: "pencil-simple", color: "#FFB84D" },
+        "Favoritou uma obra": { icon: "heart", color: "#EC4899" },
+        "Seguiu alguém": { icon: "user-plus", color: "#38BDF8" },
+        "Novo seguidor": { icon: "users", color: "#38BDF8" },
+        "Publicou uma obra": { icon: "books", color: "#A78BFA" },
+        "Publicou um capítulo": { icon: "book-open", color: "#4ADE80" },
+        "Assistiu um episódio": { icon: "television", color: "#E879F9" },
+        "Completou todos os desafios diários": { icon: "trophy", color: "#FFD700" },
+      };
+
+      container.innerHTML = '<div style="display:flex;flex-direction:column;gap:6px;">' +
+        logs.map(function(log) {
+          var info = reasonIcons[log.reason] || { icon: "lightning", color: "#FFB84D" };
+          var time = typeof Utils !== "undefined" ? Utils.timeAgo(log.created_at) : "";
+          return '<div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);">' +
+            '<div style="width:36px;height:36px;border-radius:10px;background:' + info.color + '12;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="ph ph-' + info.icon + '" style="font-size:18px;color:' + info.color + ';"></i></div>' +
+            '<div style="flex:1;"><div style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.6);">' + (log.reason || "Atividade") + '</div><div style="font-size:10px;color:rgba(255,255,255,0.15);margin-top:2px;">' + time + '</div></div>' +
+            '<div style="font-size:12px;font-weight:800;color:#FFB84D;">+' + (log.amount || 0) + ' XP</div>' +
+          '</div>';
+        }).join("") + '</div>';
+    }).catch(function(e) {
+      console.error("[PROFILE] Erro atividade:", e);
+      container.innerHTML = '<div style="text-align:center;padding:30px;color:rgba(255,255,255,0.2);">Erro ao carregar atividade</div>';
+    });
+  },
+
+  // ═══════════════════════════════════════
+  //  TAB: SOBRE
+  // ═══════════════════════════════════════
+
+  loadAbout: function(container, userId) {
+    if (!container) return;
+    var u = this.viewingUser;
+    if (!u) { container.innerHTML = ""; return; }
+
+    var interests = [];
+    try { interests = JSON.parse(u.interests || "[]"); } catch(e) {}
+
+    container.innerHTML = '<div style="display:flex;flex-direction:column;gap:16px;">' +
+
+      // Bio
+      (u.bio ? '<div style="padding:16px;border-radius:14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);"><div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;margin-bottom:8px;">BIO</div><div style="font-size:14px;color:rgba(255,255,255,0.6);line-height:1.7;">' + u.bio + '</div></div>' : '') +
+
+      // Info
+      '<div style="padding:16px;border-radius:14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);">' +
+        '<div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;margin-bottom:12px;">INFORMAÇÕES</div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+          (u.location ? '<div style="display:flex;align-items:center;gap:8px;"><i class="ph ph-map-pin" style="font-size:16px;color:rgba(255,255,255,0.25);"></i><span style="font-size:13px;color:rgba(255,255,255,0.5);">' + u.location + '</span></div>' : '') +
+          (u.website ? '<div style="display:flex;align-items:center;gap:8px;"><i class="ph ph-globe" style="font-size:16px;color:#38BDF8;"></i><a href="' + u.website + '" target="_blank" style="font-size:13px;color:#38BDF8;text-decoration:none;">' + u.website + '</a></div>' : '') +
+          (u.birth_date ? '<div style="display:flex;align-items:center;gap:8px;"><i class="ph ph-cake" style="font-size:16px;color:rgba(255,255,255,0.25);"></i><span style="font-size:13px;color:rgba(255,255,255,0.5);">' + new Date(u.birth_date).toLocaleDateString("pt-BR") + '</span></div>' : '') +
+          '<div style="display:flex;align-items:center;gap:8px;"><i class="ph ph-calendar-blank" style="font-size:16px;color:rgba(255,255,255,0.25);"></i><span style="font-size:13px;color:rgba(255,255,255,0.5);">Entrou em ' + (u.created_at ? new Date(u.created_at).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }) : "—") + '</span></div>' +
+          '<div style="display:flex;align-items:center;gap:8px;"><i class="ph ph-clock" style="font-size:16px;color:rgba(255,255,255,0.25);"></i><span style="font-size:13px;color:rgba(255,255,255,0.5);">' + (u.is_online ? "Online agora" : "Offline") + '</span></div>' +
+        '</div></div>' +
+
+      // Interesses
+      (interests.length > 0 ? '<div style="padding:16px;border-radius:14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);"><div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;margin-bottom:10px;">INTERESSES</div><div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+        interests.map(function(tag) { return '<span style="padding:6px 12px;border-radius:8px;background:rgba(255,92,77,0.06);border:1px solid rgba(255,92,77,0.1);color:#FF5C4D;font-size:11px;font-weight:700;">' + tag + '</span>'; }).join("") +
+      '</div></div>' : '') +
+
+      // Stats detalhados
+      '<div style="padding:16px;border-radius:14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);">' +
+        '<div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:1px;margin-bottom:12px;">ESTATÍSTICAS</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+          '<div style="padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);text-align:center;"><div style="font-size:20px;font-weight:900;color:#FFB84D;">' + (u.total_xp || u.xp || 0) + '</div><div style="font-size:10px;color:rgba(255,255,255,0.2);">XP Total</div></div>' +
+          '<div style="padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);text-align:center;"><div style="font-size:20px;font-weight:900;color:#A78BFA;">' + (u.level || 1) + '</div><div style="font-size:10px;color:rgba(255,255,255,0.2);">Nível</div></div>' +
+          '<div style="padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);text-align:center;"><div style="font-size:20px;font-weight:900;color:#FF5C4D;">' + (u.followers_count || 0) + '</div><div style="font-size:10px;color:rgba(255,255,255,0.2);">Seguidores</div></div>' +
+          '<div style="padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);text-align:center;"><div style="font-size:20px;font-weight:900;color:#38BDF8;">' + (u.posts_count || 0) + '</div><div style="font-size:10px;color:rgba(255,255,255,0.2);">Posts</div></div>' +
+          '<div style="padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);text-align:center;"><div style="font-size:20px;font-weight:900;color:#4ADE80;">' + (u.works_count || 0) + '</div><div style="font-size:10px;color:rgba(255,255,255,0.2);">Obras</div></div>' +
+          '<div style="padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);text-align:center;"><div style="font-size:20px;font-weight:900;color:#E879F9;">' + (u.chapters_published || 0) + '</div><div style="font-size:10px;color:rgba(255,255,255,0.2);">Capítulos</div></div>' +
+        '</div></div>' +
+    '</div>';
+  },
+
   // ═══════════════════════════════════════
   //  STATS
   // ═══════════════════════════════════════
