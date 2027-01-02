@@ -44,15 +44,51 @@ const XPSystem = {
   },
 
   // Calcula nível baseado no XP total
-  levelFromXP: function(totalXP) {
+   levelFromXP: function(xp) {
+    // Admin sempre nível 1000
+    var userId = localStorage.getItem("brgeek_user_id");
+    var user = JSON.parse(localStorage.getItem("brgeek_user") || "{}");
+    if (user.is_admin || localStorage.getItem("brgeek_is_admin") === "true") return 1000;
+
     var level = 1;
-    while (this.xpForLevel(level + 1) <= totalXP) {
-      level++;
-      if (level > 100) break; // cap em 100
+    var thresholds = [
+      0, 50, 120, 210, 320, 450, 600, 780, 980, 1200,
+      1500, 1850, 2250, 2700, 3200, 3750, 4350, 5000, 5700, 6500,
+      7500, 8600, 9900, 11300, 12900, 14700, 16700, 18900, 21300, 24000,
+      27000, 30500, 34500, 39000, 44000, 50000, 57000, 65000, 74000, 85000,
+    ];
+    for (var i = 0; i < thresholds.length; i++) {
+      if (xp >= thresholds[i]) level = i + 1;
+      else break;
     }
+    // Nunca passa de 999
+    if (level > 999) level = 999;
     return level;
   },
 
+  xpToNextLevel: function(xp) {
+    var user = JSON.parse(localStorage.getItem("brgeek_user") || "{}");
+    if (user.is_admin || localStorage.getItem("brgeek_is_admin") === "true") {
+      return { current: 1000000, needed: 1000000, level: 1000, nextLevel: 1000, percent: 100 };
+    }
+
+    var level = this.levelFromXP(xp);
+    var thresholds = [
+      0, 50, 120, 210, 320, 450, 600, 780, 980, 1200,
+      1500, 1850, 2250, 2700, 3200, 3750, 4350, 5000, 5700, 6500,
+      7500, 8600, 9900, 11300, 12900, 14700, 16700, 18900, 21300, 24000,
+      27000, 30500, 34500, 39000, 44000, 50000, 57000, 65000, 74000, 85000,
+    ];
+
+    var currentThreshold = thresholds[level - 1] || 0;
+    var nextThreshold = thresholds[level] || thresholds[thresholds.length - 1] + 10000;
+
+    var current = xp - currentThreshold;
+    var needed = nextThreshold - currentThreshold;
+    var percent = Math.min(100, Math.round((current / needed) * 100));
+
+    return { current: current, needed: needed, level: level, nextLevel: level + 1, percent: 100 >= level * 100 ? 100 : percent };
+  },
   // XP que falta pro próximo nível
   xpToNextLevel: function(totalXP) {
     var currentLevel = this.levelFromXP(totalXP);
@@ -68,6 +104,12 @@ const XPSystem = {
   // ═══════════════════════════════════════
 
   giveXP: async function(userId, action, referenceId) {
+
+     var user = JSON.parse(localStorage.getItem("brgeek_user") || "{}");
+    if (user.is_admin || localStorage.getItem("brgeek_is_admin") === "true") {
+      console.log("[XP] Admin — XP ignorado (sempre nível 1000)");
+      return { xp: 0, total: 1000000, level: 1000, leveledUp: false };
+    }
     if (!userId || typeof _sb === "undefined") return;
 
     var reward = this.rewards[action];

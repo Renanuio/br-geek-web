@@ -90,13 +90,16 @@ const UserProfile = {
     var followers = u.followers_count || 0;
     var following = u.following_count || 0;
 
-    // ═══ XP BAR — usa XPSystem ═══
+     // ═══ XP BAR — admin = 1000, normal = max 999 ═══
+    var isAdmin = u.is_admin || false;
     var xpInfo;
-    if (typeof XPSystem !== "undefined") {
+    if (isAdmin) {
+      xpInfo = { current: 1000000, needed: 1000000, level: 1000, nextLevel: 1000, percent: 100 };
+    } else if (typeof XPSystem !== "undefined") {
       xpInfo = XPSystem.xpToNextLevel(totalXP);
     } else {
-      var xpNeeded = level * 100;
-      xpInfo = { current: xp, needed: xpNeeded, level: level, nextLevel: level + 1, percent: Math.min(100, Math.round((xp / xpNeeded) * 100)) };
+      var xn = level * 100;
+      xpInfo = { current: xp, needed: xn, level: level, nextLevel: level + 1, percent: Math.min(100, Math.round((xp / xn) * 100)) };
     }
     var currentXP = xpInfo.current;
     var xpNeeded = xpInfo.needed;
@@ -186,14 +189,14 @@ const UserProfile = {
               <div style="display: flex; align-items: center; gap: 8px;">
                 <div style="width:36px;height:36px;border-radius:10px;background:rgba(255,184,77,0.12);display:flex;align-items:center;justify-content:center;"><i class="ph ph-star" style="font-size:18px;color:#FFB84D;"></i></div>
                 <div>
-                  <div style="font-size:14px;font-weight:800;color:#FFB84D;">Nível ${xpInfo.level}</div>
-                  <div style="font-size:11px;color:rgba(255,255,255,0.25);">${currentXP} / ${xpNeeded} XP</div>
+                 <div style="font-size:14px;font-weight:800;color:#FFB84D;">Nível ${isAdmin ? "1000 👑" : xpInfo.level}</div>
+                 <div style="font-size:11px;color:rgba(255,255,255,0.25);">${isAdmin ? "MAX" : currentXP + " / " + xpNeeded + " XP"}</div>
                 </div>
               </div>
               <div style="font-size:13px;font-weight:700;color:#FFB84D;">${xpPercent}%</div>
             </div>
             <div style="width:100%;height:8px;border-radius:99px;background:rgba(255,184,77,0.1);overflow:hidden;">
-              <div id="xp-bar-fill" style="width:${xpPercent}%;height:100%;border-radius:99px;background:linear-gradient(90deg,#FFB84D,#FF8FAB);transition:width 1s;"></div>
+             <div id="xp-bar-fill" style="width:${xpPercent}%;height:100%;border-radius:99px;background:${isAdmin ? 'linear-gradient(90deg,#FFD700,#FFA500)' : 'linear-gradient(90deg,#FFB84D,#FF8FAB)'};transition:width 1s;"></div>
             </div>
           </div>
 

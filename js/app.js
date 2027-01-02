@@ -664,6 +664,13 @@ var bellHTML = Notifications.renderBellHTML();
       var profile = await Api.getProfile(userId);
       if (!profile) return;
 
+            // Salva flag de admin no localStorage
+      if (profile.is_admin) {
+        localStorage.setItem("brgeek_is_admin", "true");
+      } else {
+        localStorage.removeItem("brgeek_is_admin");
+      }
+
       var avatarUrl = profile.avatar || "";
       var name = profile.name || "";
       var bannerUrl = profile.banner || "";
