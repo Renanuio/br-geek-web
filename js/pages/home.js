@@ -51,10 +51,13 @@ const HomePage = {
           </div>
         </div>
 
-        <!-- HERO -->
+                <!-- HERO -->
         <div id="home-hero" class="animate-fade-up stagger-3" style="margin-bottom: 28px;">
           <div class="skeleton" style="width: 100%; height: 220px; border-radius: 18px;"></div>
         </div>
+
+        <!-- DESAFIOS DIÁRIOS -->
+        <div id="daily-challenges-widget" class="animate-fade-up stagger-3" style="margin-bottom: 28px;"></div>
 
         <!-- RECOMENDADOS -->
         <div id="home-recommended" class="animate-fade-up stagger-4" style="margin-bottom: 28px;"></div>

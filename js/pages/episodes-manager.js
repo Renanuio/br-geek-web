@@ -1511,7 +1511,7 @@ const EpisodesManager = {
       var file = e.target.files && e.target.files[0];
       if (!file) return;
       if (!file.type.startsWith("video/")) { App.toast("warning", "Formato inválido", "Escolha um arquivo de vídeo"); return; }
-      if (file.size > 100 * 1024 * 1024) { App.toast("error", "Muito grande", "Máximo 100MB"); return; }
+      if (file.size > 500 * 1024 * 1024) { App.toast("error", "Muito grande", "Máximo 500MB"); return; }
 
       EpisodesManager._epVideoFile = file;
       var url = URL.createObjectURL(file);
