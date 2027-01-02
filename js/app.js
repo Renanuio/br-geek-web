@@ -54,6 +54,16 @@ const App = {
       if (typeof FeedPage !== "undefined") this.pages.feed = FeedPage;
       if (typeof FramesPage !== "undefined") this.pages.frames = FramesPage;
       if (typeof WorkDetailPage !== "undefined") this.pages.work = WorkDetailPage;
+            if (typeof Notifications !== "undefined") {
+        var bellContainer = document.getElementById("notif-bell-container");
+        if (bellContainer) {
+          bellContainer.innerHTML = Notifications.renderBellHTML();
+          console.log("[NOTIF] Sino injetado na topbar ✓");
+        } else {
+          console.warn("[NOTIF] Elemento notif-bell-container não encontrado!");
+        }
+        Notifications.init();
+      }
       if (typeof ChapterManager !== "undefined") this.pages.chapters = ChapterManager;
       if (typeof EditProfilePage !== "undefined") this.pages["edit-profile"] = EditProfilePage;
 

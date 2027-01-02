@@ -288,3 +288,29 @@
 #stories-bar::-webkit-scrollbar { display: none; }
 #story-create-overlay input::placeholder { color: rgba(255,255,255,0.3); }
 #story-viewer-overlay { user-select: none; -webkit-user-select: none; }
+/* ═══ NOTIFICAÇÕES ═══ */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notif-bell-wrap {
+  position: relative;
+}
+
+.has-unread {
+  color: #FF5C4D !important;
+  border-color: rgba(255,92,77,0.2) !important;
+}
+
+@keyframes notifPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+#notif-badge {
+  animation: notifPulse 2s ease infinite;
+}
+
+.hidden { display: none !important; }
