@@ -14,8 +14,15 @@ const App = {
   currentPage: null,
   pages: {},
 
-  init() {
+ async init() {
     console.log("[BR-GEEK] Iniciando...");
+     if (typeof AuthRecovery !== "undefined") {
+      var isRecovery = await AuthRecovery.detectRecoveryFromURL();
+      if (isRecovery) {
+        console.log("[APP] Modo recovery detectado, não inicializa o app normal");
+        return; // NÃO continua o init normal
+      }
+    }
 
     setTimeout(function() {
       var ls = document.getElementById("loading-screen");
