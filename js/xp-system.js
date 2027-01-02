@@ -125,6 +125,14 @@ const XPSystem = {
         localStorage.setItem("brgeek_user_xp", newXP);
         localStorage.setItem("brgeek_user_level", newLevel);
       }
+      // Atualiza perfil local
+      if (userId === localStorage.getItem("brgeek_user_id")) {
+        localStorage.setItem("brgeek_user_xp", newXP);
+        localStorage.setItem("brgeek_user_level", newLevel);
+      }
+
+      // ═══ ATUALIZA UI ═══
+      this.refreshXPBar(newTotalXP, newLevel);
 
       console.log("[XP] +" + reward.xp + " XP → " + userId + " (" + reward.reason + ") | Total: " + newTotalXP + " | Nível: " + newLevel);
       return { xp: reward.xp, total: newTotalXP, level: newLevel, leveledUp: leveledUp };
@@ -132,6 +140,35 @@ const XPSystem = {
     } catch (e) {
       console.error("[XP] Erro:", e);
     }
+  },
+
+    // ═══ ATUALIZA BARRA DE XP NA TELA ═══
+  refreshXPBar: function(totalXP, level) {
+    // Atualiza qualquer elemento com barra de XP
+    var xpBars = document.querySelectorAll("[data-xp-bar]");
+    xpBars.forEach(function(el) {
+      el.innerHTML = XPSystem.renderXPBar(totalXP, true);
+    });
+
+    // Atualiza contadores
+    var xpCounters = document.querySelectorAll("[data-xp-total]");
+    xpCounters.forEach(function(el) {
+      el.textContent = totalXP + " XP";
+    });
+
+    var levelBadges = document.querySelectorAll("[data-level-badge]");
+    levelBadges.forEach(function(el) {
+      el.innerHTML = XPSystem.renderLevelBadge(level, "md");
+    });
+
+    // Atualiza no perfil se tiver aberto
+    if (typeof ProfilePage !== "undefined" && ProfilePage.profile) {
+      ProfilePage.profile.xp = totalXP;
+      ProfilePage.profile.total_xp = totalXP;
+      ProfilePage.profile.level = level;
+    }
+
+    console.log("[XP] UI atualizada — XP:", totalXP, "Nível:", level);
   },
 
   // ═══ TÍTULO DO NÍVEL ═══

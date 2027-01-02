@@ -282,6 +282,20 @@ const EditProfilePage = {
       reader.readAsDataURL(file);
     };
     input.click();
+
+        // Depois de salvar no banco com sucesso:
+    if (!result.error) {
+      // Força atualização
+      localStorage.setItem("brgeek_user_avatar", newAvatarUrl);
+      localStorage.setItem("brgeek_user_banner", newBannerUrl);
+
+      // Atualiza topbar
+      if (typeof App !== "undefined" && App.updateTopbarAvatar) {
+        App.updateTopbarAvatar();
+      }
+
+      App.toast("success", "Perfil atualizado!", "");
+    }
   },
 
   removeBanner() {

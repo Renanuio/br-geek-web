@@ -1,471 +1,532 @@
-// ═══════════════════════════════════════════
-//  BR-GEEK — PROFILE PAGE (dados reais + itens equipados)
-// ═══════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+//  BR-GEEK — USER PROFILE (ver outros, seguir, listas)
+// ═══════════════════════════════════════════════════════════
 
-const ProfilePage = {
-  user: null,
-  posts: [],
-  works: [],
+const UserProfile = {
+
+  currentUser: null,
+  viewingUser: null,
+  isFollowing: false,
   activeTab: "posts",
 
-   render() {
-    return `
-      <div class="profile-page">
-        <!-- ═══ ÁREA EQUIPADA ═══ -->
-        <div id="profile-equipped-area">
-          <div class="animate-fade-up" style="position: relative; margin: calc(-1 * var(--space-xl)); margin-bottom: 0; height: 220px; overflow: hidden; border-radius: 0 0 var(--radius-xl) var(--radius-xl);">
-            <div id="profile-banner-default" style="width: 100%; height: 100%; background: linear-gradient(135deg, var(--accent) 0%, #2a1a4a 50%, var(--bg-secondary) 100%);"></div>
-            <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 100px; background: linear-gradient(to top, var(--bg-primary), transparent);"></div>
-          </div>
-          <div class="animate-fade-up stagger-1" style="margin-top: -60px; display: flex; align-items: flex-end; gap: 20px; position: relative; z-index: 2;">
-            <div style="position: relative;">
-              <div style="width: 110px; height: 110px; border-radius: 50%; overflow: visible; background: var(--bg-surface); box-shadow: var(--shadow-lg);">
-                <div id="profile-avatar" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"></div>
-              </div>
-              <div style="position: absolute; bottom: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--green); border: 3px solid var(--bg-primary); z-index: 5;"></div>
-            </div>
-            <div style="flex: 1; padding-bottom: 8px;">
-              <h1 id="profile-name" style="font-size: var(--fs-xl); font-weight: 900; letter-spacing: -0.5px;">Carregando...</h1>
-              <div id="profile-username" style="color: var(--text-muted); font-size: var(--fs-sm); margin-top: 2px;">@usuario</div>
-              <div id="profile-bio" style="color: var(--text-secondary); font-size: var(--fs-sm); margin-top: 6px; line-height: 1.5;"></div>
-            </div>
-          </div>
-        </div>
+  // ═══ HELPERS ═══
 
-        <!-- BOTÕES -->
-        <div style="display: flex; gap: 10px; padding-bottom: 8px; margin-top: 12px;">
-          <button class="btn btn-secondary btn-sm" onclick="window.location.hash='#/edit-profile'">
-            <i class="ph ph-pencil-simple"></i> Editar
-          </button>
-          <button class="btn btn-ghost btn-icon" onclick="Api.logout()">
-            <i class="ph ph-sign-out"></i>
-          </button>
-          <a href="#/favorites" style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:rgba(255,92,77,0.04);border:1px solid rgba(255,92,77,0.1);color:#FF5C4D;text-decoration:none;font-size:13px;font-weight:700;transition:all 0.2s;">
-  <i class="ph ph-heart" style="font-size:18px;"></i> Meus Favoritos
-</a>
-        </div>
+  getMe: function() {
+    return {
+      id: localStorage.getItem("brgeek_user_id") || "",
+      name: localStorage.getItem("brgeek_user_name") || "",
+      avatar: localStorage.getItem("brgeek_user_avatar") || ""
+    };
+  },
 
-        <!-- STORIES DO PERFIL -->
-        <div id="profile-stories-section" style="margin: 16px 0; display: none;">
-          <div style="font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-            <i class="ph ph-circle-dashed" style="color: #FF5C4D; font-size: 18px;"></i> Stories
-          </div>
-          <div id="profile-stories-bar" style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px;">
-            <div style="color: rgba(255,255,255,0.2); font-size: 13px; padding: 10px;">Carregando...</div>
-          </div>
-        </div>
+  uid: function() {
+    return "id-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+  },
 
-        <!-- ═══ CARD PREMIUM ═══ -->
-        <div id="profile-premium-card" style="
-          background: linear-gradient(135deg, rgba(255,184,77,0.08), rgba(255,92,77,0.06));
-          border: 1px solid rgba(255,184,77,0.15);
-          border-radius: 20px; padding: 24px; margin: 20px 0;
-          display: flex; align-items: center; gap: 18px;
-          position: relative; overflow: hidden;
-        ">
-          <div style="position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,184,77,0.06);"></div>
-          <div style="width: 56px; height: 56px; border-radius: 18px; background: rgba(255,184,77,0.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-            <i class="ph ph-crown" style="font-size: 28px; color: #FFB84D;"></i>
-          </div>
-          <div style="flex: 1;">
-            <div style="font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 4px;">Torne-se Premium</div>
-            <div style="font-size: 12px; color: rgba(255,255,255,0.35); line-height: 1.5;">Badges exclusivos, temas premium, upload HD e muito mais!</div>
-          </div>
-          <a href="#/premium" style="
-            padding: 12px 24px; border-radius: 14px;
-            background: linear-gradient(135deg, #FFB84D, #F59E0B);
-            color: #fff; font-size: 13px; font-weight: 800;
-            text-decoration: none; white-space: nowrap;
-            box-shadow: 0 6px 24px rgba(255,184,77,0.3);
-            transition: all 0.2s; display: flex; align-items: center; gap: 6px;
-          " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-            <i class="ph ph-lightning" style="font-size: 16px;"></i> Assinar
-          </a>
-        </div>
-
-        <!-- BADGES -->
-        <div class="animate-fade-up stagger-2" style="display: flex; gap: 8px; margin: 20px 0; flex-wrap: wrap;">
-          <span class="badge-tag badge-accent" id="badge-role"><i class="ph ph-book"></i> LEITOR</span>
-          <span class="badge-tag badge-purple"><i class="ph ph-lightning"></i> Nv. <span id="profile-level">1</span></span>
-          <span class="badge-tag badge-yellow"><i class="ph ph-diamond"></i> <span id="profile-xp">0</span> XP</span>
-        </div>
-
-        <!-- XP BAR -->
-        <div class="animate-fade-up stagger-3" style="margin-bottom: 24px;">
-          <div style="display: flex; align-items: center; gap: 10px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-full); padding: 10px 18px;">
-            <i class="ph ph-lightning" style="color: var(--yellow); font-size: 16px;"></i>
-            <span style="color: var(--yellow); font-size: var(--fs-sm); font-weight: 800;">Nv. <span id="xp-level">1</span></span>
-            <div class="progress-bar" style="flex: 1; height: 8px;">
-              <div class="progress-fill" id="xp-progress" style="width: 0%; background: linear-gradient(90deg, var(--yellow), #f59e0b);"></div>
-            </div>
-            <span style="font-size: var(--fs-xs); color: var(--text-muted);" id="xp-text">0/100 XP</span>
-          </div>
-        </div>
-
-        <!-- STATS -->
-        <div class="animate-fade-up stagger-4" style="display: flex; gap: 0; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 20px 0; margin-bottom: 28px;">
-          <div style="flex: 1; text-align: center; border-right: 1px solid var(--border);">
-            <div id="stat-followers" style="font-size: var(--fs-xl); font-weight: 900;">0</div>
-            <div style="font-size: var(--fs-xs); color: var(--text-muted); margin-top: 2px; font-weight: 500;">Seguidores</div>
-          </div>
-          <div style="flex: 1; text-align: center; border-right: 1px solid var(--border);">
-            <div id="stat-following" style="font-size: var(--fs-xl); font-weight: 900;">0</div>
-            <div style="font-size: var(--fs-xs); color: var(--text-muted); margin-top: 2px; font-weight: 500;">Seguindo</div>
-          </div>
-          <div style="flex: 1; text-align: center; border-right: 1px solid var(--border);">
-            <div id="stat-works" style="font-size: var(--fs-xl); font-weight: 900;">0</div>
-            <div style="font-size: var(--fs-xs); color: var(--text-muted); margin-top: 2px; font-weight: 500;">Obras</div>
-          </div>
-          <div style="flex: 1; text-align: center;">
-            <div id="stat-posts" style="font-size: var(--fs-xl); font-weight: 900;">0</div>
-            <div style="font-size: var(--fs-xs); color: var(--text-muted); margin-top: 2px; font-weight: 500;">Posts</div>
-          </div>
-        </div>
-
-        <!-- TABS -->
-        <div class="animate-fade-up stagger-5" style="display: flex; gap: 0; margin-bottom: 20px; border-bottom: 1px solid var(--border);">
-          <button class="profile-tab active" data-tab="posts" onclick="ProfilePage.switchTab('posts')">
-            <i class="ph ph-images"></i> Posts
-          </button>
-          <button class="profile-tab" data-tab="works" onclick="ProfilePage.switchTab('works')">
-            <i class="ph ph-books"></i> Obras
-          </button>
-          <button class="profile-tab" data-tab="reading" onclick="ProfilePage.switchTab('reading')">
-            <i class="ph ph-book-open"></i> Lendo
-          </button>
-        </div>
-
-        <!-- CONTENT -->
-        <div id="profile-content" class="animate-fade-up stagger-6"></div>
-      </div>
-    `;
+  timeAgo: function(dateStr) {
+    if (!dateStr) return "";
+    var diff = Date.now() - new Date(dateStr).getTime();
+    if (diff < 60000) return "agora";
+    if (diff < 3600000) return Math.floor(diff / 60000) + "min";
+    if (diff < 86400000) return Math.floor(diff / 3600000) + "h";
+    if (diff < 2592000000) return Math.floor(diff / 86400000) + "d";
+    return new Date(dateStr).toLocaleDateString("pt-BR");
   },
 
   // ═══════════════════════════════════════
-  //  INIT
+  //  RENDER PERFIL DE QUALQUER USUÁRIO
   // ═══════════════════════════════════════
 
-   async init() {
-    const userId = Api.getUserId();
-    if (!userId) { window.location.hash = "#/login"; return; }
+  render: function(userId) {
+    var self = this;
+    var me = this.getMe();
 
-    this.showLoading();
-    await this.loadProfile(userId);
-    await this.loadEquippedAndRender(userId);
-    await this.loadStats(userId);
-    await this.loadPosts(userId);
-    await this.loadWorks(userId);
-
-    // Carrega stories do perfil
-    if (typeof Stories !== "undefined") {
-      setTimeout(function() {
-        var section = document.getElementById("profile-stories-section");
-        if (section) section.style.display = "block";
-        Stories.loadProfileStories(userId);
-      }, 300);
+    if (!userId || userId === me.id) {
+      userId = me.id;
     }
-  },
 
-  showLoading() {
-    const container = document.getElementById("profile-content");
-    if (container) {
-      container.innerHTML = `
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;">
-          ${Array.from({ length: 6 }, () => `<div class="skeleton" style="aspect-ratio: 1; border-radius: 8px;"></div>`).join("")}
-        </div>`;
-    }
-  },
+    this.currentUser = me;
 
-  // ═══════════════════════════════════════
-  //  LOAD PROFILE
-  // ═══════════════════════════════════════
-
-   async loadProfile(userId) {
-    try {
-      const profile = await Api.getProfile(userId);
-
-      if (!profile) {
-        await Api.updateProfile(userId, {
-          id: userId,
-          name: localStorage.getItem("brgeek_user_name") || "Usuário",
-          username: "@usuario",
-          xp: 0, level: 1,
-          is_admin: false, role: "reader",
-          created_at: new Date().toISOString(),
-        });
-        const retry = await Api.getProfile(userId);
-        if (retry) { this.user = retry; this.updateUI(retry); }
+    _sb.from("profiles").select("*").eq("id", userId).maybeSingle().then(function(result) {
+      if (!result.data) {
+        App.renderInMain(
+          '<div style="text-align:center;padding:80px 20px;">' +
+            '<i class="ph ph-user-x" style="font-size:80px;color:rgba(255,255,255,0.1);"></i>' +
+            '<div style="font-size:22px;font-weight:800;color:rgba(255,255,255,0.4);margin-top:16px;">Usuário não encontrado</div>' +
+            '<a href="#/home" style="display:inline-block;margin-top:20px;padding:12px 24px;border-radius:12px;background:rgba(255,92,77,0.15);color:#FF5C4D;text-decoration:none;font-weight:700;">← Voltar</a>' +
+          '</div>'
+        );
         return;
       }
 
-      // ═══ OVERRIDE: usa avatar/banner do localStorage se disponível ═══
-      var localAvatar = localStorage.getItem("brgeek_user_avatar");
-      var localBanner = localStorage.getItem("brgeek_user_banner");
+      self.viewingUser = result.data;
+      var isMe = result.data.id === me.id;
 
-      if (localAvatar && localAvatar.startsWith("data:")) {
-        profile.avatar = localAvatar;
+      if (!isMe) {
+        _sb.from("user_follows").select("id").eq("follower_id", me.id).eq("following_id", result.data.id).maybeSingle().then(function(followResult) {
+          self.isFollowing = !!followResult.data;
+          self.renderProfilePage(isMe);
+        });
+      } else {
+        self.isFollowing = false;
+        self.renderProfilePage(true);
       }
-      if (localBanner && localBanner.startsWith("data:")) {
-        profile.banner = localBanner;
-      }
-
-      this.user = profile;
-      this.updateUI(profile);
-    } catch (e) {
-      console.error("[PROFILE] Erro:", e);
-    }
+    });
   },
 
-  // ═══════════════════════════════════════
-  //  LOAD EQUIPPED + RENDER
-  // ═══════════════════════════════════════
+  renderProfilePage: function(isMe) {
+    var self = this;
+    var u = this.viewingUser;
+    var me = this.currentUser;
 
-  async loadEquippedAndRender(userId) {
-    try {
-      if (typeof EquippedRenderer === "undefined") return;
+    var banner = u.banner || u.banner_url || "";
+    var avatar = u.avatar || u.avatar_url || ("https://api.dicebear.com/9.x/adventurer/svg?seed=" + encodeURIComponent(u.name || "user"));
+    var bio = u.bio || "";
+    var level = u.level || 1;
+    var xp = u.xp || 0;
+    var totalXP = u.total_xp || xp;
+    var followers = u.followers_count || 0;
+    var following = u.following_count || 0;
 
-      await EquippedRenderer.load(userId);
-
-      var container = document.getElementById("profile-equipped-area");
-      if (container && this.user) {
-        container.innerHTML = EquippedRenderer.renderFullProfile(this.user);
-        console.log("[PROFILE] Itens equipados renderizados! ✅");
-      }
-    } catch (e) {
-      console.error("[PROFILE] Erro equipped:", e);
+    // ═══ XP BAR — usa XPSystem ═══
+    var xpInfo;
+    if (typeof XPSystem !== "undefined") {
+      xpInfo = XPSystem.xpToNextLevel(totalXP);
+    } else {
+      var xpNeeded = level * 100;
+      xpInfo = { current: xp, needed: xpNeeded, level: level, nextLevel: level + 1, percent: Math.min(100, Math.round((xp / xpNeeded) * 100)) };
     }
-  },
+    var currentXP = xpInfo.current;
+    var xpNeeded = xpInfo.needed;
+    var xpPercent = xpInfo.percent;
 
-  // ═══════════════════════════════════════
-  //  UPDATE UI (dados básicos)
-  // ═══════════════════════════════════════
+    // Badges
+    var badges = [];
+    if (u.is_admin) badges.push({ label: "Admin", icon: "shield-check", color: "#FF5C4D", bg: "rgba(255,92,77,0.12)" });
+    if (u.is_premium) badges.push({ label: "VIP", icon: "crown", color: "#FFB84D", bg: "rgba(255,184,77,0.12)" });
+    if (level >= 10) badges.push({ label: "Veterano", icon: "medal", color: "#A855F7", bg: "rgba(168,85,247,0.12)" });
+    if (level >= 5) badges.push({ label: "Ativo", icon: "lightning", color: "#38BDF8", bg: "rgba(56,189,248,0.12)" });
 
-  updateUI(profile) {
-    // Sincroniza avatar
-        if (profile.avatar) {
-      // Só salva no localStorage se NÃO tem upload recente
-      var ju = localStorage.getItem("brgeek_just_uploaded");
-      var isRecentUpload = ju && (Date.now() - parseInt(ju) < 30000);
-      if (!isRecentUpload) {
-        localStorage.setItem("brgeek_user_avatar", profile.avatar);
-      }
-      if (typeof App !== "undefined" && App.updateTopbarAvatar) App.updateTopbarAvatar();
-    }
-        // Sincroniza banner do banco
-          // Atualiza banner no localStorage
-      if (profile.banner) {
-        localStorage.setItem("brgeek_user_banner", profile.banner);
-      }
+    var html = `
+    <div style="max-width: 800px; margin: 0 auto;">
 
-    // Se EquippedRenderer não existir, usa fallback manual
-    if (typeof EquippedRenderer === "undefined" || !EquippedRenderer.equipped) {
-      const avatarEl = document.getElementById("profile-avatar");
-      if (avatarEl) {
-        var userAvatar = profile.avatar
-          ? Utils.safeImage(profile.avatar)
-          : (localStorage.getItem("brgeek_user_avatar") || "https://api.dicebear.com/9.x/adventurer/svg?seed=geek");
-        var frameClass = (typeof getEquippedFrame === "function") ? getEquippedFrame() : "";
-        avatarEl.innerHTML = renderFramedAvatar(userAvatar, frameClass, 110);
-      }
+      <!-- BANNER -->
+      <div style="position: relative; margin-bottom: 0;">
+        <div style="
+          width: 100%; height: 220px; border-radius: 20px 20px 0 0;
+          background: ${banner ? "url(" + banner + ") center/cover" : "linear-gradient(135deg, #FF5C4D20, #A855F720, #38BDF820)"};
+          position: relative; overflow: hidden;
+        ">
+          ${!banner ? `
+            <div style="position: absolute; inset: 0; opacity: 0.15;">
+              <div style="position: absolute; top: -30px; right: -30px; width: 200px; height: 200px; border-radius: 50%; border: 3px solid rgba(255,92,77,0.3);"></div>
+              <div style="position: absolute; bottom: -50px; left: -20px; width: 150px; height: 150px; border-radius: 50%; border: 3px solid rgba(168,85,247,0.3);"></div>
+              <div style="position: absolute; top: 20px; left: 30%; font-size: 60px; opacity: 0.15;">✦</div>
+              <div style="position: absolute; bottom: 20px; right: 20%; font-size: 40px; opacity: 0.15;">✧</div>
+            </div>
+          ` : ""}
+          <button onclick="history.back()" style="position:absolute;top:16px;left:16px;width:40px;height:40px;border-radius:12px;border:none;background:rgba(0,0,0,0.4);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);"><i class="ph ph-arrow-left" style="font-size:20px;"></i></button>
+          ${isMe ? `
+            <button onclick="UserProfile.editProfile()" style="position:absolute;top:16px;right:16px;padding:10px 18px;border-radius:12px;border:none;background:rgba(0,0,0,0.4);color:#fff;cursor:pointer;display:flex;align-items:center;gap:6px;backdrop-filter:blur(8px);font-size:13px;font-weight:700;"><i class="ph ph-pencil-simple" style="font-size:16px;"></i> Editar Perfil</button>
+          ` : ""}
+        </div>
 
-      const nameEl = document.getElementById("profile-name");
-      const usernameEl = document.getElementById("profile-username");
-      const bioEl = document.getElementById("profile-bio");
-      if (nameEl) nameEl.textContent = profile.name || "Usuário";
-      if (usernameEl) usernameEl.textContent = "@" + (profile.username || "usuario");
-      if (bioEl && profile.bio) bioEl.textContent = profile.bio;
-    }
+        <!-- Card do perfil -->
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-top: none; border-radius: 0 0 20px 20px; padding: 0 28px 28px; position: relative;">
 
-    // Level & XP
-    const level = profile.level || 1;
-    const xp = profile.xp || 0;
-    const xpInLevel = xp % 100;
+          <!-- Avatar + Botões -->
+          <div style="margin-top: -55px; margin-bottom: 16px; display: flex; align-items: flex-end; justify-content: space-between;">
+            <div style="position: relative;">
+              <div style="width:110px;height:110px;border-radius:28px;border:4px solid rgba(10,15,30,0.9);overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.3);">
+                <img src="${avatar}" style="width:100%;height:100%;object-fit:cover;">
+              </div>
+              <div style="position:absolute;bottom:4px;right:4px;width:18px;height:18px;border-radius:50%;background:#2ECC71;border:3px solid rgba(10,15,30,0.9);"></div>
+            </div>
+            <div style="padding-bottom: 8px;">
+              ${isMe ? `
+                <div style="display: flex; gap: 8px;">
+                  <a href="#/settings" style="padding:12px 24px;border-radius:14px;text-decoration:none;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;"><i class="ph ph-gear" style="font-size:18px;"></i> Configurações</a>
+                  <button onclick="UserProfile.shareProfile('${u.id}')" style="padding:12px 24px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer;"><i class="ph ph-share-network" style="font-size:18px;"></i> Compartilhar</button>
+                </div>
+              ` : `
+                <div style="display: flex; gap: 8px;">
+                  <button id="follow-btn" onclick="UserProfile.toggleFollow('${u.id}')" style="padding:12px 32px;border-radius:14px;background:${this.isFollowing ? 'rgba(255,255,255,0.06)' : 'linear-gradient(135deg, #FF5C4D, #E04030)'};border:${this.isFollowing ? '1px solid rgba(255,255,255,0.12)' : 'none'};color:${this.isFollowing ? 'rgba(255,255,255,0.6)' : '#fff'};font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;cursor:pointer;transition:all 0.3s;box-shadow:${this.isFollowing ? 'none' : '0 4px 20px rgba(255,92,77,0.3)'};"><i class="ph ph-${this.isFollowing ? 'user-minus' : 'user-plus'}" style="font-size:18px;"></i> ${this.isFollowing ? 'Seguindo' : 'Seguir'}</button>
+                  <button onclick="UserProfile.openMessage('${u.id}')" style="padding:12px 24px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer;"><i class="ph ph-chat-circle-dots" style="font-size:18px;"></i> Mensagem</button>
+                </div>
+              `}
+            </div>
+          </div>
 
-    const levelEl = document.getElementById("profile-level");
-    const xpLevelEl = document.getElementById("xp-level");
-    const xpEl = document.getElementById("profile-xp");
-    const xpText = document.getElementById("xp-text");
-    const xpProgress = document.getElementById("xp-progress");
+          <!-- Nome + Badges -->
+          <div style="margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <div style="font-size: 28px; font-weight: 900; color: #fff;">${u.name || "Usuário"}</div>
+              ${badges.map(function(b) {
+                return '<span style="padding:4px 12px;border-radius:8px;background:' + b.bg + ';display:flex;align-items:center;gap:4px;"><i class="ph ph-' + b.icon + '" style="font-size:13px;color:' + b.color + ';"></i><span style="font-size:11px;font-weight:800;color:' + b.color + ';">' + b.label + '</span></span>';
+              }).join("")}
+            </div>
+            <div style="font-size: 15px; color: rgba(255,255,255,0.3); margin-top: 4px;">@${u.username || "usuario"}</div>
+          </div>
 
-    if (levelEl) levelEl.textContent = level;
-    if (xpLevelEl) xpLevelEl.textContent = level;
-    if (xpEl) xpEl.textContent = xp;
-    if (xpText) xpText.textContent = xpInLevel + "/100 XP";
-    if (xpProgress) xpProgress.style.width = xpInLevel + "%";
+          <!-- Bio -->
+          ${bio ? '<div style="font-size:15px;color:rgba(255,255,255,0.55);line-height:1.7;margin-bottom:16px;max-width:600px;">' + bio + '</div>' : ""}
 
-    // Badges (admin, role, premium)
-    const badgesContainer = document.querySelector(".animate-fade-up.stagger-2");
-    if (badgesContainer) {
-      let badgesHTML = "";
-      const isAdmin = profile.is_admin === true || profile.role === "admin";
+          <!-- Info extra -->
+          <div style="display: flex; gap: 18px; margin-bottom: 20px; flex-wrap: wrap;">
+            ${u.location ? '<div style="display:flex;align-items:center;gap:6px;"><i class="ph ph-map-pin" style="font-size:16px;color:rgba(255,255,255,0.25);"></i><span style="font-size:13px;color:rgba(255,255,255,0.35);">' + u.location + '</span></div>' : ""}
+            ${u.website ? '<a href="' + u.website + '" target="_blank" style="display:flex;align-items:center;gap:6px;text-decoration:none;"><i class="ph ph-globe" style="font-size:16px;color:#38BDF8;"></i><span style="font-size:13px;color:#38BDF8;">' + u.website.replace("https://","").replace("http://","") + '</span></a>' : ""}
+            <div style="display:flex;align-items:center;gap:6px;"><i class="ph ph-calendar-blank" style="font-size:16px;color:rgba(255,255,255,0.25);"></i><span style="font-size:13px;color:rgba(255,255,255,0.35);">Entrou em ${u.created_at ? new Date(u.created_at).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }) : "—"}</span></div>
+          </div>
 
-      if (isAdmin) {
-        badgesHTML += `<span class="badge-tag" style="background: #e74c3c20; color: #e74c3c;"><i class="ph ph-shield-check"></i> ADMIN</span>`;
-      }
+          <!-- Level & XP -->
+          <div style="margin-bottom: 20px;" data-xp-bar>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="width:36px;height:36px;border-radius:10px;background:rgba(255,184,77,0.12);display:flex;align-items:center;justify-content:center;"><i class="ph ph-star" style="font-size:18px;color:#FFB84D;"></i></div>
+                <div>
+                  <div style="font-size:14px;font-weight:800;color:#FFB84D;">Nível ${xpInfo.level}</div>
+                  <div style="font-size:11px;color:rgba(255,255,255,0.25);">${currentXP} / ${xpNeeded} XP</div>
+                </div>
+              </div>
+              <div style="font-size:13px;font-weight:700;color:#FFB84D;">${xpPercent}%</div>
+            </div>
+            <div style="width:100%;height:8px;border-radius:99px;background:rgba(255,184,77,0.1);overflow:hidden;">
+              <div id="xp-bar-fill" style="width:${xpPercent}%;height:100%;border-radius:99px;background:linear-gradient(90deg,#FFB84D,#FF8FAB);transition:width 1s;"></div>
+            </div>
+          </div>
 
-      const role = profile.role || "reader";
-      if (role === "creator") {
-        badgesHTML += `<span class="badge-tag badge-accent"><i class="ph ph-pencil-simple"></i> CRIADOR</span>`;
-      } else if (!isAdmin) {
-        badgesHTML += `<span class="badge-tag badge-accent"><i class="ph ph-book"></i> LEITOR</span>`;
-      }
+          <!-- Stats -->
+          <div style="display: flex; gap: 0; padding: 16px 0; border-top: 1px solid rgba(255,255,255,0.06);">
+            <div style="flex:1;text-align:center;cursor:pointer;padding:12px;border-radius:12px;transition:background 0.2s;" onclick="UserProfile.switchTab('posts')" onmouseover="this.style.background='rgba(255,255,255,0.04)'" onmouseout="this.style.background='transparent'">
+              <div id="stat-works" style="font-size:24px;font-weight:900;color:#fff;">0</div>
+              <div style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:2px;">Obras</div>
+            </div>
+            <div style="width:1px;background:rgba(255,255,255,0.06);"></div>
+            <div style="flex:1;text-align:center;cursor:pointer;padding:12px;border-radius:12px;transition:background 0.2s;" onclick="UserProfile.openFollowingList('${u.id}')" onmouseover="this.style.background='rgba(56,189,248,0.08)'" onmouseout="this.style.background='transparent'">
+              <div id="stat-following" style="font-size:24px;font-weight:900;color:#38BDF8;">0</div>
+              <div style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:2px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:4px;">Seguindo <i class="ph ph-caret-right" style="font-size:12px;opacity:0.5;"></i></div>
+            </div>
+            <div style="width:1px;background:rgba(255,255,255,0.06);"></div>
+            <div style="flex:1;text-align:center;cursor:pointer;padding:12px;border-radius:12px;transition:background 0.2s;" onclick="UserProfile.openFollowersList('${u.id}')" onmouseover="this.style.background='rgba(255,92,77,0.08)'" onmouseout="this.style.background='transparent'">
+              <div id="stat-followers" style="font-size:24px;font-weight:900;color:#FF5C4D;">0</div>
+              <div style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:2px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:4px;">Seguidores <i class="ph ph-caret-right" style="font-size:12px;opacity:0.5;"></i></div>
+            </div>
+          </div>
 
-      badgesHTML += `<span class="badge-tag badge-purple"><i class="ph ph-lightning"></i> Nv. ${level}</span>`;
+          <!-- Tabs -->
+          <div style="display: flex; gap: 0; border-bottom: 1px solid rgba(255,255,255,0.06); margin-top: 4px;">
+            ${[
+              { id: "posts", label: "Obras", icon: "books" },
+              { id: "activity", label: "Atividade", icon: "pulse" },
+              { id: "about", label: "Sobre", icon: "info" },
+            ].map(function(tab) {
+              var active = self.activeTab === tab.id;
+              return '<button onclick="UserProfile.switchTab(\'' + tab.id + '\')" class="profile-tab-btn" data-tab="' + tab.id + '" style="padding:14px 20px;border:none;background:transparent;color:' + (active ? "#FF5C4D" : "rgba(255,255,255,0.3)") + ';font-size:14px;font-weight:' + (active ? "800" : "600") + ';cursor:pointer;border-bottom:2px solid ' + (active ? "#FF5C4D" : "transparent") + ';transition:all 0.2s;"><i class="ph ph-' + tab.icon + '" style="margin-right:6px;"></i> ' + tab.label + '</button>';
+            }).join("")}
+          </div>
 
-      if (profile.is_premium) {
-        badgesHTML += `<span class="badge-tag badge-yellow"><i class="ph ph-diamond"></i> PREMIUM</span>`;
-      }
+          <!-- Tab Content -->
+          <div id="profile-tab-content" style="padding-top: 20px; min-height: 200px;">
+            <div style="text-align:center;padding:30px;color:rgba(255,255,255,0.2);">Carregando...</div>
+          </div>
+        </div>
+      </div>
+      <div style="height: 40px;"></div>
+    </div>`;
 
-      badgesHTML += `<span class="badge-tag badge-yellow"><i class="ph ph-star"></i> ${xp} XP</span>`;
-      badgesContainer.innerHTML = badgesHTML;
-    }
+    App.renderInMain(html);
 
-    // Esconde card premium se já é VIP/admin
-    var premCard = document.getElementById("profile-premium-card");
-    if (premCard && (profile.is_premium || profile.is_admin || profile.role === "admin")) {
-      premCard.style.display = "none";
-    }
+    setTimeout(function() {
+      self.loadStats(u.id);
+      self.loadTabContent(self.activeTab, u.id);
+    }, 200);
   },
 
   // ═══════════════════════════════════════
   //  STATS
   // ═══════════════════════════════════════
 
-  async loadStats(userId) {
-    try {
-      const [followers, following, works, posts] = await Promise.all([
-        Api.getFollowersCount(userId),
-        Api.getFollowingCount(userId),
-        Api.getWorksByUser(userId),
-        Api.getPosts(userId),
-      ]);
-      this.animateStat("stat-followers", followers);
-      this.animateStat("stat-following", following);
-      this.animateStat("stat-works", Array.isArray(works) ? works.length : 0);
-      this.animateStat("stat-posts", Array.isArray(posts) ? posts.length : 0);
-    } catch (e) {
-      console.error("[PROFILE] Stats erro:", e.message);
-    }
-  },
+  loadStats: function(userId) {
+    var self = this;
 
-  animateStat(id, target) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    Animations.animateCounter(el, target, 800);
+    _sb.from("works").select("id", { count: "exact", head: true }).eq("author_id", userId).then(function(result) {
+      var el = document.getElementById("stat-works");
+      if (el) el.textContent = result.count || 0;
+    }).catch(function() {});
+
+    _sb.from("user_follows").select("id", { count: "exact", head: true }).eq("following_id", userId).then(function(result) {
+      var count = result.count || 0;
+      self._followersCount = count;
+      var el = document.getElementById("stat-followers");
+      if (el) el.textContent = count;
+      if (self.viewingUser) self.viewingUser.followers_count = count;
+    }).catch(function() {
+      var el = document.getElementById("stat-followers");
+      if (el && self.viewingUser) el.textContent = self.viewingUser.followers_count || 0;
+    });
+
+    _sb.from("user_follows").select("id", { count: "exact", head: true }).eq("follower_id", userId).then(function(result) {
+      var count = result.count || 0;
+      self._followingCount = count;
+      var el = document.getElementById("stat-following");
+      if (el) el.textContent = count;
+      if (self.viewingUser) self.viewingUser.following_count = count;
+    }).catch(function() {
+      var el = document.getElementById("stat-following");
+      if (el && self.viewingUser) el.textContent = self.viewingUser.following_count || 0;
+    });
   },
 
   // ═══════════════════════════════════════
-  //  POSTS / WORKS / READING
+  //  FOLLOWERS / FOLLOWING LISTS
   // ═══════════════════════════════════════
 
-  async loadPosts(userId) {
-    try { this.posts = await Api.getPosts(userId); } catch (e) { this.posts = []; }
-    if (this.activeTab === "posts") this.renderPostsTab();
-  },
+  openFollowersList: function(userId) {
+    var self = this;
+    App.openModal("Seguidores", '<div id="follow-list-container" style="min-height:150px;"><div style="text-align:center;padding:30px;color:rgba(255,255,255,0.2);"><div style="width:24px;height:24px;border:3px solid rgba(255,255,255,0.1);border-top-color:#FF5C4D;border-radius:50%;margin:0 auto 8px;animation:spin 0.8s linear infinite;"></div>Carregando...</div></div>');
 
-  async loadWorks(userId) {
-    try { this.works = await Api.getWorksByUser(userId); } catch (e) { this.works = []; }
-    if (this.activeTab === "works") this.renderWorksTab();
-  },
+    _sb.from("user_follows").select("follower_id").eq("following_id", userId).then(function(result) {
+      var container = document.getElementById("follow-list-container");
+      if (!container) return;
+      if (result.error) { container.innerHTML = '<div style="text-align:center;padding:30px;"><i class="ph ph-warning-circle" style="font-size:40px;color:rgba(255,184,77,0.3);"></i><div style="font-size:14px;color:rgba(255,255,255,0.3);margin-top:10px;">Tabela não encontrada</div></div>'; return; }
 
-  renderPostsTab() {
-    const container = document.getElementById("profile-content");
-    if (!container) return;
-
-    if (this.posts.length === 0) {
-      container.innerHTML = Components.emptyState({
-        emoji: "📝", title: "Nenhum post ainda",
-        message: "Compartilhe suas criações com a comunidade!",
-        action: { href: "#/create", label: "Criar post" },
-      });
-      return;
-    }
-
-    container.innerHTML = `
-      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;">
-        ${this.posts.map((post, i) => {
-          let thumb = "";
-          if (Array.isArray(post.images) && post.images.length > 0) thumb = post.images[0];
-          else if (typeof post.images === "string") {
-            try { const p = JSON.parse(post.images); if (Array.isArray(p) && p.length > 0) thumb = p[0]; } catch {}
-          }
-          return `
-            <a href="#/post/${post.id}" style="position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 8px; cursor: pointer; background: var(--bg-surface); animation: fadeIn 0.4s ease ${i * 0.05}s both;">
-              ${thumb
-                ? `<img src="${Utils.safeImage(thumb)}" alt="" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy">`
-                : `<div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px;">
-                    <i class="ph ph-text-align-left" style="font-size: 24px; color: var(--text-muted); margin-bottom: 6px;"></i>
-                    <div style="font-size: 11px; color: var(--text-muted); text-align: center; line-height: 1.4;">${(post.content || "").substring(0, 60)}...</div>
-                  </div>`
-              }
-            </a>`;
-        }).join("")}
-      </div>`;
-  },
-
-  renderWorksTab() {
-    const container = document.getElementById("profile-content");
-    if (!container) return;
-
-    if (this.works.length === 0) {
-      container.innerHTML = Components.emptyState({
-        emoji: "📚", title: "Nenhuma obra ainda",
-        message: "Crie sua primeira obra e compartilhe com o mundo!",
-        action: { href: "#/create", label: "Criar obra" },
-      });
-      return;
-    }
-
-    container.innerHTML = `<div style="display: flex; flex-wrap: wrap; gap: 16px;">${this.works.map((work) => Components.workCard(work)).join("")}</div>`;
-  },
-
-  async renderReadingTab() {
-    const container = document.getElementById("profile-content");
-    if (!container) return;
-
-    try {
-      const progress = await Api.getProgress(Api.getUserId());
-      if (progress.length === 0) {
-        container.innerHTML = Components.emptyState({
-          emoji: "📖", title: "Nada em andamento",
-          message: "Comece a ler uma obra!", action: { href: "#/search", label: "Explorar" },
-        });
+      var follows = result.data || [];
+      if (follows.length === 0) {
+        container.innerHTML = '<div style="text-align:center;padding:30px;"><div style="width:64px;height:64px;border-radius:20px;background:rgba(255,92,77,0.08);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;"><i class="ph ph-users" style="font-size:30px;color:rgba(255,92,77,0.3);"></i></div><div style="font-size:16px;font-weight:700;color:rgba(255,255,255,0.3);">Nenhum seguidor ainda</div><div style="font-size:12px;color:rgba(255,255,255,0.15);margin-top:4px;">Quando alguém seguir, aparece aqui</div></div>';
         return;
       }
-      container.innerHTML = `
-        <div style="display: flex; flex-direction: column; gap: 14px;">
-          ${progress.map((item) => {
-            const percent = item.total_pages > 0 ? Math.round(((item.page + 1) / item.total_pages) * 100) : 0;
-            return `
-              <a href="#/reader/${item.chapter_id}" class="card hover-lift" style="display: flex; overflow: hidden; cursor: pointer;">
-                <img src="${Utils.safeImage(item.work_cover || "")}" alt="" style="width: 90px; height: 130px; object-fit: cover; background: var(--bg-surface);">
-                <div style="flex: 1; padding: 16px; display: flex; flex-direction: column; justify-content: center;">
-                  <div class="card-title">${Utils.escapeHtml(item.work_title || "Obra")}</div>
-                  <div class="card-subtitle" style="margin-top: 3px;">Cap. ${item.chapter_number || 1} · Página ${(item.page || 0) + 1}/${item.total_pages || 0}</div>
-                  <div style="margin-top: 12px; display: flex; align-items: center; gap: 10px;">
-                    <div class="progress-bar" style="flex: 1;"><div class="progress-fill" style="width: ${percent}%;"></div></div>
-                    <span style="font-size: 11px; font-weight: 800; color: var(--accent);">${percent}%</span>
-                  </div>
-                  <div style="font-size: 10px; color: var(--text-muted); margin-top: 6px;">${Utils.timeAgo(item.updated_at)}</div>
-                </div>
-                <div style="display: flex; align-items: center; padding-right: 16px;">
-                  <div style="width: 42px; height: 42px; border-radius: 14px; background: var(--accent); display: flex; align-items: center; justify-content: center;">
-                    <i class="ph ph-play" style="color: var(--bg-primary);"></i>
-                  </div>
-                </div>
-              </a>`;
-          }).join("")}
-        </div>`;
-    } catch (e) {
-      container.innerHTML = Components.emptyState({ emoji: "📖", title: "Nada em andamento", message: "Comece a ler uma obra!" });
+
+      var ids = follows.map(function(f) { return f.follower_id; });
+      _sb.from("profiles").select("id, name, username, avatar, bio, level, is_premium, is_admin").in("id", ids).then(function(pr) {
+        var c2 = document.getElementById("follow-list-container");
+        if (!c2) return;
+        var profiles = pr.data || [];
+        var ordered = ids.map(function(id) { return profiles.find(function(p) { return p.id === id; }); }).filter(Boolean);
+        c2.innerHTML = '<div style="margin-bottom:12px;font-size:12px;color:rgba(255,255,255,0.3);font-weight:600;">' + ordered.length + ' ' + (ordered.length === 1 ? "seguidor" : "seguidores") + '</div>' + ordered.map(function(p) { return self.renderUserRow(p); }).join("");
+      });
+    });
+  },
+
+  openFollowingList: function(userId) {
+    var self = this;
+    App.openModal("Seguindo", '<div id="follow-list-container" style="min-height:150px;"><div style="text-align:center;padding:30px;color:rgba(255,255,255,0.2);"><div style="width:24px;height:24px;border:3px solid rgba(255,255,255,0.1);border-top-color:#38BDF8;border-radius:50%;margin:0 auto 8px;animation:spin 0.8s linear infinite;"></div>Carregando...</div></div>');
+
+    _sb.from("user_follows").select("following_id").eq("follower_id", userId).then(function(result) {
+      var container = document.getElementById("follow-list-container");
+      if (!container) return;
+      if (result.error) { container.innerHTML = '<div style="text-align:center;padding:30px;"><i class="ph ph-warning-circle" style="font-size:40px;color:rgba(255,184,77,0.3);"></i><div style="font-size:14px;color:rgba(255,255,255,0.3);margin-top:10px;">Tabela não encontrada</div></div>'; return; }
+
+      var follows = result.data || [];
+      if (follows.length === 0) {
+        container.innerHTML = '<div style="text-align:center;padding:30px;"><div style="width:64px;height:64px;border-radius:20px;background:rgba(56,189,248,0.08);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;"><i class="ph ph-user-plus" style="font-size:30px;color:rgba(56,189,248,0.3);"></i></div><div style="font-size:16px;font-weight:700;color:rgba(255,255,255,0.3);">Não segue ninguém</div></div>';
+        return;
+      }
+
+      var ids = follows.map(function(f) { return f.following_id; });
+      _sb.from("profiles").select("id, name, username, avatar, bio, level, is_premium, is_admin").in("id", ids).then(function(pr) {
+        var c2 = document.getElementById("follow-list-container");
+        if (!c2) return;
+        var profiles = pr.data || [];
+        var ordered = ids.map(function(id) { return profiles.find(function(p) { return p.id === id; }); }).filter(Boolean);
+        c2.innerHTML = '<div style="margin-bottom:12px;font-size:12px;color:rgba(255,255,255,0.3);font-weight:600;">Seguindo ' + ordered.length + ' ' + (ordered.length === 1 ? "pessoa" : "pessoas") + '</div>' + ordered.map(function(p) { return self.renderUserRow(p); }).join("");
+      });
+    });
+  },
+
+  renderUserRow: function(p) {
+    var defaultAvatar = "https://api.dicebear.com/9.x/adventurer/svg?seed=" + encodeURIComponent(p.name || p.username || "user");
+    return '<a href="#/user/' + p.id + '" onclick="App.closeModal()" style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;text-decoration:none;margin-bottom:4px;transition:all 0.2s;cursor:pointer;" onmouseover="this.style.background=\'rgba(255,255,255,0.05)\'" onmouseout="this.style.background=\'transparent\'">' +
+      '<div style="width:48px;height:48px;border-radius:16px;overflow:hidden;flex-shrink:0;background:rgba(255,255,255,0.05);"><img src="' + (p.avatar || defaultAvatar) + '" style="width:100%;height:100%;object-fit:cover;"></div>' +
+      '<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;"><span style="font-size:15px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (p.name || "—") + '</span>' +
+      (p.is_admin ? '<span style="padding:2px 7px;border-radius:5px;background:rgba(255,92,77,0.12);color:#FF5C4D;font-size:8px;font-weight:800;">ADMIN</span>' : '') +
+      (p.is_premium ? '<span style="padding:2px 7px;border-radius:5px;background:rgba(255,184,77,0.12);color:#FFB84D;font-size:8px;font-weight:800;">VIP</span>' : '') +
+      '</div><div style="font-size:12px;color:rgba(255,255,255,0.25);margin-top:1px;">@' + (p.username || "") + '</div>' +
+      (p.bio ? '<div style="font-size:11px;color:rgba(255,255,255,0.2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">' + p.bio + '</div>' : '') +
+      '</div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><div style="padding:5px 10px;border-radius:8px;background:rgba(255,184,77,0.08);"><span style="font-size:10px;color:#FFB84D;font-weight:700;">Nv ' + (p.level || 1) + '</span></div><i class="ph ph-caret-right" style="font-size:16px;color:rgba(255,255,255,0.15);"></i></div></a>';
+  },
+
+  // ═══════════════════════════════════════
+  //  FOLLOW
+  // ═══════════════════════════════════════
+
+  toggleFollow: function(targetId) {
+    var self = this;
+    var me = this.getMe();
+    if (me.id === targetId) { App.toast("info", "Ops", "Não pode seguir a si mesmo"); return; }
+
+    var btn = document.getElementById("follow-btn");
+    if (btn) btn.disabled = true;
+
+    if (this.isFollowing) {
+      _sb.from("user_follows").delete().eq("follower_id", me.id).eq("following_id", targetId).then(function(result) {
+        if (result.error) { App.toast("error", "Erro", "Tente novamente"); if (btn) btn.disabled = false; return; }
+        self.isFollowing = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.style.background = "linear-gradient(135deg, #FF5C4D, #E04030)";
+          btn.style.border = "none"; btn.style.color = "#fff";
+          btn.style.boxShadow = "0 4px 20px rgba(255,92,77,0.3)";
+          btn.innerHTML = '<i class="ph ph-user-plus" style="font-size:18px;"></i> Seguir';
+        }
+        self.refreshFollowCounts();
+        App.toast("info", "Deixou de seguir", "");
+      }).catch(function() { if (btn) btn.disabled = false; });
+    } else {
+      _sb.from("user_follows").insert({ id: self.uid(), follower_id: me.id, following_id: targetId, created_at: new Date().toISOString() }).then(function(result) {
+        if (result.error) { App.toast("error", "Erro ao seguir", "Verifique a tabela user_follows"); if (btn) btn.disabled = false; return; }
+        self.isFollowing = true;
+        if (btn) {
+          btn.disabled = false;
+          btn.style.background = "rgba(255,255,255,0.06)";
+          btn.style.border = "1px solid rgba(255,255,255,0.12)";
+          btn.style.color = "rgba(255,255,255,0.6)";
+          btn.style.boxShadow = "none";
+          btn.innerHTML = '<i class="ph ph-user-minus" style="font-size:18px;"></i> Seguindo';
+        }
+        self.refreshFollowCounts();
+
+        // XP
+        if (typeof XPSystem !== "undefined") {
+          XPSystem.giveXP(targetId, "get_follower", me.id);
+          XPSystem.giveXP(me.id, "follow_user", targetId);
+        }
+
+        // Notificação
+        if (typeof Notifications !== "undefined") {
+          Notifications.notifyNewFollower(targetId, me.id);
+        }
+
+        App.toast("success", "Seguindo! ✅", "");
+      }).catch(function() { if (btn) btn.disabled = false; });
     }
   },
 
-  switchTab(tab) {
+  refreshFollowCounts: function() {
+    var self = this;
+    if (!this.viewingUser) return;
+    var userId = this.viewingUser.id;
+
+    _sb.from("user_follows").select("id", { count: "exact", head: true }).eq("following_id", userId).then(function(r) {
+      var el = document.getElementById("stat-followers");
+      if (el) { el.style.transform = "scale(1.2)"; el.style.transition = "transform 0.3s"; setTimeout(function() { el.textContent = r.count || 0; el.style.transform = "scale(1)"; }, 150); }
+    }).catch(function(){});
+
+    _sb.from("user_follows").select("id", { count: "exact", head: true }).eq("follower_id", userId).then(function(r) {
+      var el = document.getElementById("stat-following");
+      if (el) { el.style.transform = "scale(1.2)"; el.style.transition = "transform 0.3s"; setTimeout(function() { el.textContent = r.count || 0; el.style.transform = "scale(1)"; }, 150); }
+    }).catch(function(){});
+  },
+
+  // ═══════════════════════════════════════
+  //  TABS
+  // ═══════════════════════════════════════
+
+  switchTab: function(tab) {
     this.activeTab = tab;
-    document.querySelectorAll(".profile-tab").forEach((btn) => { btn.classList.toggle("active", btn.dataset.tab === tab); });
-    if (tab === "posts") this.renderPostsTab();
-    else if (tab === "works") this.renderWorksTab();
-    else if (tab === "reading") this.renderReadingTab();
+    document.querySelectorAll(".profile-tab-btn").forEach(function(btn) {
+      var isActive = btn.getAttribute("data-tab") === tab;
+      btn.style.color = isActive ? "#FF5C4D" : "rgba(255,255,255,0.3)";
+      btn.style.fontWeight = isActive ? "800" : "600";
+      btn.style.borderBottom = isActive ? "2px solid #FF5C4D" : "2px solid transparent";
+    });
+    this.loadTabContent(tab, this.viewingUser ? this.viewingUser.id : "");
+  },
+
+  loadTabContent: function(tab, userId) {
+    var container = document.getElementById("profile-tab-content");
+    if (!container) return;
+    switch (tab) {
+      case "posts": this.loadUserWorks(container, userId); break;
+      case "activity": this.loadUserActivity(container, userId); break;
+      case "about": this.loadAbout(container, userId); break;
+    }
+  },
+
+  // ═══════════════════════════════════════
+  //  EDITAR PERFIL
+  // ═══════════════════════════════════════
+
+  editProfile: function() {
+    var u = this.viewingUser;
+    App.openModal("Editar Perfil", `
+      <div>
+        <div style="text-align:center;margin-bottom:20px;">
+          <div style="width:80px;height:80px;border-radius:24px;overflow:hidden;margin:0 auto 10px;border:3px solid rgba(255,92,77,0.3);">
+            <img id="ep-avatar-preview" src="${u.avatar || "https://api.dicebear.com/9.x/adventurer/svg?seed=geek1"}" style="width:100%;height:100%;object-fit:cover;">
+          </div>
+          ${typeof Upload !== "undefined" ? Upload.renderCompactButton({ id: "ep-avatar-upload" }) : ""}
+        </div>
+        <div style="margin-bottom:14px;">
+          <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.4);margin-bottom:6px;">NOME</div>
+          <input id="ep-name" value="${u.name || ""}" style="width:100%;padding:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:10px;color:#fff;font-size:14px;outline:none;">
+        </div>
+        <div style="margin-bottom:14px;">
+          <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.4);margin-bottom:6px;">USERNAME</div>
+          <input id="ep-username" value="${u.username || ""}" style="width:100%;padding:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:10px;color:#fff;font-size:14px;outline:none;">
+        </div>
+        <div style="margin-bottom:14px;">
+          <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.4);margin-bottom:6px;">BIO</div>
+          <textarea id="ep-bio" rows="3" style="width:100%;padding:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:10px;color:#fff;font-size:14px;outline:none;resize:vertical;">${u.bio || ""}</textarea>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.4);margin-bottom:6px;">LOCALIZAÇÃO</div>
+          <input id="ep-location" value="${u.location || ""}" placeholder="Ex: São Paulo, Brasil" style="width:100%;padding:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:10px;color:#fff;font-size:14px;outline:none;">
+        </div>
+        ${typeof Upload !== "undefined" ? `
+          <div style="margin-bottom:20px;">
+            ${Upload.renderFileInput({ id: "ep-banner-upload", label: "BANNER DO PERFIL", height: 100, currentImage: u.banner || u.banner_url || "" })}
+          </div>
+        ` : ""}
+        <button onclick="UserProfile.saveProfile()" style="width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,#FF5C4D,#E04030);color:#fff;font-size:16px;font-weight:800;cursor:pointer;">
+          <i class="ph ph-check" style="margin-right:8px;"></i>Salvar Alterações
+        </button>
+      </div>
+    `);
+    setTimeout(function() { if (typeof Upload !== "undefined") Upload.initAll(); }, 200);
+  },
+
+  saveProfile: function() {
+    var self = this;
+    var me = this.getMe();
+    var name = (document.getElementById("ep-name") || {}).value || "";
+    var username = (document.getElementById("ep-username") || {}).value || "";
+    var bio = (document.getElementById("ep-bio") || {}).value || "";
+    var location = (document.getElementById("ep-location") || {}).value || "";
+    var avatar = "";
+    var banner = "";
+    if (typeof Upload !== "undefined") {
+      avatar = Upload.getValue("ep-avatar-upload") || "";
+      banner = Upload.getValue("ep-banner-upload") || "";
+    }
+
+    var updates = { name: name.trim(), username: username.trim().toLowerCase().replace(/[^a-z0-9_]/g, ""), bio: bio.trim(), location: location.trim() };
+    if (avatar && avatar.length > 10) updates.avatar = avatar;
+    if (banner && banner.length > 10) updates.banner = banner;
+
+    _sb.from("profiles").update(updates).eq("id", me.id).then(function(result) {
+      if (result.error) { App.toast("error", "Erro", result.error.message); return; }
+
+      if (name) localStorage.setItem("brgeek_user_name", name.trim());
+      if (avatar && avatar.length > 10) localStorage.setItem("brgeek_user_avatar", avatar);
+      if (banner && banner.length > 10) localStorage.setItem("brgeek_user_banner", banner);
+
+      if (typeof App !== "undefined" && App.updateTopbarAvatar) App.updateTopbarAvatar();
+
+      App.closeModal();
+      App.toast("success", "Perfil atualizado!", "");
+
+      self.render(me.id);
+    });
+  },
+
+  shareProfile: function(userId) {
+    var url = window.location.origin + window.location.pathname + "#/user/" + userId;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function() { App.toast("success", "Link copiado!", ""); });
+    } else { App.toast("info", "Link", url); }
+  },
+
+  openMessage: function(userId) {
+    window.location.hash = "#/messages?user=" + userId;
   },
 };

@@ -643,15 +643,42 @@ var bellHTML = Notifications.renderBellHTML();
     }
   },
 
-  updateTopbarAvatar: function() {
-    var container = document.getElementById("user-avatar");
-    if (!container) return;
-    var avatar = localStorage.getItem("brgeek_user_avatar") || "https://api.dicebear.com/9.x/adventurer/svg?seed=geek";
-    var frameClass = (typeof getEquippedFrame === "function") ? getEquippedFrame() : "";
-    if (frameClass && typeof renderFramedAvatar === "function") {
-      container.innerHTML = renderFramedAvatar(avatar, frameClass, 36);
-    } else {
-      container.innerHTML = '<img src="' + avatar + '" alt="Avatar" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,92,77,0.4);" onerror="this.src=\'https://api.dicebear.com/9.x/adventurer/svg?seed=geek\'">';
+   updateTopbarAvatar: async function() {
+    var userId = localStorage.getItem("brgeek_user_id");
+    if (!userId) return;
+
+    try {
+      // SEMPRE busca do banco
+      var profile = await Api.getProfile(userId);
+      if (!profile) return;
+
+      var avatarUrl = profile.avatar || "";
+      var name = profile.name || "";
+      var bannerUrl = profile.banner || "";
+
+      // Atualiza localStorage com dados FRESCOS do banco
+      localStorage.setItem("brgeek_user_name", name);
+      localStorage.setItem("brgeek_user_avatar", avatarUrl);
+      localStorage.setItem("brgeek_user_banner", bannerUrl);
+
+      // Atualiza avatar na topbar
+      var avatarEl = document.getElementById("user-avatar");
+      if (avatarEl && avatarUrl) {
+        if (typeof renderFramedAvatar === "function") {
+          var frame = profile.equipped_frame || "";
+          avatarEl.innerHTML = renderFramedAvatar(
+            typeof Utils !== "undefined" ? Utils.safeImage(avatarUrl) : avatarUrl,
+            frame,
+            36
+          );
+        } else {
+          avatarEl.innerHTML = '<img src="' + avatarUrl + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';
+        }
+      }
+
+      console.log("[APP] Avatar atualizado do banco:", name);
+    } catch (e) {
+      console.error("[APP] Erro ao atualizar avatar:", e);
     }
   },
 
