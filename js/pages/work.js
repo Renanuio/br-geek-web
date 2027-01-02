@@ -81,14 +81,24 @@ var WorkDetailPage = {
             <i class="ph ph-plus-circle" style="font-size: 16px;"></i> <span id="manage-btn-text">Gerenciar</span>
           </button>
 
-          <button onclick="WorkDetailPage.toggleFavorite()" style="
+                    <button id="work-fav-btn" onclick="WorkDetailPage.toggleFavorite()" style="
             width: 46px; height: 46px; border-radius: 12px;
             border: 1.5px solid rgba(244,237,224,0.08);
             background: transparent; color: rgba(244,237,224,0.3);
             cursor: pointer; display: flex; align-items: center; justify-content: center;
             transition: all 0.2s;
           " onmouseover="this.style.color='#FF5C4D';this.style.borderColor='rgba(255,92,77,0.2)'" onmouseout="this.style.color='rgba(244,237,224,0.3)';this.style.borderColor='rgba(244,237,224,0.08)'">
-            <i class="ph ph-heart" style="font-size: 20px;"></i>
+            <i class="ph ph-heart" id="work-fav-icon" style="font-size: 20px;"></i>
+          </button>
+
+          <button id="work-bm-btn" onclick="WorkDetailPage.toggleBookmark()" style="
+            width: 46px; height: 46px; border-radius: 12px;
+            border: 1.5px solid rgba(244,237,224,0.08);
+            background: transparent; color: rgba(244,237,224,0.3);
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+          " onmouseover="this.style.color='#3B82F6';this.style.borderColor='rgba(59,130,246,0.2)'" onmouseout="this.style.color='rgba(244,237,224,0.3)';this.style.borderColor='rgba(244,237,224,0.08)'">
+            <i class="ph ph-bookmark-simple" id="work-bm-icon" style="font-size: 20px;"></i>
           </button>
         </div>
 
@@ -277,6 +287,8 @@ var WorkDetailPage = {
     } catch (e) {
       console.error("[WORK] Erro:", e);
     }
+          // Verifica favoritos/bookmarks
+      this.checkInteractions(workId);
   },
 
   formatNum(n) {
@@ -440,8 +452,67 @@ var WorkDetailPage = {
     else window.location.hash = "#/chapters/" + workId;
   },
 
-  toggleFavorite() {
-    App.toast("success", "Salvo!", "Tá na sua biblioteca");
+   _isFavorited: false,
+  _isBookmarked: false,
+
+  async checkInteractions(workId) {
+    if (typeof Interactions === "undefined") return;
+    this._isFavorited = await Interactions.isFavoriteWork(workId);
+    this._isBookmarked = await Interactions.isBookmarkedWork(workId);
+    this.updateInteractionButtons();
+  },
+
+  updateInteractionButtons() {
+    var favBtn = document.getElementById("work-fav-btn");
+    var favIcon = document.getElementById("work-fav-icon");
+    var bmBtn = document.getElementById("work-bm-btn");
+    var bmIcon = document.getElementById("work-bm-icon");
+
+    if (favBtn && favIcon) {
+      if (this._isFavorited) {
+        favIcon.className = "ph ph-heart-fill";
+        favBtn.style.color = "#FF5C4D";
+        favBtn.style.borderColor = "rgba(255,92,77,0.3)";
+        favBtn.style.background = "rgba(255,92,77,0.06)";
+      } else {
+        favIcon.className = "ph ph-heart";
+        favBtn.style.color = "rgba(244,237,224,0.3)";
+        favBtn.style.borderColor = "rgba(244,237,224,0.08)";
+        favBtn.style.background = "transparent";
+      }
+    }
+
+    if (bmBtn && bmIcon) {
+      if (this._isBookmarked) {
+        bmIcon.className = "ph ph-bookmark-simple-fill";
+        bmBtn.style.color = "#3B82F6";
+        bmBtn.style.borderColor = "rgba(59,130,246,0.3)";
+        bmBtn.style.background = "rgba(59,130,246,0.06)";
+      } else {
+        bmIcon.className = "ph ph-bookmark-simple";
+        bmBtn.style.color = "rgba(244,237,224,0.3)";
+        bmBtn.style.borderColor = "rgba(244,237,224,0.08)";
+        bmBtn.style.background = "transparent";
+      }
+    }
+  },
+
+  async toggleFavorite() {
+    if (!this.work) return;
+    var result = await Interactions.toggleFavoriteWork(this.work.id);
+    this._isFavorited = result;
+    this.updateInteractionButtons();
+    if (result) App.toast("success", "Favoritado! ❤️", "+1 XP");
+    else App.toast("info", "Removido", "Tirado dos favoritos");
+  },
+
+  async toggleBookmark() {
+    if (!this.work) return;
+    var result = await Interactions.toggleBookmarkWork(this.work.id);
+    this._isBookmarked = result;
+    this.updateInteractionButtons();
+    if (result) App.toast("success", "Salvo! 📚", "Tá na sua biblioteca");
+    else App.toast("info", "Removido", "Tirado da biblioteca");
   },
 
   emptyState(icon, title, subtitle) {

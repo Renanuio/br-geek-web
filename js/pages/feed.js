@@ -453,6 +453,15 @@ const FeedPage = {
           user_id: userId,
           created_at: new Date().toISOString(),
         });
+
+                // XP pra quem curtiu
+        if (!error && typeof XPSystem !== "undefined") {
+          XPSystem.giveXP(userId, "give_like", postId);
+          // XP pra quem recebeu a curtida
+          if (postResult && postResult.data && postResult.data.user_id !== userId) {
+            XPSystem.giveXP(postResult.data.user_id, "receive_like", postId);
+          }
+        }
         if (error) console.error("[FEED] Erro like:", error.message);
 
         // Notificação
@@ -531,6 +540,18 @@ const FeedPage = {
       container.appendChild(newComment);
     }
     input.value = "";
+
+          if (!error) {
+        // XP pra quem comentou
+        if (typeof XPSystem !== "undefined") {
+          XPSystem.giveXP(userId, "give_comment", postId);
+          // XP pra quem recebeu o comentário
+          var postResult = await _sb.from("posts").select("user_id").eq("id", postId).maybeSingle();
+          if (postResult && postResult.data && postResult.data.user_id !== userId) {
+            XPSystem.giveXP(postResult.data.user_id, "receive_comment", postId);
+          }
+        }
+      }
 
     try {
       const commentId = this.uid();
