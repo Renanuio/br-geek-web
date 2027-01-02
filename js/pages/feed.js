@@ -391,6 +391,8 @@ const FeedPage = {
           </a>`;
       }
 
+      if (typeof DailyChallenges !== "undefined") DailyChallenges.onCreatePost();
+
       const videoBadge = hasVideo ? '<span class="badge-tag" style="background: #e74c3c20; color: #e74c3c; font-size: 9px; margin-left: 6px;">📹 VÍDEO</span>' : '';
 
       return `
@@ -453,6 +455,8 @@ const FeedPage = {
           user_id: userId,
           created_at: new Date().toISOString(),
         });
+
+        if (typeof DailyChallenges !== "undefined") DailyChallenges.onLikePost();
 
                 // XP pra quem curtiu
         if (!error && typeof XPSystem !== "undefined") {
@@ -540,6 +544,8 @@ const FeedPage = {
       container.appendChild(newComment);
     }
     input.value = "";
+
+    if (typeof DailyChallenges !== "undefined") DailyChallenges.onCommentPost();
 
           if (!error) {
         // XP pra quem comentou

@@ -425,6 +425,7 @@ var WorkDetailPage = {
     } else {
       playerHTML = '<video src="' + url + '" controls autoplay playsinline style="width:100%;max-height:400px;border-radius:10px;background:#000;"></video>';
     }
+    if (typeof DailyChallenges !== "undefined") DailyChallenges.onWatchEpisode();
     App.openModal(ep.title || ("Ep " + (ep.episode_number || "")), playerHTML + (ep.description ? '<div style="margin-top:12px;font-size:13px;color:rgba(244,237,224,0.35);line-height:1.6;">' + ep.description + '</div>' : ''));
   },
 
@@ -555,6 +556,8 @@ var WorkDetailPage = {
           work_id: workId,
           created_at: new Date().toISOString(),
         });
+
+        if (typeof DailyChallenges !== "undefined") DailyChallenges.onFavoriteWork();
         console.log("[WORK] Insert result:", insResult);
         if (insResult.error) { console.error("[WORK] Erro insert:", insResult.error); App.toast("error", "Erro", insResult.error.message); return; }
         this._isFavorited = true;

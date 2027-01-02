@@ -630,6 +630,8 @@ const ReaderPage = {
     for (var i = 0; i < this.allChapters.length; i++) {
       if (this.allChapters[i].id === this.chapter.id) { currentIdx = i; break; }
     }
+    if (typeof DailyChallenges !== "undefined") DailyChallenges.onReadChapter();
+if (typeof DailyChallenges !== "undefined") DailyChallenges.onReadPage(); // por página lida
 
     var hasNext = currentIdx < this.allChapters.length - 1;
     var nextChapter = hasNext ? this.allChapters[currentIdx + 1] : null;

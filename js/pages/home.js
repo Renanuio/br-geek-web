@@ -69,6 +69,12 @@ const HomePage = {
   },
 
   async init() {
+
+    if (typeof DailyChallenges !== "undefined") {
+      await DailyChallenges.init();
+      await DailyChallenges.renderWidget();
+      DailyChallenges.onDailyLogin();
+    }
     try {
       const [works, communities] = await Promise.all([
         Api.getWorks(20).catch(() => []),
