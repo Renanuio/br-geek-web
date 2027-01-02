@@ -54,7 +54,6 @@ const App = {
       if (typeof FeedPage !== "undefined") this.pages.feed = FeedPage;
       if (typeof FramesPage !== "undefined") this.pages.frames = FramesPage;
       if (typeof WorkDetailPage !== "undefined") this.pages.work = WorkDetailPage;
-      if (typeof EpisodesManager !== "undefined") this.pages.episodes = EpisodesManager;
       if (typeof ChapterManager !== "undefined") this.pages.chapters = ChapterManager;
       if (typeof EditProfilePage !== "undefined") this.pages["edit-profile"] = EditProfilePage;
 
@@ -505,8 +504,9 @@ var bellHTML = Notifications.renderBellHTML();
             if (ChapterManager.init) ChapterManager.init(param);
           }
           else if (page === "episodes" && param && typeof EpisodesManager !== "undefined") {
-            container.innerHTML = EpisodesManager.render(param);
-            if (EpisodesManager.init) EpisodesManager.init(param);
+            // EpisodesManager.render() já cuida do próprio rendering via App.renderInMain()
+            container.innerHTML = '<div style="text-align:center;padding:60px;"><div style="width:28px;height:28px;border:3px solid rgba(255,255,255,0.08);border-top-color:#FF5C4D;border-radius:50%;margin:0 auto 12px;animation:spin 0.8s linear infinite;"></div><div style="color:rgba(255,255,255,0.3);font-size:13px;">Carregando...</div></div>';
+            EpisodesManager.render(param);
           }
 
           // ═══ PÁGINAS NORMAIS ═══
