@@ -2,7 +2,7 @@
 //  BR-GEEK — WORK DETAIL PAGE (v2 - debug)
 // ═══════════════════════════════════════════
 
-const WorkDetailPage = {
+var WorkDetailPage = {
   work: null,
   chapters: [],
   animeEpisodes: [],
@@ -491,5 +491,8 @@ const WorkDetailPage = {
     App.toast("success", "Salvo!", "Adicionado à sua biblioteca");
   },
 };
+
+// Garante que sobrescreve qualquer versão anterior
+window.WorkDetailPage = WorkDetailPage;
 
 console.log("[WORK v2] Página de Detalhes da Obra carregada!");
