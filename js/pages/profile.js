@@ -48,14 +48,16 @@ const UserProfile = {
     this.currentUser = me;
 
     _sb.from("profiles").select("*").eq("id", userId).maybeSingle().then(function(result) {
-      if (!result.data) {
-        App.renderInMain(
-          '<div style="text-align:center;padding:80px 20px;">' +
-            '<i class="ph ph-user-x" style="font-size:80px;color:rgba(255,255,255,0.1);"></i>' +
-            '<div style="font-size:22px;font-weight:800;color:rgba(255,255,255,0.4);margin-top:16px;">Usuário não encontrado</div>' +
-            '<a href="#/home" style="display:inline-block;margin-top:20px;padding:12px 24px;border-radius:12px;background:rgba(255,92,77,0.15);color:#FF5C4D;text-decoration:none;font-weight:700;">← Voltar</a>' +
-          '</div>'
-        );
+           if (!result.data) {
+        var container = document.getElementById("page-container");
+        if (container) {
+          container.innerHTML =
+            '<div style="text-align:center;padding:80px 20px;">' +
+              '<i class="ph ph-user-x" style="font-size:80px;color:rgba(255,255,255,0.1);"></i>' +
+              '<div style="font-size:22px;font-weight:800;color:rgba(255,255,255,0.4);margin-top:16px;">Usuário não encontrado</div>' +
+              '<a href="#/home" style="display:inline-block;margin-top:20px;padding:12px 24px;border-radius:12px;background:rgba(255,92,77,0.15);color:#FF5C4D;text-decoration:none;font-weight:700;">← Voltar</a>' +
+            '</div>';
+        }
         return;
       }
 
@@ -234,7 +236,8 @@ const UserProfile = {
       <div style="height: 40px;"></div>
     </div>`;
 
-    App.renderInMain(html);
+        var container = document.getElementById("page-container");
+    if (container) container.innerHTML = html;
 
     setTimeout(function() {
       self.loadStats(u.id);

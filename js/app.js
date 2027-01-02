@@ -45,6 +45,7 @@ const App = {
         this.pages.register = AuthPage;
         this.pages.recover = AuthPage;
       }
+      if (typeof UserProfile !== "undefined") this.pages.profile = UserProfile;
       if (typeof FavoritesPage !== "undefined") this.pages.favorites = FavoritesPage;
       if (typeof CreatePage !== "undefined") this.pages.create = CreatePage;
       if (typeof CommunityPage !== "undefined") this.pages.community = CommunityPage;
@@ -300,12 +301,23 @@ var bellHTML = Notifications.renderBellHTML();
         this.currentPage = "notifications";
         return;
       }
-      // Perfil de outro usuário
-      if (page === "user") {
+            // Perfil próprio — usa UserProfile
+      if (page === "profile") {
         if (!this.isLoggedIn()) { window.location.hash = "#/login"; return; }
-        this.handleAuthAndRender("user", false);
-        if (typeof UserProfile !== "undefined") UserProfile.render(param);
-        this.currentPage = "user";
+        this.handleAuthAndRender("profile", false);
+        this.renderNav();
+        var container = document.getElementById("page-container");
+        if (container && typeof UserProfile !== "undefined") {
+          container.style.opacity = "0";
+          container.style.transform = "translateY(20px)";
+          setTimeout(function() {
+            UserProfile.render(localStorage.getItem("brgeek_user_id") || "");
+            container.style.opacity = "1";
+            container.style.transform = "translateY(0)";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }, 150);
+        }
+        this.currentPage = "profile";
         return;
       }
 
