@@ -69,6 +69,11 @@
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/daisy-bridge.css">
 <link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/pages/auth.css">
+<link rel="stylesheet" href="css/pages/community.css">
+<link rel="stylesheet" href="css/pages/create.css">
+<link rel="stylesheet" href="css/pages/daisy-bridge.css">
+<link rel="stylesheet" href="css/pages/reader.css">
 
   <!-- Favicon -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
@@ -326,34 +331,33 @@
     <!-- Main Content -->
     <main id="main-content" class="main-content">
       <!-- Top Bar -->
-      <header class="topbar">
-        <button class="topbar-menu-btn" id="menu-toggle">
-          <i class="ph ph-list"></i>
-        </button>
+    <header class="topbar">
+  <button class="topbar-menu-btn" id="menu-toggle">
+    <i class="ph ph-list"></i>
+  </button>
 
-        <div class="topbar-search">
-          <i class="ph ph-magnifying-glass"></i>
-          <input type="text" placeholder="Buscar mangás, animes, HQs..." id="global-search">
-          <kbd>Ctrl+K</kbd>
-        </div>
+  <div class="topbar-search">
+    <i class="ph ph-magnifying-glass"></i>
+    <input type="text" placeholder="Buscar mangás, animes, HQs..." id="global-search">
+    <kbd>Ctrl+K</kbd>
+  </div>
 
-        <div class="topbar-actions">
-          <button class="topbar-btn" id="notifications-btn">
-            <i class="ph ph-bell"></i>
-            <span class="badge" id="notif-count">0</span>
-          </button>
-          <button class="topbar-btn" id="messages-btn" onclick="window.location.hash='#/messages'">
-            <i class="ph ph-chat-circle-dots"></i>
-            <span class="badge" id="msg-count">0</span>
-          </button>
+  <div class="topbar-actions">
+    <!-- Sino de notificações (injetado pelo Notifications.renderBellHTML) -->
+    <div id="notif-bell-container"></div>
 
-          <div id="notif-bell-container"></div>
-          
-                    <button class="topbar-avatar" id="profile-btn">
-            <div id="user-avatar" style="width:36px;height:36px;"></div>
-          </button>
-        </div>
-      </header>
+    <!-- Mensagens -->
+    <button class="topbar-btn" id="messages-btn" onclick="window.location.hash='#/messages'">
+      <i class="ph ph-chat-circle-dots"></i>
+      <span class="badge" id="msg-count">0</span>
+    </button>
+
+    <!-- Avatar -->
+    <button class="topbar-avatar" id="profile-btn" onclick="window.location.hash='#/profile'">
+      <div id="user-avatar" style="width:36px;height:36px;"></div>
+    </button>
+  </div>
+</header>
 
       <!-- Page Container -->
       <div id="page-container" class="page-container">

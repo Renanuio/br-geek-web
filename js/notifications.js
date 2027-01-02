@@ -1,35 +1,29 @@
 // ═══════════════════════════════════════════
-//  BR-GEEK — NOTIFICATIONS SYSTEM
-//  Sistema completo de notificações
+//  BR-GEEK — NOTIFICATIONS SYSTEM (v2 limpo)
 // ═══════════════════════════════════════════
 
 const Notifications = {
 
-  // ═══ Estado ═══
   list: [],
   unreadCount: 0,
   isOpen: false,
   pollInterval: null,
   currentFilter: "all",
 
-  // ═══ Tipos de notificação ═══
   types: {
-    follower:    { icon: "user-plus",       color: "follower",    label: "Seguidor" },
-    like:        { icon: "heart",           color: "like",        label: "Curtida" },
-    comment:     { icon: "chat-circle",     color: "comment",     label: "Comentário" },
-    mention:     { icon: "at",              color: "mention",     label: "Menção" },
-    chapter:     { icon: "book-open",       color: "chapter",     label: "Capítulo" },
-    system:      { icon: "bell-ringing",    color: "system",      label: "Sistema" },
-    shop:        { icon: "shopping-cart",   color: "shop",        label: "Loja" },
-    achievement: { icon: "trophy",          color: "achievement", label: "Conquista" },
-    message:     { icon: "envelope",        color: "message",     label: "Mensagem" },
-    level:       { icon: "lightning",       color: "level",       label: "Nível" },
+    follower:    { icon: "user-plus",     color: "#3B82F6", label: "Seguidor" },
+    like:        { icon: "heart",         color: "#FF5C4D", label: "Curtida" },
+    comment:     { icon: "chat-circle",   color: "#2ECC71", label: "Comentário" },
+    mention:     { icon: "at",            color: "#A78BFA", label: "Menção" },
+    chapter:     { icon: "book-open",     color: "#FFB84D", label: "Capítulo" },
+    system:      { icon: "bell-ringing",  color: "#3B82F6", label: "Sistema" },
+    shop:        { icon: "shopping-cart", color: "#EC4899", label: "Loja" },
+    achievement: { icon: "trophy",        color: "#FFD700", label: "Conquista" },
+    message:     { icon: "envelope",      color: "#38BDF8", label: "Mensagem" },
+    level:       { icon: "lightning",     color: "#FFB84D", label: "Nível" },
   },
 
-  // ═══════════════════════════════════════
-  //  INICIALIZAÇÃO
-  // ═══════════════════════════════════════
-
+  // ═══ INIT ═══
   init: async function() {
     var userId = Api.getUserId();
     if (!userId) return;
@@ -37,110 +31,62 @@ const Notifications = {
     await this.loadUnreadCount();
     this.updateBellBadge();
 
-    // Polling a cada 30 segundos
     var self = this;
     this.pollInterval = setInterval(function() {
-      self.loadUnreadCount().then(function() {
-        self.updateBellBadge();
-      });
+      self.loadUnreadCount().then(function() { self.updateBellBadge(); });
     }, 30000);
 
-    // Fecha dropdown ao clicar fora
     document.addEventListener("click", function(e) {
       if (Notifications.isOpen) {
-        var dropdown = document.getElementById("notif-dropdown");
+        var dd = document.getElementById("notif-dropdown");
         var bell = document.getElementById("notif-bell");
-        if (dropdown && !dropdown.contains(e.target) && (!bell || !bell.contains(e.target))) {
+        if (dd && !dd.contains(e.target) && (!bell || !bell.contains(e.target))) {
           Notifications.closeDropdown();
         }
       }
     });
+
+    console.log("[NOTIF] Sistema inicializado. Não lidas:", this.unreadCount);
   },
 
   destroy: function() {
-    if (this.pollInterval) {
-      clearInterval(this.pollInterval);
-      this.pollInterval = null;
-    }
+    if (this.pollInterval) { clearInterval(this.pollInterval); this.pollInterval = null; }
   },
 
-  // ═══════════════════════════════════════
-  //  CARREGA CONTAGEM DE NÃO LIDAS
-  // ═══════════════════════════════════════
-
+  // ═══ CONTAGEM ═══
   loadUnreadCount: async function() {
     var userId = Api.getUserId();
     if (!userId || typeof _sb === "undefined") return;
-
     try {
-      var result = await _sb
-        .from("notifications")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", userId)
-        .eq("read", false);
-
+      var result = await _sb.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("read", false);
       this.unreadCount = result.count || 0;
-    } catch (e) {
-      console.error("[NOTIF] Erro ao contar:", e);
-    }
+    } catch (e) { console.error("[NOTIF] Erro count:", e); }
   },
 
-  // ═══════════════════════════════════════
-  //  CARREGA NOTIFICAÇÕES
-  // ═══════════════════════════════════════
-
+  // ═══ CARREGA ═══
   loadNotifications: async function(limit) {
     var userId = Api.getUserId();
     if (!userId || typeof _sb === "undefined") return [];
-
     try {
-      var result = await _sb
-        .from("notifications")
-        .select("*")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false })
-        .limit(limit || 30);
-
+      var result = await _sb.from("notifications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(limit || 30);
       this.list = result.data || [];
 
-      // Busca avatares dos remetentes
       var fromIds = [];
-      this.list.forEach(function(n) {
-        if (n.from_user_id && fromIds.indexOf(n.from_user_id) === -1) {
-          fromIds.push(n.from_user_id);
-        }
-      });
+      this.list.forEach(function(n) { if (n.from_user_id && fromIds.indexOf(n.from_user_id) === -1) fromIds.push(n.from_user_id); });
 
       if (fromIds.length > 0) {
-        var profilesResult = await _sb
-          .from("profiles")
-          .select("id, name, username, avatar")
-          .in("id", fromIds);
-
-        var profilesMap = {};
-        (profilesResult.data || []).forEach(function(p) {
-          profilesMap[p.id] = p;
-        });
-
-        this.list.forEach(function(n) {
-          n.from_user = profilesMap[n.from_user_id] || null;
-        });
+        var pr = await _sb.from("profiles").select("id, name, username, avatar").in("id", fromIds);
+        var map = {};
+        (pr.data || []).forEach(function(p) { map[p.id] = p; });
+        this.list.forEach(function(n) { n.from_user = map[n.from_user_id] || null; });
       }
-
       return this.list;
-    } catch (e) {
-      console.error("[NOTIF] Erro ao carregar:", e);
-      return [];
-    }
+    } catch (e) { console.error("[NOTIF] Erro load:", e); return []; }
   },
 
-  // ═══════════════════════════════════════
-  //  CRIA UMA NOTIFICAÇÃO (helper pra outros módulos)
-  // ═══════════════════════════════════════
-
+  // ═══ CRIA ═══
   create: async function(data) {
     if (typeof _sb === "undefined") return;
-
     try {
       await _sb.from("notifications").insert({
         id: "notif-" + Date.now() + "-" + Math.random().toString(36).substr(2, 5),
@@ -154,419 +100,204 @@ const Notifications = {
         read: false,
         created_at: new Date().toISOString(),
       });
-
-      console.log("[NOTIF] Criada:", data.type, "→", data.user_id);
-    } catch (e) {
-      console.error("[NOTIF] Erro ao criar:", e);
-    }
+    } catch (e) { console.error("[NOTIF] Erro create:", e); }
   },
 
-  // ═══════════════════════════════════════
-  //  MARCA COMO LIDA
-  // ═══════════════════════════════════════
-
+  // ═══ MARCA LIDA ═══
   markAsRead: async function(notifId) {
     if (typeof _sb === "undefined") return;
-
     try {
-      await _sb
-        .from("notifications")
-        .update({ read: true })
-        .eq("id", notifId);
-
-      // Atualiza localmente
+      await _sb.from("notifications").update({ read: true }).eq("id", notifId);
       for (var i = 0; i < this.list.length; i++) {
-        if (this.list[i].id === notifId) {
-          if (!this.list[i].read) {
-            this.list[i].read = true;
-            this.unreadCount = Math.max(0, this.unreadCount - 1);
-          }
+        if (this.list[i].id === notifId && !this.list[i].read) {
+          this.list[i].read = true;
+          this.unreadCount = Math.max(0, this.unreadCount - 1);
           break;
         }
       }
-
       this.updateBellBadge();
-    } catch (e) {
-      console.error("[NOTIF] Erro ao marcar:", e);
-    }
+    } catch (e) { console.error("[NOTIF] Erro mark:", e); }
   },
-
-  // ═══════════════════════════════════════
-  //  MARCA TODAS COMO LIDAS
-  // ═══════════════════════════════════════
 
   markAllAsRead: async function() {
     var userId = Api.getUserId();
     if (!userId || typeof _sb === "undefined") return;
-
     try {
-      await _sb
-        .from("notifications")
-        .update({ read: true })
-        .eq("user_id", userId)
-        .eq("read", false);
-
+      await _sb.from("notifications").update({ read: true }).eq("user_id", userId).eq("read", false);
       this.list.forEach(function(n) { n.read = true; });
       this.unreadCount = 0;
       this.updateBellBadge();
-
       App.toast("success", "Tudo limpo! ✅", "Todas marcadas como lidas");
-    } catch (e) {
-      console.error("[NOTIF] Erro:", e);
-    }
+    } catch (e) { console.error("[NOTIF] Erro:", e); }
   },
-
-  // ═══════════════════════════════════════
-  //  DELETA NOTIFICAÇÃO
-  // ═══════════════════════════════════════
 
   deleteNotif: async function(notifId) {
     if (typeof _sb === "undefined") return;
-
     try {
-      await _sb
-        .from("notifications")
-        .delete()
-        .eq("id", notifId);
-
-      // Remove da lista local
+      await _sb.from("notifications").delete().eq("id", notifId);
       this.list = this.list.filter(function(n) { return n.id !== notifId; });
-
-      // Re-renderiza
       if (this.isOpen) this.renderDropdownList();
       this.renderPageList();
-    } catch (e) {
-      console.error("[NOTIF] Erro ao deletar:", e);
-    }
+    } catch (e) { console.error("[NOTIF] Erro delete:", e); }
   },
 
-  // ═══════════════════════════════════════
-  //  ATUALIZA BADGE DO SININHO
-  // ═══════════════════════════════════════
-
+  // ═══ BADGE ═══
   updateBellBadge: function() {
     var badge = document.getElementById("notif-badge");
     var bell = document.getElementById("notif-bell");
-
     if (badge) {
       if (this.unreadCount > 0) {
         badge.textContent = this.unreadCount > 99 ? "99+" : this.unreadCount;
         badge.classList.remove("hidden");
-        badge.style.animation = "none";
-        badge.offsetHeight; // reflow
-        badge.style.animation = "";
+        badge.style.display = "flex";
       } else {
         badge.classList.add("hidden");
+        badge.style.display = "none";
       }
     }
-
     if (bell) {
-      if (this.unreadCount > 0) {
-        bell.classList.add("has-unread");
-      } else {
-        bell.classList.remove("has-unread");
-      }
+      if (this.unreadCount > 0) bell.classList.add("has-unread");
+      else bell.classList.remove("has-unread");
     }
   },
 
-  // ═══════════════════════════════════════
-  //  TOGGLE DROPDOWN
-  // ═══════════════════════════════════════
-
+  // ═══ DROPDOWN ═══
   toggleDropdown: async function() {
-    if (this.isOpen) {
-      this.closeDropdown();
-    } else {
-      await this.openDropdown();
-    }
+    if (this.isOpen) this.closeDropdown();
+    else await this.openDropdown();
   },
 
   openDropdown: async function() {
     var dropdown = document.getElementById("notif-dropdown");
     if (!dropdown) return;
-
     this.isOpen = true;
-    dropdown.classList.add("open");
-
-    // Carrega notificações
+    dropdown.style.display = "block";
     await this.loadNotifications(15);
     this.renderDropdownList();
   },
 
   closeDropdown: function() {
     var dropdown = document.getElementById("notif-dropdown");
-    if (dropdown) dropdown.classList.remove("open");
+    if (dropdown) dropdown.style.display = "none";
     this.isOpen = false;
   },
-
-  // ═══════════════════════════════════════
-  //  RENDER DROPDOWN LIST
-  // ═══════════════════════════════════════
 
   renderDropdownList: function() {
     var container = document.getElementById("notif-dropdown-list");
     if (!container) return;
-
     if (this.list.length === 0) {
-      container.innerHTML = `
-        <div class="notif-empty" style="padding:40px 20px;">
-          <div class="notif-empty-icon">🔔</div>
-          <div class="notif-empty-title">Tudo tranquilo!</div>
-          <div class="notif-empty-msg">Nenhuma notificação ainda</div>
-        </div>
-      `;
+      container.innerHTML = '<div style="text-align:center;padding:40px 20px;"><div style="width:50px;height:50px;border-radius:14px;background:rgba(244,237,224,0.03);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;"><i class="ph ph-bell-slash" style="font-size:26px;color:rgba(244,237,224,0.1);"></i></div><div style="font-size:14px;font-weight:700;color:rgba(244,237,224,0.25);">Tudo tranquilo</div><div style="font-size:11px;color:rgba(244,237,224,0.12);margin-top:4px;">Nenhuma notificação</div></div>';
       return;
     }
-
     var self = this;
-    container.innerHTML = this.list.map(function(n) {
-      return self.renderNotifItem(n);
-    }).join("");
-
-    // Atualiza header count
+    container.innerHTML = this.list.map(function(n) { return self.renderNotifItem(n); }).join("");
     var countEl = document.getElementById("notif-header-count");
-    if (countEl) {
-      countEl.textContent = this.unreadCount > 0 ? this.unreadCount : "";
-      countEl.style.display = this.unreadCount > 0 ? "" : "none";
-    }
+    if (countEl) { countEl.textContent = this.unreadCount > 0 ? this.unreadCount : ""; countEl.style.display = this.unreadCount > 0 ? "" : "none"; }
   },
-
-  // ═══════════════════════════════════════
-  //  RENDER UM ITEM DE NOTIFICAÇÃO
-  // ═══════════════════════════════════════
 
   renderNotifItem: function(n) {
     var typeInfo = this.types[n.type] || this.types.system;
     var isUnread = !n.read;
     var timeAgo = (typeof Utils !== "undefined" && Utils.timeAgo) ? Utils.timeAgo(n.created_at) : "";
 
-    // Avatar ou ícone
     var avatarHTML = "";
     if (n.from_user && n.from_user.avatar) {
-      var avatarSrc = n.from_user.avatar.startsWith("data:") ? n.from_user.avatar : (Utils.safeImage ? Utils.safeImage(n.from_user.avatar) : n.from_user.avatar);
-      avatarHTML = '<div class="notif-avatar"><img src="' + avatarSrc + '" alt=""></div>';
+      var src = n.from_user.avatar.startsWith("data:") ? n.from_user.avatar : n.from_user.avatar;
+      avatarHTML = '<div style="width:38px;height:38px;border-radius:10px;overflow:hidden;flex-shrink:0;"><img src="' + src + '" style="width:100%;height:100%;object-fit:cover;"></div>';
     } else if (n.from_user) {
-      var seed = (n.from_user.name || n.from_user.id || "user").replace(/\s/g, "");
-      avatarHTML = '<div class="notif-avatar"><img src="https://api.dicebear.com/9.x/adventurer/svg?seed=' + seed + '" alt=""></div>';
+      var seed = (n.from_user.name || "user").replace(/\s/g, "");
+      avatarHTML = '<div style="width:38px;height:38px;border-radius:10px;overflow:hidden;flex-shrink:0;"><img src="https://api.dicebear.com/9.x/adventurer/svg?seed=' + seed + '" style="width:100%;height:100%;object-fit:cover;"></div>';
     } else {
-      avatarHTML = '<div class="notif-avatar-icon notif-type-' + typeInfo.color + '"><i class="ph ph-' + typeInfo.icon + '"></i></div>';
+      avatarHTML = '<div style="width:38px;height:38px;border-radius:10px;background:' + typeInfo.color + '12;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="ph ph-' + typeInfo.icon + '" style="font-size:18px;color:' + typeInfo.color + ';"></i></div>';
     }
 
-    // Texto
     var fromName = n.from_user ? (n.from_user.name || "Alguém") : "";
     var textHTML = n.message || "";
     if (fromName && textHTML.indexOf(fromName) === -1) {
-      textHTML = '<strong>' + (typeof Utils !== "undefined" ? Utils.escapeHtml(fromName) : fromName) + '</strong> ' + textHTML;
+      textHTML = '<strong style="color:#F4EDE0;">' + (typeof Utils !== "undefined" ? Utils.escapeHtml(fromName) : fromName) + '</strong> ' + textHTML;
     }
 
-    return `
-      <div class="notif-item ${isUnread ? "unread" : ""}" onclick="Notifications.onClickNotif('${n.id}', '${n.link || ""}')">
-        ${avatarHTML}
-        <div class="notif-content">
-          <div class="notif-text">${textHTML}</div>
-          <div class="notif-time">${timeAgo}</div>
-        </div>
-        <button class="notif-delete" onclick="event.stopPropagation(); Notifications.deleteNotif('${n.id}')">
-          <i class="ph ph-x"></i>
-        </button>
-      </div>
-    `;
+    return '<div onclick="Notifications.onClickNotif(\'' + n.id + '\',\'' + (n.link || "") + '\')" style="display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;transition:all 0.15s;border-left:3px solid ' + (isUnread ? '#FF5C4D' : 'transparent') + ';background:' + (isUnread ? 'rgba(255,92,77,0.03)' : 'transparent') + ';" onmouseover="this.style.background=\'rgba(244,237,224,0.03)\'" onmouseout="this.style.background=\'' + (isUnread ? 'rgba(255,92,77,0.03)' : 'transparent') + '\'">' +
+      avatarHTML +
+      '<div style="flex:1;min-width:0;"><div style="font-size:13px;color:rgba(244,237,224,0.6);line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">' + textHTML + '</div>' +
+      '<div style="font-size:10px;color:rgba(244,237,224,0.2);margin-top:2px;">' + timeAgo + '</div></div>' +
+      (isUnread ? '<div style="width:8px;height:8px;border-radius:50%;background:#FF5C4D;flex-shrink:0;"></div>' : '') +
+    '</div>';
   },
 
-  // ═══════════════════════════════════════
-  //  CLICK NA NOTIFICAÇÃO
-  // ═══════════════════════════════════════
-
   onClickNotif: function(notifId, link) {
-    // Marca como lida
     this.markAsRead(notifId);
-
-    // Navega se tiver link
-    if (link) {
-      window.location.hash = link;
-    }
-
-    // Fecha dropdown
+    if (link) window.location.hash = link;
     this.closeDropdown();
   },
 
-  // ═══════════════════════════════════════
-  //  HTML DO SININHO (pra colocar na topbar)
-  // ═══════════════════════════════════════
-
+  // ═══ HTML DO SINO ═══
   renderBellHTML: function() {
-    return `
-      <div style="position:relative;">
-        <div class="notif-bell" id="notif-bell" onclick="Notifications.toggleDropdown()">
-          <i class="ph ph-bell" style="font-size: 20px;"></i>
-          <span class="notif-badge hidden" id="notif-badge">0</span>
-        </div>
-
-        <!-- DROPDOWN -->
-        <div class="notif-dropdown" id="notif-dropdown">
-          <div class="notif-dropdown-header">
-            <div class="notif-dropdown-title">
-              <i class="ph ph-bell" style="color: #FF5C4D;"></i>
-              Notificações
-              <span class="count" id="notif-header-count" style="display:none;">0</span>
-            </div>
-            <button class="notif-mark-all" onclick="Notifications.markAllAsRead(); Notifications.renderDropdownList();">
-              Marcar todas lidas
-            </button>
-          </div>
-          <div class="notif-dropdown-list" id="notif-dropdown-list">
-            <div style="text-align:center;padding:30px;">
-              <div style="font-size:13px;color:rgba(244,237,224,0.3);">Carregando...</div>
-            </div>
-          </div>
-          <div class="notif-dropdown-footer">
-            <a href="#/notifications" class="notif-view-all" onclick="Notifications.closeDropdown();">
-              Ver todas <i class="ph ph-arrow-right"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-    `;
+    return '<div style="position:relative;" id="notif-wrapper">' +
+      '<div id="notif-bell" onclick="Notifications.toggleDropdown()" style="width:40px;height:40px;border-radius:12px;border:1px solid rgba(244,237,224,0.08);background:rgba(244,237,224,0.03);color:rgba(244,237,224,0.4);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;transition:all 0.2s;" onmouseover="this.style.color=\'#F4EDE0\';this.style.borderColor=\'rgba(244,237,224,0.15)\'" onmouseout="this.style.color=\'rgba(244,237,224,0.4)\';this.style.borderColor=\'rgba(244,237,224,0.08)\'">' +
+        '<i class="ph ph-bell" style="font-size:20px;"></i>' +
+        '<span id="notif-badge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#FF5C4D;color:#fff;font-size:10px;font-weight:800;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 2px 8px rgba(255,92,77,0.4);">0</span>' +
+      '</div>' +
+      '<div id="notif-dropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;width:360px;max-height:480px;border-radius:16px;background:#0f1a30;border:1px solid rgba(244,237,224,0.08);box-shadow:0 20px 60px rgba(0,0,0,0.5);overflow:hidden;z-index:9999;">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid rgba(244,237,224,0.06);">' +
+          '<div style="font-size:15px;font-weight:800;color:#F4EDE0;display:flex;align-items:center;gap:8px;">Notificações <span id="notif-header-count" style="display:none;padding:2px 8px;border-radius:6px;background:rgba(255,92,77,0.15);color:#FF5C4D;font-size:11px;font-weight:800;">0</span></div>' +
+          '<button onclick="Notifications.markAllAsRead();Notifications.renderDropdownList();" style="padding:4px 10px;border-radius:6px;border:none;background:rgba(255,92,77,0.08);color:#FF5C4D;font-size:11px;font-weight:700;cursor:pointer;">Limpar tudo</button>' +
+        '</div>' +
+        '<div id="notif-dropdown-list" style="max-height:350px;overflow-y:auto;"></div>' +
+        '<div style="padding:10px 18px;border-top:1px solid rgba(244,237,224,0.04);text-align:center;"><a href="#/notifications" onclick="Notifications.closeDropdown();" style="color:#FF5C4D;font-size:12px;font-weight:700;text-decoration:none;">Ver todas →</a></div>' +
+      '</div>' +
+    '</div>';
   },
 
-  // ═══════════════════════════════════════
-  //  HELPERS — Criam notificações automáticas
-  // ═══════════════════════════════════════
-
-  notifyNewFollower: async function(targetUserId, fromUserId, fromName) {
+  // ═══ HELPERS — criar notificações ═══
+  notifyNewFollower: async function(targetUserId, fromUserId) {
     if (targetUserId === fromUserId) return;
-    await this.create({
-      user_id: targetUserId,
-      from_user_id: fromUserId,
-      type: "follower",
-      title: "Novo seguidor",
-      message: "começou a seguir você",
-      link: "#/user/" + fromUserId,
-    });
+    await this.create({ user_id: targetUserId, from_user_id: fromUserId, type: "follower", title: "Novo seguidor", message: "começou a seguir você", link: "#/user/" + fromUserId });
   },
 
-  notifyLike: async function(targetUserId, fromUserId, fromName, postId) {
+  notifyLike: async function(targetUserId, fromUserId, postId) {
     if (targetUserId === fromUserId) return;
-    await this.create({
-      user_id: targetUserId,
-      from_user_id: fromUserId,
-      type: "like",
-      title: "Nova curtida",
-      message: "curtiu sua publicação",
-      link: "#/post/" + postId,
-    });
+    await this.create({ user_id: targetUserId, from_user_id: fromUserId, type: "like", title: "Nova curtida", message: "curtiu sua publicação", link: "#/feed" });
   },
 
-  notifyComment: async function(targetUserId, fromUserId, fromName, postId) {
+  notifyComment: async function(targetUserId, fromUserId, postId) {
     if (targetUserId === fromUserId) return;
-    await this.create({
-      user_id: targetUserId,
-      from_user_id: fromUserId,
-      type: "comment",
-      title: "Novo comentário",
-      message: "comentou na sua publicação",
-      link: "#/post/" + postId,
-    });
+    await this.create({ user_id: targetUserId, from_user_id: fromUserId, type: "comment", title: "Novo comentário", message: "comentou na sua publicação", link: "#/feed" });
   },
 
   notifyNewChapter: async function(followerIds, authorId, workTitle, workId, chapterNumber) {
     var self = this;
-    followerIds.forEach(async function(followerId) {
-      if (followerId === authorId) return;
-      await self.create({
-        user_id: followerId,
-        from_user_id: authorId,
-        type: "chapter",
-        title: "Novo capítulo",
-        message: "publicou o capítulo " + chapterNumber + " de <strong>" + workTitle + "</strong>",
-        link: "#/work/" + workId,
-      });
+    (followerIds || []).forEach(async function(fid) {
+      if (fid === authorId) return;
+      await self.create({ user_id: fid, from_user_id: authorId, type: "chapter", title: "Novo capítulo", message: "publicou o cap " + chapterNumber + " de <strong>" + workTitle + "</strong>", link: "#/work/" + workId });
     });
   },
 
   notifyLevelUp: async function(userId, newLevel) {
-    await this.create({
-      user_id: userId,
-      type: "level",
-      title: "Subiu de nível!",
-      message: "Parabéns! Você chegou ao <strong>Nível " + newLevel + "</strong> 🎉",
-      link: "#/profile",
-    });
+    await this.create({ user_id: userId, type: "level", title: "Subiu de nível", message: "Chegou ao <strong>Nível " + newLevel + "</strong> 🎉", link: "#/profile" });
   },
 
   notifyShopPurchase: async function(userId, itemName) {
-    await this.create({
-      user_id: userId,
-      type: "shop",
-      title: "Compra realizada",
-      message: "Você adquiriu <strong>" + itemName + "</strong>! Equipe no seu perfil.",
-      link: "#/profile",
-    });
+    await this.create({ user_id: userId, type: "shop", title: "Compra feita", message: "Você pegou <strong>" + itemName + "</strong>", link: "#/profile" });
   },
 
   notifyWelcome: async function(userId, userName) {
-    await this.create({
-      user_id: userId,
-      type: "system",
-      title: "Bem-vindo!",
-      message: "Bem-vindo ao BR-GEEK, <strong>" + userName + "</strong>! Explore a comunidade geek 🎮",
-      link: "#/home",
-    });
+    await this.create({ user_id: userId, type: "system", title: "Bem-vindo", message: "Bem-vindo ao BR-GEEK, <strong>" + userName + "</strong>!", link: "#/home" });
   },
 
-  // ═══════════════════════════════════════
-  //  PÁGINA COMPLETA DE NOTIFICAÇÕES
-  // ═══════════════════════════════════════
-
+  // ═══ PÁGINA COMPLETA ═══
   renderPage: function() {
-    return `
-      <div class="notif-page">
-        <div class="notif-page-header">
-          <div class="notif-page-title">
-            <i class="ph ph-bell" style="color: #FF5C4D; font-size: 28px;"></i>
-            Notificações
-          </div>
-          <div class="notif-page-actions">
-            <button onclick="Notifications.markAllAsRead(); Notifications.renderPageList();"
-              style="padding: 8px 16px; border-radius: 10px; background: rgba(255,92,77,0.1); border: 1px solid rgba(255,92,77,0.2); color: #FF5C4D; font-size: 12px; font-weight: 700; cursor: pointer; font-family: var(--font-display);">
-              <i class="ph ph-checks"></i> Marcar todas
-            </button>
-          </div>
-        </div>
-
-        <!-- FILTROS -->
-        <div class="notif-page-filters">
-          <button class="notif-filter-btn active" data-filter="all" onclick="Notifications.filterPage('all')">
-            <i class="ph ph-bell"></i> Todas
-          </button>
-          <button class="notif-filter-btn" data-filter="follower" onclick="Notifications.filterPage('follower')">
-            <i class="ph ph-user-plus"></i> Seguidores
-          </button>
-          <button class="notif-filter-btn" data-filter="like" onclick="Notifications.filterPage('like')">
-            <i class="ph ph-heart"></i> Curtidas
-          </button>
-          <button class="notif-filter-btn" data-filter="comment" onclick="Notifications.filterPage('comment')">
-            <i class="ph ph-chat-circle"></i> Comentários
-          </button>
-          <button class="notif-filter-btn" data-filter="chapter" onclick="Notifications.filterPage('chapter')">
-            <i class="ph ph-book-open"></i> Capítulos
-          </button>
-          <button class="notif-filter-btn" data-filter="system" onclick="Notifications.filterPage('system')">
-            <i class="ph ph-gear"></i> Sistema
-          </button>
-          <button class="notif-filter-btn" data-filter="unread" onclick="Notifications.filterPage('unread')">
-            <i class="ph ph-circle"></i> Não lidas
-          </button>
-        </div>
-
-        <!-- LISTA -->
-        <div class="notif-page-list" id="notif-page-list">
-          <div style="text-align:center;padding:40px;">
-            <div style="font-size:13px;color:rgba(244,237,224,0.3);">Carregando...</div>
-          </div>
-        </div>
-      </div>
-    `;
+    return '<div style="max-width:700px;margin:0 auto;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">' +
+        '<div style="display:flex;align-items:center;gap:12px;"><div style="width:4px;height:28px;border-radius:2px;background:#FF5C4D;"></div><div style="font-size:24px;font-weight:900;color:#F4EDE0;">Notificações</div></div>' +
+        '<button onclick="Notifications.markAllAsRead();Notifications.renderPageList();" style="padding:8px 16px;border-radius:10px;background:rgba(255,92,77,0.08);border:1px solid rgba(255,92,77,0.15);color:#FF5C4D;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;"><i class="ph ph-checks"></i> Limpar tudo</button>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;" id="notif-filters">' +
+        [{id:"all",icon:"bell",label:"Todas"},{id:"follower",icon:"user-plus",label:"Seguidores"},{id:"like",icon:"heart",label:"Curtidas"},{id:"comment",icon:"chat-circle",label:"Comentários"},{id:"chapter",icon:"book-open",label:"Capítulos"},{id:"system",icon:"gear",label:"Sistema"},{id:"unread",icon:"circle",label:"Não lidas"}].map(function(f) {
+          return '<button onclick="Notifications.filterPage(\'' + f.id + '\')" class="notif-flt" data-filter="' + f.id + '" style="padding:7px 14px;border-radius:8px;border:1px solid ' + (f.id === "all" ? "rgba(255,92,77,0.3)" : "rgba(244,237,224,0.06)") + ';background:' + (f.id === "all" ? "rgba(255,92,77,0.08)" : "transparent") + ';color:' + (f.id === "all" ? "#FF5C4D" : "rgba(244,237,224,0.3)") + ';font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all 0.2s;"><i class="ph ph-' + f.icon + '"></i> ' + f.label + '</button>';
+        }).join("") +
+      '</div>' +
+      '<div id="notif-page-list"></div></div>';
   },
 
   initPage: async function() {
@@ -576,45 +307,13 @@ const Notifications = {
 
   filterPage: function(filter) {
     this.currentFilter = filter;
-
-    document.querySelectorAll(".notif-filter-btn").forEach(function(btn) {
-      btn.classList.toggle("active", btn.dataset.filter === filter);
+    document.querySelectorAll(".notif-flt").forEach(function(btn) {
+      var isActive = btn.dataset.filter === filter;
+      btn.style.borderColor = isActive ? "rgba(255,92,77,0.3)" : "rgba(244,237,224,0.06)";
+      btn.style.background = isActive ? "rgba(255,92,77,0.08)" : "transparent";
+      btn.style.color = isActive ? "#FF5C4D" : "rgba(244,237,224,0.3)";
     });
-
     this.renderPageList();
-  },
-    // ═══ RENDER SINO (compatibilidade com app.js) ═══
-  renderBellHTML: function() {
-    return `
-      <div style="position:relative;">
-        <div class="notif-bell" id="notif-bell" onclick="Notifications.toggleDropdown()">
-          <i class="ph ph-bell" style="font-size: 20px;"></i>
-          <span class="notif-badge hidden" id="notif-badge">0</span>
-        </div>
-        <div class="notif-dropdown" id="notif-dropdown">
-          <div class="notif-dropdown-header">
-            <div class="notif-dropdown-title">
-              <i class="ph ph-bell" style="color: #FF5C4D;"></i>
-              Notificações
-              <span class="count" id="notif-header-count" style="display:none;">0</span>
-            </div>
-            <button class="notif-mark-all" onclick="Notifications.markAllAsRead(); Notifications.renderDropdownList();">
-              Marcar todas lidas
-            </button>
-          </div>
-          <div class="notif-dropdown-list" id="notif-dropdown-list">
-            <div style="text-align:center;padding:30px;">
-              <div style="font-size:13px;color:rgba(244,237,224,0.3);">Carregando...</div>
-            </div>
-          </div>
-          <div class="notif-dropdown-footer">
-            <a href="#/notifications" class="notif-view-all" onclick="Notifications.closeDropdown();">
-              Ver todas <i class="ph ph-arrow-right"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-    `;
   },
 
   renderPageList: function() {
@@ -622,39 +321,22 @@ const Notifications = {
     if (!container) return;
 
     var filtered = this.list;
-
-    if (this.currentFilter === "unread") {
-      filtered = this.list.filter(function(n) { return !n.read; });
-    } else if (this.currentFilter !== "all") {
-      filtered = this.list.filter(function(n) { return n.type === Notifications.currentFilter; });
-    }
+    if (this.currentFilter === "unread") filtered = this.list.filter(function(n) { return !n.read; });
+    else if (this.currentFilter !== "all") filtered = this.list.filter(function(n) { return n.type === Notifications.currentFilter; });
 
     if (filtered.length === 0) {
-      container.innerHTML = `
-        <div class="notif-empty">
-          <div class="notif-empty-icon">🔔</div>
-          <div class="notif-empty-title">Nada por aqui</div>
-          <div class="notif-empty-msg">${this.currentFilter === "unread" ? "Todas as notificações foram lidas!" : "Nenhuma notificação nesta categoria"}</div>
-        </div>
-      `;
+      container.innerHTML = '<div style="text-align:center;padding:60px 20px;"><div style="width:60px;height:60px;border-radius:16px;background:rgba(244,237,224,0.03);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;"><i class="ph ph-bell-slash" style="font-size:30px;color:rgba(244,237,224,0.08);"></i></div><div style="font-size:16px;font-weight:700;color:rgba(244,237,224,0.2);">Nada por aqui</div><div style="font-size:12px;color:rgba(244,237,224,0.1);margin-top:4px;">' + (this.currentFilter === "unread" ? "Tudo lido!" : "Nenhuma notificação nessa categoria") + '</div></div>';
       return;
     }
-
     var self = this;
-    container.innerHTML = filtered.map(function(n) {
-      return self.renderNotifItem(n);
-    }).join("");
+    container.innerHTML = filtered.map(function(n) { return self.renderNotifItem(n); }).join("");
   },
 };
 
-
-
-// ═══ PÁGINA DE NOTIFICAÇÕES (pro router) ═══
+// ═══ PÁGINA (pro router) ═══
 const NotificationsPage = {
-  render: function() {
-    return Notifications.renderPage();
-  },
-  init: async function() {
-    await Notifications.initPage();
-  },
+  render: function() { return Notifications.renderPage(); },
+  init: async function() { await Notifications.initPage(); },
 };
+
+console.log("[NOTIF] Sistema de Notificações carregado!");
