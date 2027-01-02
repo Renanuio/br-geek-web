@@ -365,6 +365,7 @@ var bellHTML = Notifications.renderBellHTML();
         if (typeof AdminPanel !== "undefined") AdminPanel.open();
         return;
       }
+      
             // Notificações
       if (page === "notifications") {
         if (!this.isLoggedIn()) { window.location.hash = "#/login"; return; }

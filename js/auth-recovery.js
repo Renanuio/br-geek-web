@@ -316,7 +316,7 @@ const AuthRecovery = {
   // ═══════════════════════════════════════
   //  ETAPA 2: Envia e-mail de recuperação
   // ═══════════════════════════════════════
-  async sendResetEmail() {
+    async sendResetEmail() {
     const emailInput = document.getElementById("recovery-email");
     const btn = document.getElementById("recovery-send-btn");
     const email = emailInput?.value?.trim();
@@ -335,9 +335,6 @@ const AuthRecovery = {
     try {
       console.log("[RECOVERY] Enviando e-mail para:", email);
 
-      // ✅ CORRIGIDO: redirectTo aponta pro origin SEM hash route
-      // O Supabase vai colocar os tokens no hash automaticamente
-      // e o detectRecoveryFromURL() vai capturar
       const { data, error } = await window.supabase.auth.resetPasswordForEmail(email, {
         redirectTo: window.location.origin,
       });
@@ -346,7 +343,7 @@ const AuthRecovery = {
         console.error("[RECOVERY] Erro:", error);
 
         if (error.message?.includes("rate limit") || error.status === 429) {
-          App.toast("warning", "Muitas tentativas", "Aguarde alguns minutos e tente de novo");
+          App.toast("warning", "Limite atingido", "Aguarde 1 hora para tentar novamente. Limite de segurança do servidor.");
         } else if (error.message?.includes("invalid") || error.message?.includes("not found")) {
           this.showSuccess();
           return;
@@ -373,7 +370,6 @@ const AuthRecovery = {
       }
     }
   },
-
   showSuccess() {
     const stepEmail = document.getElementById("recovery-step-email");
     const stepSuccess = document.getElementById("recovery-step-success");
