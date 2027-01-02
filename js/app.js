@@ -55,6 +55,8 @@ const App = {
       if (typeof FeedPage !== "undefined") this.pages.feed = FeedPage;
       if (typeof FramesPage !== "undefined") this.pages.frames = FramesPage;
       if (typeof WorkDetailPage !== "undefined") this.pages.work = WorkDetailPage;
+      if (typeof RoomsPage !== "undefined") this.pages.rooms = RoomsPage;
+if (typeof RoomViewPage !== "undefined") this.pages.room = RoomViewPage;
             if (typeof Notifications !== "undefined") {
         var bellContainer = document.getElementById("notif-bell-container");
         if (bellContainer) {
@@ -211,6 +213,45 @@ var bellHTML = Notifications.renderBellHTML();
       if (page === "admin") {
         if (!this.isLoggedIn()) { window.location.hash = "#/login"; return; }
         if (typeof AdminPanel !== "undefined") AdminPanel.open();
+        return;
+      }
+
+            // Sala individual
+      if (page === "room" && param) {
+        if (!this.isLoggedIn()) { window.location.hash = "#/login"; return; }
+        this.handleAuthAndRender("room", false);
+        this.renderNav();
+        var container = document.getElementById("page-container");
+        if (container && typeof RoomViewPage !== "undefined") {
+          container.style.opacity = "0";
+          setTimeout(function() {
+            container.innerHTML = RoomViewPage.render(param);
+            RoomViewPage.init(param);
+            container.style.opacity = "1";
+            container.style.transform = "translateY(0)";
+          }, 150);
+        }
+        this.currentPage = "room";
+        return;
+      }
+
+      // Lista de salas
+      if (page === "rooms") {
+        if (!this.isLoggedIn()) { window.location.hash = "#/login"; return; }
+        this.handleAuthAndRender("rooms", false);
+        this.renderNav();
+        var container = document.getElementById("page-container");
+        if (container && typeof RoomsPage !== "undefined") {
+          container.style.opacity = "0";
+          setTimeout(function() {
+            container.innerHTML = RoomsPage.render();
+            RoomsPage.init();
+            container.style.opacity = "1";
+            container.style.transform = "translateY(0)";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }, 150);
+        }
+        this.currentPage = "rooms";
         return;
       }
 
