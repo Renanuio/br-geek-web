@@ -65,7 +65,9 @@ const App = {
       if (typeof Notifications !== "undefined") {
         var bellContainer = document.getElementById("notif-bell-container");
         if (bellContainer) {
-          bellContainer.innerHTML = Notifications.renderBellHTML();
+         // Deve estar assim:
+var bellHTML = Notifications.renderBellHTML();
+// E depois injeta no DOM onde quer que o sino apareça
         }
         Notifications.init();
       }
