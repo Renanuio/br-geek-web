@@ -45,6 +45,7 @@ const App = {
         this.pages.register = AuthPage;
         this.pages.recover = AuthPage;
       }
+      if (typeof FavoritesPage !== "undefined") this.pages.favorites = FavoritesPage;
       if (typeof CreatePage !== "undefined") this.pages.create = CreatePage;
       if (typeof CommunityPage !== "undefined") this.pages.community = CommunityPage;
       if (typeof MessagesPage !== "undefined") this.pages.messages = MessagesPage;
@@ -119,6 +120,7 @@ var bellHTML = Notifications.renderBellHTML();
             <a href="#/community" class="nav-item"><i class="ph ph-users"></i><span>Comunidade</span></a>
             <a href="#/shop" class="nav-item"><i class="ph ph-shopping-cart"></i><span>Loja</span></a>
             <a href="#/profile" class="nav-item"><i class="ph ph-user"></i><span>Perfil</span></a>
+            <a href="#/favorites" class="nav-item"><i class="ph ph-heart"></i><span>Favoritos</span></a>
           `;
         }
         return;
@@ -211,6 +213,27 @@ var bellHTML = Notifications.renderBellHTML();
         if (typeof AdminPanel !== "undefined") AdminPanel.open();
         return;
       }
+
+      // Rota de favoritos
+if (page === "favorites") {
+  if (!this.isLoggedIn()) { window.location.hash = "#/login"; return; }
+  this.handleAuthAndRender("favorites", false);
+  this.renderNav();
+  var container = document.getElementById("page-container");
+  if (container && typeof FavoritesPage !== "undefined") {
+    container.style.opacity = "0";
+    container.style.transform = "translateY(20px)";
+    setTimeout(function() {
+      container.innerHTML = FavoritesPage.render();
+      FavoritesPage.init();
+      container.style.opacity = "1";
+      container.style.transform = "translateY(0)";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 150);
+  }
+  this.currentPage = "favorites";
+  return;
+}
       
             // Notificações
       if (page === "notifications") {

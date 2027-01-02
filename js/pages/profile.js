@@ -40,6 +40,9 @@ const ProfilePage = {
           <button class="btn btn-ghost btn-icon" onclick="Api.logout()">
             <i class="ph ph-sign-out"></i>
           </button>
+          <a href="#/favorites" style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:rgba(255,92,77,0.04);border:1px solid rgba(255,92,77,0.1);color:#FF5C4D;text-decoration:none;font-size:13px;font-weight:700;transition:all 0.2s;">
+  <i class="ph ph-heart" style="font-size:18px;"></i> Meus Favoritos
+</a>
         </div>
 
         <!-- STORIES DO PERFIL -->

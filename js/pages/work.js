@@ -59,7 +59,7 @@ var WorkDetailPage = {
           </div>
         </div>
 
-        <!-- AÇÕES — botões assimétricos -->
+               <!-- AÇÕES -->
         <div style="display: flex; gap: 10px; padding: 0 24px; margin-bottom: 32px; flex-wrap: wrap; align-items: center;">
           <button id="work-read-btn" onclick="WorkDetailPage.readFirst()" style="
             padding: 13px 28px; border-radius: 12px; border: none;
@@ -81,24 +81,15 @@ var WorkDetailPage = {
             <i class="ph ph-plus-circle" style="font-size: 16px;"></i> <span id="manage-btn-text">Gerenciar</span>
           </button>
 
-                    <button id="work-fav-btn" onclick="WorkDetailPage.toggleFavorite()" style="
-            width: 46px; height: 46px; border-radius: 12px;
+          <button id="work-fav-btn" onclick="WorkDetailPage.toggleFavorite()" style="
+            padding: 13px 18px; border-radius: 12px;
             border: 1.5px solid rgba(244,237,224,0.08);
             background: transparent; color: rgba(244,237,224,0.3);
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            transition: all 0.2s;
-          " onmouseover="this.style.color='#FF5C4D';this.style.borderColor='rgba(255,92,77,0.2)'" onmouseout="this.style.color='rgba(244,237,224,0.3)';this.style.borderColor='rgba(244,237,224,0.08)'">
-            <i class="ph ph-heart" id="work-fav-icon" style="font-size: 20px;"></i>
-          </button>
-
-          <button id="work-bm-btn" onclick="WorkDetailPage.toggleBookmark()" style="
-            width: 46px; height: 46px; border-radius: 12px;
-            border: 1.5px solid rgba(244,237,224,0.08);
-            background: transparent; color: rgba(244,237,224,0.3);
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            transition: all 0.2s;
-          " onmouseover="this.style.color='#3B82F6';this.style.borderColor='rgba(59,130,246,0.2)'" onmouseout="this.style.color='rgba(244,237,224,0.3)';this.style.borderColor='rgba(244,237,224,0.08)'">
-            <i class="ph ph-bookmark-simple" id="work-bm-icon" style="font-size: 20px;"></i>
+            cursor: pointer; display: flex; align-items: center; gap: 8px;
+            transition: all 0.2s; font-size: 13px; font-weight: 700;
+          ">
+            <i class="ph ph-heart" id="work-fav-icon" style="font-size: 18px;"></i>
+            <span id="work-fav-text">Favoritar</span>
           </button>
         </div>
 
@@ -289,6 +280,8 @@ var WorkDetailPage = {
     }
           // Verifica favoritos/bookmarks
       this.checkInteractions(workId);
+            // Verifica se é favorito
+      this.checkFavorite(workId);
   },
 
   formatNum(n) {
@@ -497,15 +490,87 @@ var WorkDetailPage = {
     }
   },
 
-  async toggleFavorite() {
-    if (!this.work) return;
-    var result = await Interactions.toggleFavoriteWork(this.work.id);
-    this._isFavorited = result;
-    this.updateInteractionButtons();
-    if (result) App.toast("success", "Favoritado! ❤️", "+1 XP");
-    else App.toast("info", "Removido", "Tirado dos favoritos");
+  async checkFavorite(workId) {
+    var userId = localStorage.getItem("brgeek_user_id");
+    if (!userId || !workId) return;
+    try {
+      var r = await _sb.from("work_favorites").select("id").eq("user_id", userId).eq("work_id", workId).maybeSingle();
+      this._isFavorited = !!r.data;
+      this.updateFavBtn();
+    } catch (e) {
+      console.error("[WORK] Erro checkFavorite:", e);
+      this._isFavorited = false;
+    }
   },
 
+  updateFavBtn() {
+    var btn = document.getElementById("work-fav-btn");
+    var icon = document.getElementById("work-fav-icon");
+    var text = document.getElementById("work-fav-text");
+    if (!btn || !icon || !text) return;
+
+    if (this._isFavorited) {
+      icon.className = "ph ph-heart-fill";
+      text.textContent = "Favoritado";
+      btn.style.color = "#FF5C4D";
+      btn.style.borderColor = "rgba(255,92,77,0.3)";
+      btn.style.background = "rgba(255,92,77,0.06)";
+      btn.onmouseover = function() { this.style.background = 'rgba(255,92,77,0.12)'; };
+      btn.onmouseout = function() { this.style.background = 'rgba(255,92,77,0.06)'; };
+    } else {
+      icon.className = "ph ph-heart";
+      text.textContent = "Favoritar";
+      btn.style.color = "rgba(244,237,224,0.3)";
+      btn.style.borderColor = "rgba(244,237,224,0.08)";
+      btn.style.background = "transparent";
+      btn.onmouseover = function() { this.style.color = '#FF5C4D'; this.style.borderColor = 'rgba(255,92,77,0.2)'; };
+      btn.onmouseout = function() { this.style.color = 'rgba(244,237,224,0.3)'; this.style.borderColor = 'rgba(244,237,224,0.08)'; };
+    }
+  },
+
+  async toggleFavorite() {
+    if (!this.work || !this.work.id) { App.toast("error", "Erro", "Obra não carregou"); return; }
+    var userId = localStorage.getItem("brgeek_user_id");
+    if (!userId) { App.toast("warning", "Faça login", ""); return; }
+
+    var workId = this.work.id;
+    var workTitle = this.work.title || "";
+
+    console.log("[WORK] Toggle favorito. Atual:", this._isFavorited, "| workId:", workId);
+
+    try {
+      if (this._isFavorited) {
+        // REMOVE
+        var delResult = await _sb.from("work_favorites").delete().eq("user_id", userId).eq("work_id", workId);
+        console.log("[WORK] Delete result:", delResult);
+        if (delResult.error) { console.error("[WORK] Erro delete:", delResult.error); App.toast("error", "Erro", delResult.error.message); return; }
+        this._isFavorited = false;
+        App.toast("info", "Removido", "Tirado dos favoritos");
+      } else {
+        // ADICIONA
+        var favId = "fav-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+        var insResult = await _sb.from("work_favorites").insert({
+          id: favId,
+          user_id: userId,
+          work_id: workId,
+          created_at: new Date().toISOString(),
+        });
+        console.log("[WORK] Insert result:", insResult);
+        if (insResult.error) { console.error("[WORK] Erro insert:", insResult.error); App.toast("error", "Erro", insResult.error.message); return; }
+        this._isFavorited = true;
+        App.toast("success", "Favoritado! ❤️", workTitle + " tá nos seus favoritos");
+
+        // XP
+        if (typeof XPSystem !== "undefined") {
+          XPSystem.giveXP(userId, "favorite_work", workId);
+        }
+      }
+      this.updateFavBtn();
+    } catch (e) {
+      console.error("[WORK] Erro toggleFavorite:", e);
+      App.toast("error", "Deu ruim", "Tenta de novo");
+    }
+  },
   async toggleBookmark() {
     if (!this.work) return;
     var result = await Interactions.toggleBookmarkWork(this.work.id);
