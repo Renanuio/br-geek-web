@@ -1,0 +1,62 @@
+/* ═══════════════════════════════════════════
+   BR-GEEK — PONTE TAILWIND + DAISYUI
+   Carregar depois do daisyui. Não colocar em @layer:
+   é por estar fora de layer que este arquivo vence o DaisyUI.
+   ═══════════════════════════════════════════ */
+
+/* cores e formas do DaisyUI seguem o tema do BR-GEEK */
+html:root, html[data-theme] {
+  --color-base-100: var(--bg-primary);
+  --color-base-200: var(--bg-secondary);
+  --color-base-300: color-mix(in srgb, var(--text-primary) 14%, var(--bg-primary));
+  --color-base-content: var(--text-primary);
+  --color-primary: var(--accent);
+  --color-primary-content: var(--on-accent);
+  --color-secondary: var(--cream);
+  --color-secondary-content: var(--ink);
+  --color-accent: var(--accent);
+  --color-accent-content: var(--on-accent);
+  --color-neutral: var(--bg-secondary);
+  --color-neutral-content: var(--text-primary);
+  --color-info: var(--blue);
+  --color-info-content: var(--ink);
+  --color-success: var(--green);
+  --color-success-content: var(--ink);
+  --color-warning: var(--yellow);
+  --color-warning-content: var(--ink);
+  --color-error: #D93A2B;
+  --color-error-content: #fff;
+  --radius-selector: var(--radius-sm);
+  --radius-field: var(--radius-md);
+  --radius-box: var(--radius-lg);
+  --depth: 0;
+  --noise: 0;
+}
+
+/* ── nomes de classe que o BR-GEEK e o DaisyUI usam ao mesmo tempo ── */
+.card, .card-body { display: block; }
+.card-body { font-size: inherit; line-height: inherit; }
+.avatar { display: block; position: static; }
+.input { width: auto; box-shadow: none; white-space: normal; }
+
+#toast-container > .toast {
+  position: static;
+  inset: auto;
+  flex-direction: row;
+  width: auto;
+  translate: none;
+}
+
+.chat-bubble.sent, .chat-bubble.received { width: fit-content; min-height: 0; }
+.chat-bubble.sent::before, .chat-bubble.received::before { content: none; }
+
+/* variantes do DaisyUI que a borda do .btn do projeto escondia */
+.btn.btn-outline { border-color: var(--border-hover); }
+
+/* ── --border: no DaisyUI é LARGURA; no BR-GEEK era cor (agora --line) ──
+   A largura vale só nos componentes do DaisyUI. */
+.badge, .btn, .checkbox, .radio, .toggle, .select, .textarea, .input, .file-input, .range,
+.alert, .tab, .tabs-box, .tabs-lift, .menu, .card-border, .card-dash, .modal-box, .table,
+.collapse, .chat-bubble, .kbd, .join, .stats, .divider {
+  --border: 1px;
+}

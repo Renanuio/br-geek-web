@@ -12,7 +12,7 @@
   flex-wrap: wrap;
   gap: 16px;
 }
-.community-title { font-size: clamp(1.75rem, 4vw, var(--fs-3xl)); font-weight: 900; letter-spacing: -1.5px; }
+.community-title { font-size: clamp(1.75rem, 4vw, var(--fs-3xl)); font-weight: 700; letter-spacing: -0.01em; }
 .community-subtitle { color: var(--text-muted); font-size: var(--fs-sm); margin-top: 4px; }
 
 /* ── GRID ── */
@@ -28,22 +28,18 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--bg-secondary);
-  border: 1.5px solid var(--border);
   cursor: pointer;
   transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
+  border: 1px solid var(--line);
 }
 .community-card:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: var(--shadow-panel);
-  border-color: var(--border-accent);
+  border-color: var(--border-hover);
 }
 .community-card-banner { width: 100%; height: 120px; object-fit: cover; }
 .community-card-banner-gradient {
   width: 100%;
   height: 120px;
-  background:
-    radial-gradient(rgba(12, 21, 40, 0.22) 1.5px, transparent 2px) 0 0 / 10px 10px,
-    linear-gradient(135deg, var(--accent) 0%, #2B3F6E 100%);
+  background: #22345F;
 }
 .community-card-body { flex: 1; display: flex; flex-direction: column; padding: 16px; margin-top: -30px; position: relative; }
 .community-card-icon {
@@ -60,7 +56,7 @@
   margin-bottom: 10px;
 }
 .community-card-icon img { width: 100%; height: 100%; object-fit: cover; }
-.community-card-name { font-size: var(--fs-md); font-weight: 800; color: var(--text-primary); margin-bottom: 4px; }
+.community-card-name { font-size: var(--fs-md); font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
 .community-card-desc {
   font-size: var(--fs-xs);
   color: var(--text-muted);
@@ -77,14 +73,14 @@
   margin-left: auto;
   min-height: 34px;
   padding: 6px 18px;
-  border-radius: var(--radius-full);
   border: 1.5px solid var(--accent);
   background: transparent;
   color: var(--text-accent);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   transition: background-color var(--transition-fast), color var(--transition-fast);
+  border-radius: var(--radius-md);
 }
 .community-card-join:hover { background: var(--accent); color: var(--on-accent); }
 .community-card-join.joined { border-color: var(--green); color: var(--green); background: var(--green-light); }
@@ -97,10 +93,10 @@
   overflow: hidden;
   margin-bottom: -60px;
   position: relative;
-  background: var(--gradient-primary);
+  background: #22345F;
 }
 .community-detail-banner img { width: 100%; height: 100%; object-fit: cover; }
-.community-detail-banner-overlay { position: absolute; inset: 0; background: linear-gradient(to top, var(--bg-primary) 0%, transparent 65%); }
+.community-detail-banner-overlay { position: absolute; inset: 0; background: linear-gradient(to top, var(--bg-primary) 0%, transparent 40%); }
 .community-detail-info {
   position: relative;
   z-index: 2;
@@ -118,17 +114,16 @@
   overflow: hidden;
   border: 4px solid var(--bg-primary);
   background: var(--bg-secondary);
-  box-shadow: var(--shadow-panel);
 }
 .community-detail-icon img { width: 100%; height: 100%; object-fit: cover; }
-.community-detail-name { font-size: clamp(var(--fs-xl), 3.5vw, var(--fs-2xl)); font-weight: 900; letter-spacing: -0.8px; }
+.community-detail-name { font-size: clamp(var(--fs-xl), 3.5vw, var(--fs-2xl)); font-weight: 700; letter-spacing: -0.01em; }
 .community-detail-desc { color: var(--text-muted); font-size: var(--fs-sm); margin-top: 4px; line-height: 1.6; max-width: 65ch; }
 
 /* ── ABAS ── */
 .community-tabs {
   display: flex;
   gap: 4px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   margin-bottom: var(--space-xl);
   overflow-x: auto;
   scrollbar-width: none;

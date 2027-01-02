@@ -4,7 +4,7 @@
 
 .create-page { max-width: 800px; margin: 0 auto; }
 .create-header { margin-bottom: var(--space-xl); }
-.create-title { font-size: clamp(1.75rem, 4vw, var(--fs-3xl)); font-weight: 900; letter-spacing: -1.5px; }
+.create-title { font-size: clamp(1.75rem, 4vw, var(--fs-3xl)); font-weight: 700; letter-spacing: -0.01em; }
 .create-subtitle { color: var(--text-muted); font-size: var(--fs-sm); margin-top: 4px; }
 
 /* ── TIPO DE OBRA ── */
@@ -14,18 +14,17 @@
   min-width: 140px;
   padding: 22px 18px;
   border-radius: var(--radius-lg);
-  border: 2px solid var(--border);
   background: var(--bg-surface);
   cursor: pointer;
   transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
   text-align: center;
+  border: 1px solid var(--line);
 }
-.create-type-card:hover { transform: translate(-2px, -2px); border-color: var(--border-hover); box-shadow: 4px 4px 0 var(--border-hover); }
+.create-type-card:hover { border-color: var(--border-hover); }
 .create-type-card.active {
   border-color: var(--accent);
   background: var(--accent-light);
-  transform: translate(-3px, -3px);
-  box-shadow: var(--shadow-panel);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .create-type-icon {
   width: 54px;
@@ -37,7 +36,7 @@
   font-size: 25px;
   margin: 0 auto 12px;
 }
-.create-type-label { font-size: var(--fs-sm); font-weight: 800; color: var(--text-primary); }
+.create-type-label { font-size: var(--fs-sm); font-weight: 700; color: var(--text-primary); }
 .create-type-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.45; }
 
 /* ── FORMULÁRIO ── */
@@ -51,7 +50,7 @@
   height: 52px;
   padding: 0 18px;
   background: var(--bg-surface);
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   font-size: var(--fs-md);
@@ -70,7 +69,6 @@
 
 /* ── UPLOAD ── */
 .upload-zone {
-  border: 2px dashed var(--border-hover);
   border-radius: var(--radius-lg);
   padding: var(--space-2xl) var(--space-lg);
   text-align: center;
@@ -79,23 +77,22 @@
   background: var(--bg-surface);
   position: relative;
   overflow: hidden;
+  border: 1px dashed var(--border-hover);
 }
 .upload-zone:hover { border-color: var(--accent); background: var(--accent-light); }
-.upload-zone.dragover { border-color: var(--accent); background: var(--accent-light); border-style: solid; transform: scale(1.02); }
+.upload-zone.dragover { border-color: var(--accent); background: var(--accent-light); border-style: solid; }
 .upload-zone-icon {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
   background: var(--accent-light);
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 16px;
-  font-size: 30px;
   color: var(--text-accent);
-  transition: transform var(--transition-spring);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  font-size: 24px;
 }
-.upload-zone:hover .upload-zone-icon { transform: translateY(-5px); }
 .upload-zone-text { font-size: var(--fs-md); font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
 .upload-zone-hint { font-size: var(--fs-xs); color: var(--text-muted); }
 
@@ -106,10 +103,10 @@
   width: 100px;
   height: 138px;
   border-radius: var(--radius-md);
-  border: 2px solid var(--border);
+  border: 2px solid var(--line);
   transition: transform var(--transition-fast), border-color var(--transition-fast);
 }
-.upload-preview-item:hover { transform: translateY(-3px); border-color: var(--accent); }
+.upload-preview-item:hover { border-color: var(--accent); }
 .upload-preview-item img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
 .upload-preview-remove {
   position: absolute;
@@ -128,7 +125,6 @@
   border: 2px solid var(--bg-primary);
   transition: transform var(--transition-fast);
 }
-.upload-preview-remove:hover { transform: scale(1.15); }
 .upload-preview-number {
   position: absolute;
   bottom: 6px;
@@ -136,7 +132,7 @@
   background: rgba(12, 21, 40, 0.82);
   color: #F4EDE0;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 2px 8px;
   border-radius: 6px;
 }
@@ -146,17 +142,17 @@
 .create-tag {
   min-height: 38px;
   padding: 8px 16px;
-  border-radius: var(--radius-full);
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--line);
   background: var(--bg-surface);
   color: var(--text-secondary);
   font-size: var(--fs-xs);
-  font-weight: 700;
   cursor: pointer;
   transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+  border-radius: var(--radius-md);
+  font-weight: 600;
 }
-.create-tag:hover { border-color: var(--accent); color: var(--text-accent); transform: translateY(-2px); }
-.create-tag.selected { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 800; }
+.create-tag:hover { border-color: var(--accent); color: var(--text-accent); }
+.create-tag.selected { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
 
 /* ── CAPA ── */
 .cover-preview {
@@ -165,7 +161,7 @@
   max-height: 300px;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--line);
   background: var(--bg-surface);
   display: flex;
   align-items: center;
@@ -181,18 +177,17 @@
   color: var(--on-accent);
   font-family: var(--font-display);
   font-size: 1rem;
-  font-weight: 900;
   cursor: pointer;
-  border: 2px solid var(--ink);
-  box-shadow: 5px 5px 0 var(--ink);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  border: 0;
+  font-weight: 600;
 }
-.create-submit:hover { background: var(--accent-hover); transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
-.create-submit:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+.create-submit:hover { background: var(--accent-hover); }
+.create-submit:active { filter: brightness(0.92); }
 .create-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
 /* ── PROGRESSO ── */

@@ -2,116 +2,99 @@
    BR-GEEK — BASE (Navy + Cream + Coral)
    ═══════════════════════════════════════════ */
 
-*, *::before, *::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* Em @layer base para as classes do Tailwind e do DaisyUI poderem sobrescrever. */
+@layer base {
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-html {
-  font-size: 16px;
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
-}
+  /* o preflight do Tailwind zera os títulos; "html h1" devolve os tamanhos
+     e ainda deixa classes como text-xl mandarem */
+  html h1 { font-size: 2em; font-weight: 700; }
+  html h2 { font-size: 1.5em; font-weight: 700; }
+  html h3 { font-size: 1.17em; font-weight: 700; }
+  html h4, html h5, html h6 { font-weight: 700; }
 
-body {
-  font-family: var(--font-display);
-  background: var(--bg-primary, #14213D);
-  color: var(--text-primary, #F4EDE0);
-  line-height: 1.6;
-  overflow-x: hidden;
-  min-height: 100vh;
-  text-rendering: optimizeLegibility;
-  -webkit-tap-highlight-color: transparent;
-}
-
-h1, h2, h3, h4, h5, h6 { line-height: 1.2; text-wrap: balance; }
-p { text-wrap: pretty; }
-
-/* ── FUNDO ── */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 15% 20%, rgba(244, 237, 224, 0.04) 0%, transparent 50%),
-    radial-gradient(ellipse at 85% 70%, rgba(255, 92, 77, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 90%, rgba(244, 237, 224, 0.02) 0%, transparent 50%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* ── GRÃO ── */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 9999;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-  transition: var(--transition-fast);
-}
-
-img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
-
-button {
-  font-family: inherit;
-  cursor: pointer;
-  border: none;
-  background: none;
-  color: inherit;
-  font-size: inherit;
-}
-button:disabled { cursor: not-allowed; }
-
-button:focus-visible, a:focus-visible, input:focus-visible {
-  outline: 2px solid var(--accent, #FF5C4D);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-input, textarea, select {
-  font-family: inherit;
-  font-size: inherit;
-  color: inherit;
-  background: none;
-  border: none;
-  outline: none;
-}
-select option { background: var(--bg-secondary); color: var(--text-primary); }
-
-input::placeholder, textarea::placeholder {
-  color: var(--text-muted, rgba(244, 237, 224, 0.5));
-}
-
-/* ── SCROLLBAR ── */
-::-webkit-scrollbar { width: 9px; height: 9px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: rgba(244, 237, 224, 0.14);
-  border-radius: 10px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(244, 237, 224, 0.26);
-  background-clip: padding-box;
-}
-
-::selection {
-  background: var(--accent, #FF5C4D);
-  color: var(--on-accent, #0C1528);
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+  }
+  
+  body {
+    font-family: var(--font-display);
+    background: var(--bg-primary, #14213D);
+    color: var(--text-primary, #F4EDE0);
+    line-height: 1.6;
+    overflow-x: hidden;
+    min-height: 100vh;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  h1, h2, h3, h4, h5, h6 { line-height: 1.2; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  
+  a {
+    color: inherit;
+    text-decoration: none;
+    transition: var(--transition-fast);
+  }
+  
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+  
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+  }
+  button:disabled { cursor: not-allowed; }
+  
+  button:focus-visible, a:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent, #FF5C4D);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  
+  input, textarea, select {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    outline: none;
+  }
+  select option { background: var(--bg-secondary); color: var(--text-primary); }
+  
+  input::placeholder, textarea::placeholder {
+    color: var(--text-muted, rgba(244, 237, 224, 0.5));
+  }
+  
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(244, 237, 224, 0.14);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(244, 237, 224, 0.26);
+    background-clip: padding-box;
+  }
+  
+  ::selection {
+    background: var(--accent, #FF5C4D);
+    color: var(--on-accent, #0C1528);
+  }
 }
 
 .hidden { display: none !important; }

@@ -222,10 +222,10 @@ html[data-theme], body[data-theme] {
   --bg-surface: var(--t-surface);
   --bg-surface-light: color-mix(in srgb, var(--t-text) 9%, transparent);
   --bg-surface-hover: color-mix(in srgb, var(--t-text) 13%, transparent);
-  --bg-glass: var(--t-glass);
+  --bg-glass: var(--t-bg2);
   --bg-glass-light: var(--t-surface2);
-  --bg-overlay: color-mix(in srgb, var(--t-bg2) 94%, transparent);
-  --glass-bg: var(--t-glass);
+  --bg-overlay: var(--t-bg2);
+  --glass-bg: var(--t-bg2);
   --glass-border: var(--t-border);
   --accent: var(--t-accent);
   --accent-hover: var(--t-accent2);
@@ -236,16 +236,17 @@ html[data-theme], body[data-theme] {
   --text-secondary: var(--t-text2);
   --text-muted: var(--t-text3);
   --text-accent: var(--t-accent);
-  --border: var(--t-border);
+  --line: var(--t-border);
+  --border: var(--line);  /* nome antigo, para estilos inline no JS */
   --border-hover: color-mix(in srgb, var(--t-text) 22%, transparent);
   --border-glass: var(--t-border);
   --border-accent: color-mix(in srgb, var(--t-accent) 40%, transparent);
   --green: var(--t-green);
   --green-light: color-mix(in srgb, var(--t-green) 13%, transparent);
-  --shadow-accent: 0 6px 28px color-mix(in srgb, var(--t-accent) 28%, transparent);
-  --shadow-panel: 6px 6px 0 var(--t-accent);
-  --gradient-accent: linear-gradient(135deg, var(--t-accent), var(--t-accent2));
-  --accent-gradient: linear-gradient(135deg, var(--t-accent), var(--t-accent2));
+  --shadow-accent: 0 0 0 transparent;
+  --shadow-panel: 0 2px 8px var(--t-shadow);
+  --gradient-accent: linear-gradient(var(--t-accent), var(--t-accent));
+  --accent-gradient: linear-gradient(var(--t-accent), var(--t-accent));
 }
 
 /* no claro, as cores de destaque precisam ser mais escuras para ler */
@@ -268,15 +269,13 @@ body {
 }
 
 body::before {
-  background:
-    radial-gradient(ellipse at 20% 20%, color-mix(in srgb, var(--t-accent) 5%, transparent) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 80%, color-mix(in srgb, var(--t-accent) 3%, transparent) 0%, transparent 50%) !important;
+  background: none !important;
 }
 
 /* Sidebar */
 .sidebar {
-  background: var(--t-sidebar-bg) !important;
   border-right-color: var(--t-border) !important;
+  background: var(--t-bg2) !important;
 }
 .sidebar .nav-item {
   color: var(--t-text3) !important;
@@ -304,8 +303,8 @@ body::before {
 
 /* Topbar */
 .topbar {
-  background: var(--t-topbar-bg) !important;
   border-bottom-color: var(--t-border) !important;
+  background: var(--t-bg) !important;
 }
 .topbar-search {
   background: var(--t-input-bg) !important;
@@ -332,8 +331,8 @@ body::before {
 
 /* Bottom nav */
 .bottom-nav {
-  background: var(--t-glass) !important;
   border-top-color: var(--t-border) !important;
+  background: var(--t-bg2) !important;
 }
 .bottom-nav-item {
   color: var(--t-text3) !important;
@@ -388,15 +387,15 @@ h1, h2, h3, h4, h5, h6 {
   background: color-mix(in srgb, var(--t-bg) 85%, transparent) !important;
 }
 .modal-content {
-  background: var(--t-glass) !important;
   border-color: var(--t-border) !important;
   color: var(--t-text) !important;
+  background: var(--t-bg2) !important;
 }
 
 /* Toast */
 .toast {
-  background: var(--t-glass) !important;
   border-color: var(--t-border) !important;
+  background: var(--t-bg2) !important;
 }
 .toast-title {
   color: var(--t-text) !important;
@@ -498,83 +497,5 @@ input[type="tel"]:focus, input[type="date"]:focus,
   background: var(--t-accent) !important;
   color: var(--on-accent, #0C1528) !important;
 }
-
-/* ═══════════════════════════════════════════
-   PARTÍCULAS FLUTUANTES
-   ═══════════════════════════════════════════ */
-.theme-particles {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.theme-particle {
-  position: absolute;
-  opacity: 0;
-  animation: floatParticle linear infinite;
-  will-change: transform, opacity;
-  user-select: none;
-}
-
-@keyframes floatParticle {
-  0% {
-    opacity: 0;
-    transform: translateY(110vh) rotate(0deg) scale(0.5);
-  }
-  10% { opacity: var(--p-opacity, 0.3); }
-  90% { opacity: var(--p-opacity, 0.3); }
-  100% {
-    opacity: 0;
-    transform: translateY(-10vh) rotate(var(--p-rotate, 360deg)) scale(1);
-  }
-}
-
-@keyframes floatParticleOrbit {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) rotate(0deg) scale(0.3);
-  }
-  20% { opacity: var(--p-opacity, 0.3); }
-  80% { opacity: var(--p-opacity, 0.3); }
-  100% {
-    opacity: 0;
-    transform: translate(var(--p-dx, 200px), var(--p-dy, -300px)) rotate(var(--p-rotate, 360deg)) scale(1.2);
-  }
-}
-
-@keyframes floatParticleGlow {
-  0% {
-    opacity: 0;
-    transform: translateY(110vh) scale(0.3);
-    filter: blur(4px);
-  }
-  20% { opacity: var(--p-opacity, 0.4); filter: blur(0); }
-  50% { filter: blur(2px) brightness(1.5); }
-  80% { opacity: var(--p-opacity, 0.4); filter: blur(0); }
-  100% {
-    opacity: 0;
-    transform: translateY(-10vh) scale(1);
-    filter: blur(4px);
-  }
-}
-
-@keyframes floatParticleHorizontal {
-  0% {
-    opacity: 0;
-    transform: translateX(-10vw) translateY(var(--p-y, 50vh)) rotate(0deg);
-  }
-  15% { opacity: var(--p-opacity, 0.25); }
-  85% { opacity: var(--p-opacity, 0.25); }
-  100% {
-    opacity: 0;
-    transform: translateX(110vw) translateY(var(--p-y, 50vh)) rotate(var(--p-rotate, 720deg));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .theme-particle {
-    display: none;
-  }
-}
+/* partículas de fundo desligadas (cobre as criadas por JS) */
+.theme-particles, .brgeek-particles { display: none !important; }

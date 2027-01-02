@@ -22,7 +22,6 @@
      06 Componentes        13 Perfil / busca
    ═══════════════════════════════════════════════════════════ */
 
-
 /* ═══ 00 VARIÁVEIS ═══
    html:root (e não só :root) para valer mesmo se o variables.css
    for carregado depois por engano. */
@@ -43,13 +42,11 @@ html:root {
   --z-sidebar: 901;                /* abaixo do modal (1000) e do toast (10000) */
 }
 
-
 /* ═══ 01 BASE (todas as telas) ═══ */
 html body { min-height: 100vh !important; min-height: 100dvh !important; }
 html img, html video, html iframe { max-width: 100% !important; }
 html .sidebar-overlay { display: none; }
 html .page-container { min-width: 0; overflow-wrap: break-word; }
-
 
 /* ═══ 02 TOQUE ═══ */
 html button, html a, html label, html select, html input, html textarea, html [onclick] {
@@ -58,31 +55,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
 
 /* sem mouse, o :hover "gruda" depois do toque: desliga os deslocamentos */
 @media (hover: none) {
-  html .card:hover,
-  html .community-card:hover,
-  html .hover-lift:hover,
-  html .hover-scale:hover,
-  html .btn-secondary:hover,
-  html .topbar-btn:hover,
-  html .topbar-avatar:hover,
-  html .create-type-card:not(.active):hover,
-  html .create-tag:hover,
-  html .upload-preview-item:hover,
-  html .comment-send:hover,
-  html .chat-send-btn:hover,
-  html .auth-page .auth-tag-btn:hover,
-  html .auth-page .auth-social-btn:hover { transform: none; }
-
-  html .card:hover,
-  html .community-card:hover,
-  html .hover-lift:hover,
-  html .topbar-avatar:hover,
-  html .create-type-card:not(.active):hover,
-  html .auth-page .auth-social-btn:hover { box-shadow: none !important; }
-
-  html .btn-primary:hover:not(:active) { transform: none; box-shadow: 4px 4px 0 var(--ink); }
-
-  html [onmouseover]:hover { transform: none !important; }
 }
 
 @media (pointer: coarse) {
@@ -128,7 +100,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
   }
 }
 
-
 /* ═══ 03 TABLET (≤1024px) ═══ */
 @media (max-width: 1024px) {
   html .main-content { margin-left: 0; min-width: 0; }
@@ -147,7 +118,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
 
   html #admin-sidebar { width: 200px !important; min-width: 200px !important; }
 }
-
 
 /* ═══ 04 SIDEBAR — gaveta lateral ═══ */
 @media (max-width: 1024px) {
@@ -188,7 +158,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
   html .sidebar .nav-item { min-height: 48px; font-size: 15px; }
 }
 
-
 /* ═══ 05 ESTRUTURA DO CELULAR (≤768px) ═══ */
 @media (max-width: 768px) {
   html:root {
@@ -216,7 +185,7 @@ html button, html a, html label, html select, html input, html textarea, html [o
     align-items: center !important;
     justify-content: center !important;
   }
-  html .topbar-menu-btn:active, html #menu-toggle:active { transform: scale(0.92); background: var(--accent-light) !important; }
+  html .topbar-menu-btn:active, html #menu-toggle:active { background: var(--accent-light) !important; }
   html .topbar-avatar { width: 40px; height: 40px; min-width: 40px; }
 
   html .page-container {
@@ -273,12 +242,11 @@ html button, html a, html label, html select, html input, html textarea, html [o
   }
 }
 
-
 /* ═══ 06 COMPONENTES ═══ */
 @media (max-width: 768px) {
   html .card, html .post-card, html .pricing-card, html .work-card { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important; }
 
-  html .post-card { padding: 14px !important; border-radius: 14px !important; }
+  html .post-card { padding: 14px !important; border-radius: var(--radius-lg) !important; }
   html .post-actions { gap: 4px !important; }
   html .post-images.multiple img { height: 140px; }
 
@@ -295,7 +263,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
   html .bottom-nav-item { font-size: 10px; }
 }
 
-
 /* ═══ 07 CHAT (.chat-page) ═══
    No celular a lista vira uma faixa de avatares que desliza de lado,
    e a conversa fica com quase toda a tela. */
@@ -311,7 +278,7 @@ html button, html a, html label, html select, html input, html textarea, html [o
     width: 100%;
     flex: 0 0 auto;
     border-right: 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--line);
   }
   html .chat-sidebar-header { padding: 8px 12px; }
   html .chat-sidebar-title { display: none; }
@@ -362,7 +329,7 @@ html button, html a, html label, html select, html input, html textarea, html [o
     height: auto;
     padding: 10px 12px !important;
     background: var(--bg-secondary);
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--line);
     border-radius: 0;
   }
   html .chat-input:not(input):not(textarea) input { min-height: 44px; }
@@ -379,7 +346,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
     overflow-wrap: break-word;
   }
 }
-
 
 /* ═══ 08 MENSAGENS
    As classes .brg-msg* são colocadas pelo js/mobile-fix.js ═══ */
@@ -449,7 +415,7 @@ html button, html a, html label, html select, html input, html textarea, html [o
     min-height: 52px;
     padding: 8px 12px !important;
     background: var(--bg-secondary);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--line);
   }
   html .brg-msg-chat :is([class*="chat-header"], .chat-topbar) img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
   html .brg-msg-chat :is([class*="chat-header"], .chat-topbar) :is(h3, h4) {
@@ -471,7 +437,7 @@ html button, html a, html label, html select, html input, html textarea, html [o
     height: auto;
     padding: 8px 10px calc(8px + var(--safe-bottom));
     background: var(--bg-secondary);
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--line);
   }
   html .brg-msg-chat :is(input[type="text"], input[type="search"], textarea) {
     flex: 1;
@@ -498,12 +464,11 @@ html button, html a, html label, html select, html input, html textarea, html [o
     gap: 12px;
     min-height: 64px;
     padding: 12px 14px !important;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--line);
     cursor: pointer;
   }
   html .brg-msg-lista :is(.conversation-item, [class*="conversation-item"]):active { background: var(--bg-surface); }
 }
-
 
 /* ═══ 09 FEED — estilo TikTok/Instagram
    Vale SÓ dentro do feed. Posts de comunidade e perfil
@@ -610,11 +575,11 @@ html button, html a, html label, html select, html input, html textarea, html [o
     min-height: 40px;
     padding: 6px 16px !important;
     border: none !important;
-    border-radius: 999px !important;
+    border-radius: var(--radius-md) !important;
     background: var(--accent) !important;
     color: var(--on-accent) !important;
     font-size: 13px !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
   }
 
   html :is(#feed-posts, #feed-container, .feed-container) :is(.post-avatar, .feed-post-avatar) {
@@ -703,7 +668,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
     white-space: nowrap;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
   }
-  html :is(#feed-posts, #feed-container, .feed-container) :is(.post-actions, .feed-actions) button:active { transform: scale(0.88) !important; }
   html :is(#feed-posts, #feed-container, .feed-container) .post-action-btn.liked i {
     color: var(--accent) !important;
     filter: drop-shadow(0 0 8px var(--accent));
@@ -722,8 +686,8 @@ html button, html a, html label, html select, html input, html textarea, html [o
     margin: 0;
     padding: 0 16px 16px !important;
     background: var(--bg-secondary) !important;
-    border-top: 1px solid var(--border);
-    border-radius: 20px 20px 0 0 !important;
+    border-top: 1px solid var(--line);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0 !important;
     box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
   }
   html :is(#feed-posts, #feed-container, .feed-container) .comment-input-wrap {
@@ -750,7 +714,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
   html #feed-filters > * { flex-shrink: 0; }
   html .feed-tab { flex: 1 !important; justify-content: center !important; min-height: 48px; font-size: 15px !important; }
 }
-
 
 /* ═══ 10 LEITOR ═══ */
 @media (max-width: 768px) {
@@ -793,7 +756,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
   html .book3d-controls button { min-height: 44px; padding: 10px 16px !important; font-size: 13px !important; }
 }
 
-
 /* ═══ 11 MODAL (folha de baixo) E TOAST ═══ */
 @media (max-width: 768px) {
   /* modal ou aviso criado dentro da página: sem isto, fica atrás das barras */
@@ -807,8 +769,8 @@ html button, html a, html label, html select, html input, html textarea, html [o
     max-height: calc(100dvh - var(--safe-top) - 24px);
     margin: 0 !important;
     padding: 24px 16px calc(20px + var(--safe-bottom)) !important;
-    border-radius: 20px 20px 0 0 !important;
-    box-shadow: 0 -4px 0 var(--accent), var(--shadow-xl);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0 !important;
+    box-shadow: var(--shadow-xl);
     animation: modalSlideUp 0.35s cubic-bezier(0.32, 0.72, 0, 1);
   }
 
@@ -825,7 +787,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
   from { transform: translateY(100%); opacity: 0.6; }
   to   { transform: translateY(0); opacity: 1; }
 }
-
 
 /* ═══ 12 COMUNIDADE E CRIAR ═══ */
 @media (max-width: 768px) {
@@ -851,7 +812,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
   html .page-thumbnails { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
 }
 
-
 /* ═══ 13 PERFIL E BUSCA ═══ */
 @media (max-width: 768px) {
   html .profile-header { flex-direction: column; align-items: center; gap: 12px; padding: 20px 16px !important; text-align: center; }
@@ -859,7 +819,7 @@ html button, html a, html label, html select, html input, html textarea, html [o
   html .profile-stats { flex-wrap: wrap; justify-content: center; gap: 16px; }
   html .profile-actions { flex-direction: column; gap: 8px; width: 100%; }
   html .profile-actions .btn { width: 100%; }
-  html .profile-banner { height: 120px !important; border-radius: 16px 16px 0 0 !important; }
+  html .profile-banner { height: 120px !important; border-radius: var(--radius-xl) var(--radius-xl) 0 0 !important; }
 
   html .profile-tabs, html .library-tabs, html .search-filters {
     display: flex;
@@ -875,16 +835,15 @@ html button, html a, html label, html select, html input, html textarea, html [o
   html .profile-tabs > *, html .library-tabs > *, html .search-filters > * { flex-shrink: 0; white-space: nowrap; }
   html .profile-tabs button { min-height: 44px; padding: 10px 16px !important; }
 
-  html .search-input { min-height: 48px !important; border-radius: 14px !important; }
+  html .search-input { min-height: 48px !important; border-radius: var(--radius-lg) !important; }
   html .search-filters { padding-bottom: 8px; }
   html .search-filters button { min-height: 40px; padding: 8px 16px !important; }
 }
 
-
 /* ═══ 14 LOJA E PAGAMENTO ═══ */
 @media (max-width: 768px) {
   html .shop-grid, html .pricing-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 14px !important; }
-  html .pricing-card { margin-bottom: 12px; padding: 24px 20px !important; border-radius: 18px !important; }
+  html .pricing-card { margin-bottom: 12px; padding: 24px 20px !important; border-radius: var(--radius-lg) !important; }
   html .shop-item-card { display: flex; align-items: center; gap: 12px; padding: 14px !important; }
   html .shop-item-image { width: 72px !important; height: 72px !important; min-width: 72px; border-radius: 12px !important; object-fit: cover; }
   html .shop-item-info { flex: 1; min-width: 0; }
@@ -895,12 +854,11 @@ html button, html a, html label, html select, html input, html textarea, html [o
   html .cc-input { min-width: 0; padding: 14px 16px !important; }
   html .cc-pay-btn { width: 100%; min-height: 54px !important; font-size: 16px !important; }
   html .cc-total { flex-wrap: wrap; padding: 16px !important; }
-  html .cc-card-visual { margin-bottom: 18px !important; padding: 18px !important; border-radius: 16px !important; }
+  html .cc-card-visual { margin-bottom: 18px !important; padding: 18px !important; border-radius: var(--radius-lg) !important; }
   html .cc-card-visual #cc-display-number { margin-bottom: 14px !important; font-size: clamp(15px, 5vw, 18px) !important; letter-spacing: 2px !important; }
   html .cc-group { margin-bottom: 14px !important; }
   html .cc-label { margin-bottom: 6px !important; font-size: 11px !important; }
 }
-
 
 /* ═══ 15 DETALHE E BIBLIOTECA ═══ */
 @media (max-width: 768px) {
@@ -920,17 +878,16 @@ html button, html a, html label, html select, html input, html textarea, html [o
   html .library-card .info h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px !important; }
 }
 
-
 /* ═══ 16 DEMAIS TELAS ═══ */
 @media (max-width: 768px) {
-  html .settings-section { margin-bottom: 12px !important; padding: 16px !important; border-radius: 14px !important; }
+  html .settings-section { margin-bottom: 12px !important; padding: 16px !important; border-radius: var(--radius-lg) !important; }
   html .settings-row { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 0 !important; }
   html .settings-row :is(input:not([type="checkbox"]):not([type="radio"]), select) { width: 100% !important; min-height: 44px; border-radius: 10px !important; }
   html .toggle-switch { width: 48px !important; min-width: 48px; height: 28px !important; }
   html .toggle-switch .toggle-knob { width: 22px !important; height: 22px !important; }
 
   html .frames-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
-  html .frame-card { min-width: 0; padding: 12px !important; border-radius: 14px !important; }
+  html .frame-card { min-width: 0; padding: 12px !important; border-radius: var(--radius-lg) !important; }
   html .frame-card button { min-height: 44px; font-size: 13px !important; }
 
   html #cookie-consent { padding: 16px 16px calc(16px + var(--safe-bottom)) !important; }
@@ -968,12 +925,11 @@ html button, html a, html label, html select, html input, html textarea, html [o
     width: 52px !important;
     min-width: 52px !important;
     height: 52px !important;
-    border-radius: 16px !important;
-    box-shadow: 0 8px 24px rgba(255, 184, 77, 0.35) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-md) !important;
   }
   html .keyboard-open :is(#floating-premium-btn, #premium-btn, .floating-premium-btn) { display: none !important; }
 }
-
 
 /* ═══ 17 LOGIN E CADASTRO ═══ */
 @media (max-width: 1180px) and (min-width: 1025px) {
@@ -1011,9 +967,8 @@ html button, html a, html label, html select, html input, html textarea, html [o
 @media (max-width: 480px) {
   html .auth-hero { padding-top: calc(28px + var(--safe-top)); }
   html .auth-hero-logo { font-size: 38px; }
-  /* a folga maior à direita é para a sombra coral do painel */
   html .auth-form-side { padding: 20px calc(22px + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(14px + var(--safe-left)) !important; }
-  html .auth-page .auth-form-container { padding: 26px 18px !important; box-shadow: 8px 8px 0 var(--auth-coral); }
+  html .auth-page .auth-form-container { padding: 26px 18px !important; }
   html .auth-page .auth-form-title { font-size: 26px !important; }
   html .auth-moon { display: none; }
 }
@@ -1041,7 +996,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
   html .auth-form-header { margin-bottom: 14px; }
 }
 
-
 /* ═══ 18 CELULAR DEITADO ═══
    Um celular deitado passa de 768px de largura, então o teste é pela altura. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1024px) {
@@ -1068,7 +1022,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
   html .auth-moon { display: none; }
 }
 
-
 /* só quando o chat está em coluna (senão os nomes sumiriam da lista lateral) */
 @media (max-width: 768px) and (max-height: 500px) {
   html .chat-sidebar-header { display: none; }
@@ -1076,7 +1029,6 @@ html button, html a, html label, html select, html input, html textarea, html [o
   html .chat-item-info { display: none; }
   html .chat-item-avatar { width: 38px; height: 38px; }
 }
-
 
 /* ═══ 19 DESEMPENHO NO CELULAR ═══ */
 @media (max-width: 768px) {

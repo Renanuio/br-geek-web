@@ -93,9 +93,9 @@
   border: 1px solid rgba(59,130,246,0.2);
 }
 .title-common {
-  background: rgba(255,255,255,0.05);
-  color: rgba(255,255,255,0.5);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  border: 1px solid var(--line);
 }
 .title-animated {
   animation: titleGlow 2s ease-in-out infinite;
@@ -384,86 +384,18 @@
 
 /* ── Desenvolvedor ── */
 .badge-developer {
-  background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(0,180,216,0.15)) !important;
   color: #00D4FF !important;
   border: 1px solid rgba(0,212,255,0.4) !important;
   position: relative;
-  overflow: hidden;
-  text-shadow: 0 0 8px rgba(0,212,255,0.5);
-}
-.badge-developer::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(
-    45deg,
-    transparent 30%,
-    rgba(0,212,255,0.15) 50%,
-    transparent 70%
-  );
-  animation: badgeShine 3s linear infinite;
-  pointer-events: none;
-}
-.badge-developer::after {
-  content: '</>';
-  position: absolute;
-  right: -2px;
-  top: -6px;
-  font-size: 8px;
-  font-weight: 900;
-  color: #00D4FF;
-  opacity: 0.6;
-  font-family: 'Courier New', monospace;
+  background: rgba(0,212,255,0.14) !important;
 }
 
 /* ── Designer ── */
 .badge-designer {
-  background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(236,72,153,0.15)) !important;
   color: #D946EF !important;
   border: 1px solid rgba(217,70,239,0.4) !important;
   position: relative;
-  overflow: hidden;
-  text-shadow: 0 0 8px rgba(217,70,239,0.5);
-}
-.badge-designer::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(
-    45deg,
-    transparent 30%,
-    rgba(217,70,239,0.15) 50%,
-    transparent 70%
-  );
-  animation: badgeShine 3s linear infinite;
-  pointer-events: none;
-}
-.badge-designer::after {
-  content: '✦';
-  position: absolute;
-  right: -2px;
-  top: -6px;
-  font-size: 10px;
-  color: #D946EF;
-  opacity: 0.7;
-  animation: designerSparkle 2s ease-in-out infinite;
-}
-
-/* ── Animações ── */
-@keyframes badgeShine {
-  0% { transform: translateX(-100%) rotate(45deg); }
-  100% { transform: translateX(100%) rotate(45deg); }
-}
-
-@keyframes designerSparkle {
-  0%, 100% { opacity: 0.4; transform: scale(0.8) rotate(0deg); }
-  50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+  background: rgba(217,70,239,0.14) !important;
 }
 
 /* ── Versão no perfil (maior) ── */
@@ -483,19 +415,9 @@
 }
 
 .admin-badge-dev {
-  background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,150,200,0.1));
   color: #00D4FF;
-  border: 1.5px solid rgba(0,212,255,0.35);
-  box-shadow: 0 0 16px rgba(0,212,255,0.15);
-  text-shadow: 0 0 6px rgba(0,212,255,0.4);
-}
-.admin-badge-dev::before {
-  content: '';
-  position: absolute;
-  top: -50%; left: -50%;
-  width: 200%; height: 200%;
-  background: linear-gradient(45deg, transparent 30%, rgba(0,212,255,0.1) 50%, transparent 70%);
-  animation: badgeShine 3s linear infinite;
+  background: rgba(0,212,255,0.14);
+  border: 1px solid rgba(0,212,255,0.35);
 }
 .admin-badge-dev .dev-icon {
   font-family: 'Courier New', monospace;
@@ -505,34 +427,12 @@
 }
 
 .admin-badge-designer {
-  background: linear-gradient(135deg, rgba(217,70,239,0.15), rgba(236,72,153,0.1));
   color: #D946EF;
-  border: 1.5px solid rgba(217,70,239,0.35);
-  box-shadow: 0 0 16px rgba(217,70,239,0.15);
-  text-shadow: 0 0 6px rgba(217,70,239,0.4);
-}
-.admin-badge-designer::before {
-  content: '';
-  position: absolute;
-  top: -50%; left: -50%;
-  width: 200%; height: 200%;
-  background: linear-gradient(45deg, transparent 30%, rgba(217,70,239,0.1) 50%, transparent 70%);
-  animation: badgeShine 3s linear infinite;
+  background: rgba(217,70,239,0.14);
+  border: 1px solid rgba(217,70,239,0.35);
 }
 .admin-badge-designer .des-icon {
   font-size: 13px;
-  animation: designerSparkle 2s ease-in-out infinite;
 }
 
 /* Acessibilidade */
-@media (prefers-reduced-motion: reduce) {
-  .badge-developer::before, .badge-designer::before,
-  .admin-badge-dev::before, .admin-badge-designer::before,
-  .badge-designer::after, .admin-badge-designer .des-icon {
-    animation: none !important;
-  }
-}
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
